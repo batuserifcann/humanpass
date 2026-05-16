@@ -1,7 +1,7 @@
 import type { Abi, Address } from "viem";
 import { getAddress, isAddress } from "viem";
 
-import HumanPassArtifact from "../../artifacts/contracts/HumanPass.sol/HumanPass.json";
+import HumanPassArtifact from '../abi/HumanPass.json';
 
 export const DEFAULT_DURATION = 600;
 export const MAX_DURATION = 900;
