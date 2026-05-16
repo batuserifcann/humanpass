@@ -21,3 +21,21 @@ pnpm-debug.log*
 
 .DS_Store
 *.pem
+
+# TypeScript build info
+tsconfig.tsbuildinfo
+*.tsbuildinfo
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Turbo
+.turbo
+
+# Screenshots / test artifacts
+*.png
+*.jpg
+.sisyphus/
