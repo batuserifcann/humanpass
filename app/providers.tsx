@@ -3,7 +3,7 @@
 import { type ReactNode, useState } from "react";
 import { type State, WagmiProvider } from "wagmi";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { RainbowKitProvider, darkTheme } from "@rainbow-me/rainbowkit";
+import { RainbowKitProvider, lightTheme } from "@rainbow-me/rainbowkit";
 import "@rainbow-me/rainbowkit/styles.css";
 
 import { getConfig } from "@/lib/wagmi/config";
@@ -33,7 +33,7 @@ export function Providers({ children, initialState }: ProvidersProps) {
     <WagmiProvider config={config} initialState={initialState}>
       <QueryClientProvider client={queryClient}>
         <RainbowKitProvider
-          theme={darkTheme({
+          theme={lightTheme({
             accentColor: "#8b5cf6",
             accentColorForeground: "white",
             borderRadius: "medium",

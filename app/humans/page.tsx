@@ -23,12 +23,12 @@ type LiveHumansResponse = {
 const EXPLORER_URL = "https://testnet.monadexplorer.com";
 
 function formatCountdown(seconds: number) {
-  if (seconds <= 0) return "Expired";
+  if (seconds <= 0) return "Süresi Doldu";
 
   const minutes = Math.floor(seconds / 60);
   const remainingSeconds = seconds % 60;
 
-  return `${minutes}m ${remainingSeconds}s`;
+  return `${minutes}dk ${remainingSeconds}s`;
 }
 
 export default function HumansPage() {
@@ -78,11 +78,11 @@ export default function HumansPage() {
       <div className="w-full max-w-3xl">
         <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-text-primary">Live Verified Humans</h1>
+            <h1 className="text-3xl font-bold text-text-primary">Canlı Kanıt Akışı</h1>
             <p className="mt-1 text-text-secondary">
-              Recently verified wallets from this session&apos;s in-memory cache.{" "}
+              Oturum belleğindeki son doğrulanmış cüzdanlar.{" "}
               <a href="/activity" className="text-monad-cyan hover:text-monad-purple-light">
-                View on-chain event history →
+                Zincir denetim izini görüntüle →
               </a>
             </p>
           </div>
@@ -93,8 +93,8 @@ export default function HumansPage() {
 
         {error && (
           <ErrorCallout
-            title="Live Humans Unavailable"
-            message="HumanPass could not load the live verified humans cache. Wait a moment and refresh this page."
+            title="Canlı Kanıtlar Kullanılamıyor"
+            message="HumanPass canlı doğrulanmış insan önbelleğini yükleyemedi. Biraz bekleyip sayfayı yenileyin."
             className="mb-6"
           />
         )}
@@ -103,18 +103,15 @@ export default function HumansPage() {
           {isLoading ? (
             <div className="flex items-center gap-3 text-text-secondary">
               <span className="h-5 w-5 animate-spin rounded-full border-2 border-monad-purple border-t-transparent" aria-hidden="true" />
-              <span>Loading verified humans...</span>
+              <span>Doğrulanmış insanlar yükleniyor...</span>
             </div>
           ) : humans.length === 0 ? (
             <div className="flex flex-col items-center gap-3 py-12 text-center">
-              <span className="text-4xl" aria-hidden="true">
-                🧑‍🚀
-              </span>
               <h2 className="text-xl font-semibold text-text-primary">
-                No verified humans yet
+                Henüz doğrulanmış insan yok
               </h2>
               <p className="max-w-md text-text-secondary">
-                Complete a HumanPass verification and this list will update automatically.
+                Bir HumanPass doğrulaması tamamlayın ve bu liste otomatik olarak güncellenecek.
               </p>
             </div>
           ) : (
@@ -129,10 +126,10 @@ export default function HumansPage() {
                       <p className="font-mono text-sm font-semibold text-text-primary">
                         {human.address}
                       </p>
-                      <StatusBadge variant="verified" label="Verified" />
+                      <StatusBadge variant="verified" label="Doğrulandı" />
                     </div>
                     <p className="mt-1 text-sm text-text-secondary">
-                      Expires in {formatCountdown(human.secondsRemaining)}
+                      {formatCountdown(human.secondsRemaining)} içinde sona eriyor
                     </p>
                   </div>
 
@@ -143,7 +140,7 @@ export default function HumansPage() {
                       rel="noreferrer"
                       className="text-sm font-semibold text-monad-cyan hover:text-monad-purple-light"
                     >
-                      Transaction →
+                      İşlem →
                     </a>
                   )}
                 </div>

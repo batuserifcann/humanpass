@@ -7,8 +7,66 @@ const HUMAN_UNTIL_HEX = `0x${HUMAN_UNTIL.toString(16).padStart(64, "0")}`;
 const BOOL_TRUE = `0x${"0".repeat(63)}1`;
 const BOOL_FALSE = `0x${"0".repeat(64)}`;
 
+type RouteCheck = {
+  path: string;
+  heading: string | RegExp;
+  evidence?: string;
+};
+
+const ROUTES: RouteCheck[] = [
+  { path: "/", heading: /AI ajanları interneti istila ediyor\./i, evidence: "landing" },
+  { path: "/demo", heading: "60 Saniyelik Demo" },
+  { path: "/verify", heading: "HumanPass Doğrulama", evidence: "verify-page" },
+  { path: "/vote", heading: "Korumalı Oylama", evidence: "vote-page" },
+  { path: "/rewards", heading: "HumanPass Korumalı Ödüller", evidence: "rewards-page" },
+  { path: "/status", heading: "Kanıt Durumu" },
+  { path: "/humans", heading: "Canlı Kanıt Akışı" },
+  { path: "/simulator", heading: "Bot Saldırı Simülatörü" },
+  { path: "/developers", heading: /HumanPass.*Entegre Edin/i, evidence: "developers-page" },
+  { path: "/activity", heading: "Zincir Aktivitesi" },
+  { path: "/health", heading: "Sistem Sağlığı" },
+] as const;
+
+const EMOJI_REGEX = /\p{Extended_Pictographic}/u;
+
 async function saveEvidence(page: Page, name: string) {
-  await page.screenshot({ path: `.sisyphus/evidence/${name}.png`, fullPage: true });
+  const viewport = page.viewportSize();
+  const suffix = viewport ? `${viewport.width}x${viewport.height}` : "default";
+  await page.screenshot({ path: `.sisyphus/evidence/${name}-${suffix}.png`, fullPage: true });
+}
+
+async function openMobileNavIfNeeded(page: Page) {
+  const menuButton = page.getByRole("button", { name: "Menü" });
+  if (await menuButton.isVisible()) {
+    await menuButton.click();
+  }
+}
+
+async function expectNavStructure(page: Page) {
+  const nav = page.getByRole("navigation", { name: "Global navigation" });
+  await expect(nav).toBeVisible();
+  await expect(nav.getByRole("link", { name: "HumanPass" })).toBeVisible();
+
+  await openMobileNavIfNeeded(page);
+
+  await expect(page.getByRole("link", { name: "Developers", exact: true })).toBeVisible();
+
+  const dropdownButton = page.getByRole("button", { name: /Kullanım Alanları/ });
+  if (await dropdownButton.isVisible()) {
+    await dropdownButton.click();
+    await expect(page.getByRole("menuitem", { name: "Oylama" })).toHaveAttribute("href", "/vote");
+    await expect(page.getByRole("menuitem", { name: "Ödüller" })).toHaveAttribute("href", "/rewards");
+  } else {
+    await expect(page.locator("#mobile-nav").getByText("Kullanım Alanları")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Oylama", exact: true })).toHaveAttribute("href", "/vote");
+    await expect(page.getByRole("link", { name: "Ödüller", exact: true })).toHaveAttribute("href", "/rewards");
+  }
+
+  if ((page.viewportSize()?.width ?? 0) >= 1024) {
+    await expect(nav.getByRole("link", { name: "Canlı İnsanlar", exact: true })).toHaveCount(0);
+  }
+
+  await expect(page.locator('[data-testid="wallet-connect"]:visible').first()).toBeVisible();
 }
 
 async function connectMockWallet(page: Page) {
@@ -57,7 +115,9 @@ async function installDemoMocks(page: Page) {
       json: {
         challengeId: "demo-challenge",
         nonce: "demo-nonce",
+        issuedAt: Date.now(),
         expiresAt: Date.now() + 120_000,
+        type: "number_sequence",
         numbers: [4, 2, 9, 1, 7],
         message: "HumanPass demo challenge",
       },
@@ -107,6 +167,23 @@ async function installDemoMocks(page: Page) {
     });
   });
 
+  await page.route("**/api/activity?**", async (route) => {
+    await route.fulfill({
+      json: {
+        events: state.verified
+          ? [
+              {
+                type: "ISSUED",
+                txHash: DEMO_TX,
+                blockNumber: "12345",
+                validUntil: HUMAN_UNTIL,
+              },
+            ]
+          : [],
+      },
+    });
+  });
+
   await page.route("**/api/vote/results", async (route) => {
     await route.fulfill({ json: { results: state.results } });
   });
@@ -130,21 +207,28 @@ test.beforeEach(async ({ page }) => {
 test("landing page loads with nav and CTAs", async ({ page }) => {
   await page.goto("/");
 
-  await expect(page.getByRole("navigation", { name: "Global navigation" })).toBeVisible();
+  await openMobileNavIfNeeded(page);
+  const dropdownButton = page.getByRole("button", { name: /Kullanım Alanları/ });
+
   await expect(page.getByRole("link", { name: "HumanPass" }).first()).toBeVisible();
-  await expect(page.getByRole("link", { name: "Verify", exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Vote", exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Get your HumanPass", exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Try protected voting/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Doğrula", exact: true })).toBeVisible();
+  if (await dropdownButton.isVisible()) {
+    await dropdownButton.click();
+    await expect(page.getByRole("menuitem", { name: "Oylama", exact: true })).toBeVisible();
+  } else {
+    await expect(page.getByRole("link", { name: "Oylama", exact: true })).toBeVisible();
+  }
+  await expect(page.getByRole("link", { name: "Doğrulamaya Git", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Oylama demosu/i })).toBeVisible();
   await saveEvidence(page, "landing");
 });
 
 test("vote page without wallet shows blocked state", async ({ page }) => {
   await page.goto("/vote");
 
-  await expect(page.getByRole("heading", { name: "Protected Voting" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Connect Your Wallet" })).toBeVisible();
-  await expect(page.getByText("You need to connect a Monad Testnet wallet")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Korumalı Oylama" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Cüzdanınızı Bağlayın" })).toBeVisible();
+  await expect(page.getByText("Korumalı oylamaya katılmak için Monad Testnet cüzdanınızı bağlamanız gerekiyor.")).toBeVisible();
 });
 
 test("full verified human voting demo flow", async ({ page }) => {
@@ -152,35 +236,35 @@ test("full verified human voting demo flow", async ({ page }) => {
   await connectMockWallet(page);
 
   await page.goto("/verify");
-  await expect(page.getByRole("heading", { name: "HumanPass Verification" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "HumanPass Doğrulama" })).toBeVisible();
   await expect(page.getByTestId("wallet-connect").first()).toContainText("0x1111...1111");
   await saveEvidence(page, "verify-page");
 
-  await page.getByRole("button", { name: "Start Challenge" }).click();
+  await page.getByRole("button", { name: "Görevi Başlat" }).click();
   for (const number of [4, 2, 9, 1, 7]) {
     await page.getByRole("button", { name: String(number) }).click();
   }
-  await expect(page.getByText("Verification Successful")).toBeVisible();
+  await expect(page.getByText("Doğrulama Başarılı")).toBeVisible();
 
   await page.goto("/status");
-  await expect(page.getByRole("heading", { name: "Proof Status" })).toBeVisible();
-  await expect(page.getByText("Verified").first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Kanıt Durumu" })).toBeVisible();
+  await expect(page.getByText("Doğrulandı").first()).toBeVisible();
   await expect(page.getByText(DEMO_WALLET)).toBeVisible();
   await saveEvidence(page, "status-page");
 
   await page.goto("/humans");
-  await expect(page.getByRole("heading", { name: "Live Verified Humans" })).toBeVisible();
-  await expect(page.getByRole("main").getByText("0x1111...1111")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Canlı Kanıt Akışı" })).toBeVisible();
+  await expect(page.getByRole("main").getByText("0x1111...1111").first()).toBeVisible();
   await saveEvidence(page, "humans-page");
 
   await page.goto("/vote");
-  await expect(page.getByRole("heading", { name: "Protected Voting" })).toBeVisible();
-  await expect(page.getByText("Verified").first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Korumalı Oylama" })).toBeVisible();
+  await expect(page.getByText("Doğrulandı").first()).toBeVisible();
   await saveEvidence(page, "vote-page");
 
-  await page.getByRole("button", { name: /Protect consumer votes/ }).click();
-  await expect(page.getByText("Vote Recorded")).toBeVisible();
-  await expect(page.getByText("You have already voted")).toBeVisible();
+  await page.getByRole("button", { name: /Oy Ver/ }).first().click();
+  await expect(page.getByText("Oy Kaydedildi")).toBeVisible();
+  await expect(page.getByText("Zaten oy kullandınız")).toBeVisible();
 
   await page.evaluate(() => window.localStorage.removeItem("humanpass:e2e-wallet"));
 });
@@ -190,16 +274,44 @@ test("voting twice shows Already voted", async ({ page }) => {
   await connectMockWallet(page);
 
   await page.goto("/verify");
-  await page.getByRole("button", { name: "Start Challenge" }).click();
+  await page.getByRole("button", { name: "Görevi Başlat" }).click();
   for (const number of [4, 2, 9, 1, 7]) {
     await page.getByRole("button", { name: String(number) }).click();
   }
-  await expect(page.getByText("Verification Successful")).toBeVisible();
+  await expect(page.getByText("Doğrulama Başarılı")).toBeVisible();
 
   await page.goto("/vote");
-  await page.getByRole("button", { name: /Protect consumer votes/ }).click();
-  await expect(page.getByText("Vote Recorded")).toBeVisible();
+  await page.getByRole("button", { name: /Oy Ver/ }).first().click();
+  await expect(page.getByText("Oy Kaydedildi")).toBeVisible();
   await page.reload();
-  await page.getByRole("button", { name: /Protect consumer votes/ }).click();
-  await expect(page.getByText("Already Voted")).toBeVisible();
+  await page.getByRole("button", { name: /Oy Ver/ }).first().click();
+  await expect(page.getByText("Zaten Oy Kullanıldı")).toBeVisible();
+});
+
+test("route sweep loads Turkish UI without app console errors", async ({ page }) => {
+  for (const route of ROUTES) {
+    await test.step(`route ${route.path}`, async () => {
+      const consoleErrors: string[] = [];
+      const onConsole = (message: { type(): string; text(): string; location(): { url: string } }) => {
+        const url = message.location().url;
+        if (message.type() === "error" && (url.includes("127.0.0.1:3100") || url.includes("/_next/"))) {
+          consoleErrors.push(message.text());
+        }
+      };
+
+      page.on("console", onConsole);
+      await page.goto(route.path);
+      await expect(page.getByRole("heading", { name: route.heading }).first()).toBeVisible();
+      await expectNavStructure(page);
+
+      const content = await page.content();
+      expect(content).not.toMatch(EMOJI_REGEX);
+      expect(consoleErrors).toEqual([]);
+
+      if (route.evidence) {
+        await saveEvidence(page, route.evidence);
+      }
+      page.off("console", onConsole);
+    });
+  }
 });

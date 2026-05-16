@@ -40,21 +40,21 @@ describe("switchErrorMessage", () => {
 
   it("returns rejection message for user-rejected errors", () => {
     const msg = switchErrorMessage(new Error("User rejected the request. 4001"));
-    expect(msg).toContain("rejected");
+    expect(msg).toContain("reddedildi");
   });
 
   it("returns rejection message for 'user denied' variant", () => {
     const msg = switchErrorMessage(new Error("user denied transaction signature"));
-    expect(msg).toContain("rejected");
+    expect(msg).toContain("reddedildi");
   });
 
   it("returns not-supported message for unsupported switch", () => {
     const msg = switchErrorMessage(new Error("switch chain not supported by wallet"));
-    expect(msg).toContain("does not support");
+    expect(msg).toContain("desteklemiyor");
   });
 
   it("returns generic fallback for other errors", () => {
     const msg = switchErrorMessage(new Error("network error timeout"));
-    expect(msg).toContain("Monad Testnet manually");
+    expect(msg).toContain("Monad Testnet'e geçin");
   });
 });

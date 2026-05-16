@@ -15,12 +15,18 @@ import { monadTestnet } from "@/lib/wagmi/config";
 
 const CONTRACT_ADDRESS = process.env.NEXT_PUBLIC_HUMANPASS_CONTRACT_ADDRESS;
 
+const VOTE_OPTION_LABELS: Record<VoteOptionId, string> = {
+  sdk: "HumanPass SDK Yayınla",
+  votes: "Tüketici Oylarını Koru",
+  events: "Etkinlik Giriş Rozetleri",
+};
+
 function formatExpiry(validUntil: number): string {
   const remaining = validUntil - Math.floor(Date.now() / 1000);
-  if (remaining <= 0) return "Expired";
+  if (remaining <= 0) return "Süresi Doldu";
   const mins = Math.floor(remaining / 60);
   const secs = remaining % 60;
-  return `${mins}m ${secs}s remaining`;
+  return `${mins}d ${secs}s kaldı`;
 }
 
 function buildVoteMessage(params: {
@@ -176,9 +182,12 @@ export default function VotePage() {
       <div className="w-full max-w-3xl">
         <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-text-primary">Protected Voting</h1>
+            <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-monad-purple/30 bg-monad-purple/10 px-3 py-1 text-xs font-semibold text-monad-purple">
+              Korumalı İşlem
+            </div>
+            <h1 className="text-3xl font-bold text-text-primary">Korumalı Oylama</h1>
             <p className="mt-1 text-text-secondary">
-              Cast your vote in a demo poll gated by HumanPass.
+              HumanPass ile korunan bir demo anketinde oy kullanın.
             </p>
           </div>
           <WalletConnect />
@@ -188,8 +197,8 @@ export default function VotePage() {
 
         {isConnected && !isWrongChain && hasProofReadError && (
           <ErrorCallout
-            title="RPC Unavailable"
-            message="HumanPass could not read your proof from Monad right now. The public RPC may be rate-limited; wait a moment and try again."
+            title="RPC Kullanılamıyor"
+            message="HumanPass şu anda kanıtınızı Monad üzerinden okuyamıyor. Genel RPC hız sınırına takılmış olabilir; biraz bekleyip tekrar deneyin."
             variant="warning"
             className="mb-6"
           />
@@ -199,24 +208,24 @@ export default function VotePage() {
           <ErrorCallout
             title={
               error === "NOT_HUMAN"
-                ? "Not Verified"
+                ? "Doğrulanmadı"
                 : error === "ALREADY_VOTED"
-                  ? "Already Voted"
+                  ? "Zaten Oy Kullanıldı"
                   : error === "INVALID_SIGNATURE"
-                    ? "Invalid Signature"
+                    ? "Geçersiz İmza"
                     : error === "RPC_UNAVAILABLE"
-                      ? "RPC Unavailable"
-                      : "Vote Failed"
+                      ? "RPC Kullanılamıyor"
+                      : "Oylama Başarısız"
             }
             message={
               error === "NOT_HUMAN"
-                ? "Your wallet does not have a valid HumanPass proof. Please verify first."
+                ? "Cüzdanınızda geçerli bir HumanPass kanıtı yok. Lütfen önce doğrulayın."
                 : error === "ALREADY_VOTED"
-                  ? "This wallet has already cast a vote."
+                  ? "Bu cüzdan zaten oy kullandı."
                   : error === "INVALID_SIGNATURE"
-                    ? "The vote signature could not be verified."
+                    ? "Oy imzası doğrulanamadı."
                     : error === "RPC_UNAVAILABLE"
-                      ? "HumanPass could not confirm your proof on Monad. The public RPC may be temporarily unavailable."
+                      ? "HumanPass kanıtınızı Monad üzerinden doğrulayamadı. Genel RPC geçici olarak kullanılamıyor olabilir."
                       : error
             }
             variant={error === "NOT_HUMAN" ? "warning" : "error"}
@@ -225,15 +234,15 @@ export default function VotePage() {
         )}
 
         {success && (
-          <div className="mb-6 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-400">
+          <div className="mb-6 rounded-lg border border-emerald-500/30 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
             <div className="flex items-start gap-2">
               <span className="mt-0.5 text-base leading-none" aria-hidden="true">
-                ✓
+                OK
               </span>
               <div>
-                <p className="font-semibold">Vote Recorded</p>
+                <p className="font-semibold">Oy Kaydedildi</p>
                 <p className="mt-0.5 text-text-secondary">
-                  Your vote has been recorded and the results have been updated.
+                  Oyunuz kaydedildi ve sonuçlar güncellendi.
                 </p>
               </div>
             </div>
@@ -242,29 +251,31 @@ export default function VotePage() {
 
         {!isConnected ? (
           <div className="card-base bg-card-shine flex flex-col items-center gap-4 py-12 text-center">
-            <span className="text-4xl" aria-hidden="true">
-              🔒
-            </span>
+            <div className="flex h-12 w-12 items-center justify-center rounded-full border border-surface-border bg-surface-secondary">
+              <svg className="h-6 w-6 text-text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+              </svg>
+            </div>
             <h2 className="text-xl font-semibold text-text-primary">
-              Connect Your Wallet
+              Cüzdanınızı Bağlayın
             </h2>
             <p className="max-w-md text-text-secondary">
-              You need to connect a Monad Testnet wallet to participate in protected voting.
+              Korumalı oylamaya katılmak için Monad Testnet cüzdanınızı bağlamanız gerekiyor.
             </p>
           </div>
         ) : (
           <>
             <div className="mb-6 flex items-center gap-3">
-              <span className="text-sm text-text-muted">HumanPass status:</span>
+              <span className="text-sm text-text-muted">HumanPass durumu:</span>
               {proofStatus === "verified" ? (
-                <StatusBadge variant="verified" label="Verified" />
+                <StatusBadge variant="verified" />
               ) : proofStatus === "pending" ? (
                 <span className="inline-flex items-center gap-2">
                   <span className="h-4 w-4 animate-spin rounded-full border-2 border-monad-purple border-t-transparent" aria-hidden="true" />
-                  <StatusBadge variant="pending" label="Checking..." />
+                  <StatusBadge variant="pending" />
                 </span>
               ) : (
-                <StatusBadge variant="not_verified" label="Not Verified" />
+                <StatusBadge variant="not_verified" />
               )}
               {humanUntil !== undefined && humanUntil > 0 && !isExpired && (
                 <span className="text-xs text-text-muted">
@@ -275,35 +286,39 @@ export default function VotePage() {
 
             {proofStatus !== "verified" && (
               <div className="card-base bg-card-shine mb-6 flex flex-col items-center gap-4 py-10 text-center">
-                <span className="text-4xl" aria-hidden="true">
-                  🛡️
-                </span>
+                <div className="flex h-12 w-12 items-center justify-center rounded-full border border-monad-purple/30 bg-monad-purple/10">
+                  <svg className="h-6 w-6 text-monad-purple" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+                  </svg>
+                </div>
                 <h2 className="text-xl font-semibold text-text-primary">
-                  Verification Required
+                  Doğrulama Gerekli
                 </h2>
                 <p className="max-w-md text-text-secondary">
                   {isExpired
-                    ? "Your HumanPass proof has expired. Please re-verify to continue voting."
-                    : "You need a valid HumanPass proof to vote in this demo. Complete the verification challenge first."}
+                    ? "HumanPass kanıtınızın süresi doldu. Oylamaya devam etmek için lütfen yeniden doğrulayın."
+                    : "Bu demoda oy kullanmak için geçerli bir HumanPass kanıtına ihtiyacınız var. Önce doğrulama aşamasını tamamlayın."}
                 </p>
                 <Link href="/verify" className="btn-primary mt-2">
-                  {isExpired ? "Re-verify →" : "Get your HumanPass →"}
+                  {isExpired ? "Yeniden Doğrula" : "HumanPass Al"}
                 </Link>
               </div>
             )}
 
             {proofStatus === "verified" && userVote && (
               <div className="card-base bg-card-shine mb-6 flex flex-col items-center gap-3 py-8 text-center">
-                <span className="text-3xl" aria-hidden="true">
-                  🗳️
-                </span>
+                <div className="flex h-12 w-12 items-center justify-center rounded-full border border-emerald-500/30 bg-emerald-50">
+                  <svg className="h-6 w-6 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
                 <h2 className="text-lg font-semibold text-text-primary">
-                  You have already voted
+                  Zaten oy kullandınız
                 </h2>
                 <p className="text-text-secondary">
-                  You voted for: {" "}
+                  Seçiminiz:{" "}
                   <strong className="text-monad-cyan">
-                    {VOTE_OPTIONS.find((o) => o.id === userVote)?.label}
+                    {VOTE_OPTION_LABELS[userVote]}
                   </strong>
                 </p>
               </div>
@@ -311,25 +326,21 @@ export default function VotePage() {
 
             {proofStatus === "verified" && !userVote && (
               <div className="mb-8 grid gap-4 sm:grid-cols-3">
-                {VOTE_OPTIONS.map((option) => (
+                {VOTE_OPTIONS.map((option, index) => (
                   <button
                     key={option.id}
                     onClick={() => handleVote(option.id)}
                     disabled={isSubmitting}
                     className="card-base bg-card-shine group flex flex-col items-center gap-3 py-8 text-center transition-transform hover:-translate-y-1 disabled:opacity-50 disabled:hover:translate-y-0"
                   >
-                    <span className="text-3xl" aria-hidden="true">
-                      {option.id === "sdk"
-                        ? "📦"
-                        : option.id === "votes"
-                          ? "🗳️"
-                          : "🎫"}
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full border border-monad-purple/30 bg-monad-purple/10 text-sm font-bold text-monad-purple">
+                      {index + 1}
                     </span>
                     <h3 className="text-base font-semibold text-text-primary">
-                      {option.label}
+                      {VOTE_OPTION_LABELS[option.id]}
                     </h3>
                     <span className="text-sm font-semibold text-monad-purple transition-colors group-hover:text-monad-purple-light">
-                      {isSubmitting ? "Signing..." : "Vote →"}
+                      {isSubmitting ? "İmzalanıyor..." : "Oy Ver"}
                     </span>
                   </button>
                 ))}
@@ -338,9 +349,9 @@ export default function VotePage() {
 
             <div className="card-base bg-card-shine">
               <div className="mb-4 flex items-center justify-between">
-                <h3 className="text-lg font-bold text-text-primary">Live Results</h3>
+                <h3 className="text-lg font-bold text-text-primary">Canlı Sonuçlar</h3>
                 <span className="text-xs text-text-muted">
-                  {totalVotes} vote{totalVotes !== 1 ? "s" : ""}
+                  {totalVotes} oy
                 </span>
               </div>
               <div className="space-y-4">
@@ -351,14 +362,14 @@ export default function VotePage() {
                   return (
                     <div key={option.id}>
                       <div className="mb-1 flex items-center justify-between text-sm">
-                        <span className="text-text-secondary">{option.label}</span>
+                        <span className="text-text-secondary">{VOTE_OPTION_LABELS[option.id]}</span>
                         <span className="font-mono text-text-primary">
-                          {count} ({percentage.toFixed(1)}%)
+                          {count} (%{percentage.toFixed(1)})
                         </span>
                       </div>
                       <div className="h-2 overflow-hidden rounded-full bg-surface-secondary">
                         <div
-                          className="h-full rounded-full bg-gradient-to-r from-monad-purple to-monad-cyan transition-all duration-500"
+                          className="h-full rounded-full bg-black transition-all duration-500"
                           style={{ width: `${percentage}%` }}
                         />
                       </div>

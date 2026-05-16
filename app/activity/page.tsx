@@ -34,23 +34,23 @@ function shortHash(hash: string) {
 function formatValidUntil(ts: number) {
   const now = Math.floor(Date.now() / 1000);
   const diff = ts - now;
-  if (diff <= 0) return "Expired";
+  if (diff <= 0) return "Süresi Doldu";
   const m = Math.floor(diff / 60);
   const s = diff % 60;
-  return `${m}m ${s}s`;
+  return `${m}dk ${s}s`;
 }
 
 function EventTypeBadge({ type }: { type: "ISSUED" | "REVOKED" }) {
   if (type === "ISSUED") {
     return (
       <span className="inline-flex items-center rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-xs font-semibold text-emerald-400">
-        Issued
+        Verildi
       </span>
     );
   }
   return (
     <span className="inline-flex items-center rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-xs font-semibold text-amber-400">
-      Revoked
+      İptal Edildi
     </span>
   );
 }
@@ -100,12 +100,12 @@ export default function ActivityPage() {
         <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-monad-cyan/30 bg-monad-cyan/10 px-3 py-1 text-xs font-semibold text-monad-cyan">
-              ON-CHAIN AUDIT TRAIL
+              ZİNCİR DENETİM İZİ
             </div>
-            <h1 className="text-3xl font-bold text-text-primary">Proof Activity</h1>
+            <h1 className="text-3xl font-bold text-text-primary">Zincir Aktivitesi</h1>
             <p className="mt-1 max-w-xl text-text-secondary">
-              HumanPass proofs are emitted as on-chain events, so apps and users can audit
-              verification activity without trusting the frontend.
+              HumanPass kanıtları zincir üzerinde olay olarak kaydedilir. Uygulamalar ve kullanıcılar,
+              doğrulama aktivitesini bu arayüze güvenmeden denetleyebilir.
             </p>
           </div>
           <button
@@ -117,38 +117,38 @@ export default function ActivityPage() {
             {isLoading ? (
               <span className="flex items-center gap-2">
                 <span className="h-4 w-4 animate-spin rounded-full border-2 border-monad-purple border-t-transparent" aria-hidden="true" />
-                Loading…
+                Yükleniyor…
               </span>
             ) : (
-              "Refresh"
+              "Yenile"
             )}
           </button>
         </div>
 
         {/* Auditability note */}
         <div className="mb-6 rounded-xl border border-monad-purple/30 bg-monad-purple/10 px-5 py-4 text-sm text-text-secondary">
-          <span className="mr-2 font-semibold text-monad-purple-light">How it works:</span>
-          Each proof issuance and revocation emits a{" "}
-          <code className="text-monad-cyan">HumanProofIssued</code> or{" "}
-          <code className="text-monad-cyan">HumanProofRevoked</code> event on Monad.
-          Any app can read these events — no trust in this frontend required. Consumer apps
-          can call{" "}
-          <code className="text-monad-cyan">isHuman(address)</code> for current state or
-          read event logs for full history.
+          <span className="mr-2 font-semibold text-monad-purple-light">Nasıl çalışır:</span>
+          Her kanıt verme ve iptal işlemi Monad üzerinde{" "}
+          <code className="text-monad-cyan">HumanProofIssued</code> veya{" "}
+          <code className="text-monad-cyan">HumanProofRevoked</code> olayı yayar.
+          Herhangi bir uygulama bu olayları okuyabilir — bu arayüze güven gerekmez. Tüketici uygulamaları
+          güncel durum için{" "}
+          <code className="text-monad-cyan">isHuman(address)</code> çağırabilir veya
+          tam geçmiş için olay kayıtlarını okuyabilir.
         </div>
 
         {error && (
           <ErrorCallout
-            title="Activity Unavailable"
-            message="Could not fetch proof activity from the Monad RPC. The public endpoint may be temporarily rate-limited. Try refreshing."
+            title="Aktivite Kullanılamıyor"
+            message="Monad RPC üzerinden kanıt aktivitesi alınamadı. Genel uç nokta geçici olarak kısıtlanmış olabilir. Yenilemeyi deneyin."
             className="mb-6"
           />
         )}
 
         {showContractError && (
           <ErrorCallout
-            title="Contract Not Configured"
-            message="NEXT_PUBLIC_HUMANPASS_CONTRACT_ADDRESS is not set. Deploy the contract and configure the address."
+            title="Sözleşme Yapılandırılmamış"
+            message="NEXT_PUBLIC_HUMANPASS_CONTRACT_ADDRESS ayarlanmamış. Sözleşmeyi dağıtın ve adresi yapılandırın."
             variant="warning"
             className="mb-6"
           />
@@ -157,16 +157,16 @@ export default function ActivityPage() {
         {/* Last refreshed */}
         {lastRefreshed && !error && (
           <p className="mb-3 text-xs text-text-muted">
-            Last updated: {lastRefreshed.toLocaleTimeString()} · auto-refreshes every 30s
+            Son güncelleme: {lastRefreshed.toLocaleTimeString()} · 30 saniyede bir otomatik yenilenir
           </p>
         )}
 
         {/* Events list */}
         {!isLoading && !error && events.length === 0 && !showContractError && (
           <div className="card-base bg-card-shine py-12 text-center">
-            <p className="text-text-secondary">No on-chain proof events found in the recent block range.</p>
+            <p className="text-text-secondary">Son blok aralığında zincir üzerinde kanıt olayı bulunamadı.</p>
             <p className="mt-1 text-xs text-text-muted">
-              Set <code>NEXT_PUBLIC_HUMANPASS_DEPLOY_BLOCK</code> to scan from contract deployment.
+              Sözleşme dağıtımından taramak için <code>NEXT_PUBLIC_HUMANPASS_DEPLOY_BLOCK</code> ayarlayın.
             </p>
           </div>
         )}
@@ -187,14 +187,14 @@ export default function ActivityPage() {
                     {event.type === "ISSUED" && event.validUntil !== undefined && (
                       <p className="text-xs text-text-muted">
                         {formatValidUntil(event.validUntil)} ·{" "}
-                        expires {new Date(event.validUntil * 1000).toLocaleTimeString()}
+                        sona erme {new Date(event.validUntil * 1000).toLocaleTimeString()}
                       </p>
                     )}
                   </div>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-4 text-xs text-text-muted">
-                  <span>Block {event.blockNumber}</span>
+                  <span>Blok {event.blockNumber}</span>
                   <a
                     href={`${EXPLORER_URL}/tx/${event.txHash}`}
                     target="_blank"
@@ -211,9 +211,9 @@ export default function ActivityPage() {
 
         {/* CTAs */}
         <div className="mt-10 flex flex-wrap gap-3">
-          <Link href="/status" className="btn-secondary">Check Status</Link>
-          <Link href="/verify" className="btn-primary">Get Your HumanPass →</Link>
-          <Link href="/developers" className="btn-secondary">Developer Docs</Link>
+          <Link href="/status" className="btn-secondary">Durum Kontrol Et</Link>
+          <Link href="/verify" className="btn-primary">HumanPass Al →</Link>
+          <Link href="/developers" className="btn-secondary">Geliştirici Belgeleri</Link>
         </div>
       </div>
     </main>

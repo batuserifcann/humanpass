@@ -3,50 +3,81 @@
 @tailwind utilities;
 
 :root {
-  --bg-primary: #0a0a12;
-  --bg-secondary: #12121f;
-  --bg-card: #161628;
-  --text-primary: #e8e8f0;
-  --text-secondary: #9898b0;
-  --text-muted: #6b6b85;
-  --border-default: #2a2a45;
-  --border-light: #3a3a5c;
-  --accent-purple: #8b5cf6;
-  --accent-cyan: #22d3ee;
-  --accent-pink: #ec4899;
-  --success: #10b981;
-  --warning: #f59e0b;
-  --error: #ef4444;
-  color-scheme: dark;
+  --bg-primary: #f7f4ee;
+  --bg-secondary: #ebe6dc;
+  --bg-card: #ffffff;
+  --text-primary: #101010;
+  --text-secondary: #4f4b45;
+  --text-muted: #7c756b;
+  --border-default: #d8d0c4;
+  --border-light: #eee9e1;
+  --accent-purple: #111111;
+  --accent-cyan: #3f3a33;
+  --accent-pink: #9c6a4d;
+  --success: #0f766e;
+  --warning: #a16207;
+  --error: #b42318;
+  --paper: #fffdf8;
+  --ink-soft: #24211d;
+  color-scheme: light;
 }
 
 body {
   margin: 0;
-  background: var(--bg-primary);
+  background:
+    radial-gradient(circle at 18% 8%, rgba(255, 255, 255, 0.95), transparent 28rem),
+    radial-gradient(circle at 82% 12%, rgba(219, 211, 196, 0.72), transparent 26rem),
+    linear-gradient(180deg, #fbf8f1 0%, var(--bg-primary) 42%, #f3eee5 100%);
   color: var(--text-primary);
+  font-family: "Avenir Next", "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* RainbowKit overrides for dark futuristic theme */
+body::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  content: "";
+  background-image:
+    linear-gradient(rgba(16, 16, 16, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(16, 16, 16, 0.035) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: linear-gradient(to bottom, black 0%, transparent 78%);
+}
+
+/* RainbowKit overrides for premium light theme */
 [data-rk] {
   --rk-colors-accentColor: var(--accent-purple) !important;
 }
 
 @layer components {
   .card-base {
-    @apply rounded-xl border border-surface-border bg-surface-card p-6 shadow-card transition-colors hover:border-surface-border-light;
+    @apply rounded-2xl border border-surface-border bg-surface-card/90 p-6 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-text-primary/20;
   }
 
   .glow-text {
-    @apply bg-gradient-to-r from-monad-purple via-monad-cyan to-monad-pink bg-clip-text text-transparent;
+    @apply bg-gradient-to-r from-text-primary via-text-primary to-text-secondary bg-clip-text text-transparent;
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center rounded-lg bg-monad-purple px-4 py-2.5 text-sm font-semibold text-white shadow-glow transition-all hover:bg-monad-purple-dark hover:shadow-glow focus:outline-none focus:ring-2 focus:ring-monad-purple focus:ring-offset-2 focus:ring-offset-surface-primary disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center rounded-full bg-text-primary px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-black focus:outline-none focus:ring-2 focus:ring-text-primary focus:ring-offset-2 focus:ring-offset-surface-primary disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center rounded-lg border border-surface-border bg-surface-secondary px-4 py-2.5 text-sm font-semibold text-text-primary transition-colors hover:border-surface-border-light hover:bg-surface-card focus:outline-none focus:ring-2 focus:ring-monad-purple focus:ring-offset-2 focus:ring-offset-surface-primary disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center rounded-full border border-surface-border bg-white/70 px-5 py-2.5 text-sm font-semibold text-text-primary shadow-sm transition-all hover:-translate-y-0.5 hover:border-text-primary/30 hover:bg-white focus:outline-none focus:ring-2 focus:ring-text-primary focus:ring-offset-2 focus:ring-offset-surface-primary disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center rounded-full border border-text-primary/10 bg-white/70 px-3 py-1 text-xs font-bold uppercase tracking-[0.22em] text-text-secondary shadow-sm;
+  }
+
+  .premium-panel {
+    @apply rounded-[2rem] border border-surface-border bg-white/80 shadow-card backdrop-blur-xl;
+  }
+
+  .mono-kicker {
+    @apply font-mono text-[0.68rem] font-bold uppercase tracking-[0.24em] text-text-muted;
   }
 }

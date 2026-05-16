@@ -27,9 +27,9 @@ export function FunnyQuestionChallenge({
   return (
     <div>
       <div className="mb-6">
-        <h2 className="text-lg font-bold text-text-primary">Human Signal Question</h2>
+        <h2 className="text-lg font-bold text-text-primary">İnsan Sinyali Sorusu</h2>
         <p className="mt-1 text-sm text-text-secondary">
-          Only a real human would know this.
+          Bunu sadece gerçek bir insan bilebilir.
         </p>
       </div>
 
@@ -69,7 +69,7 @@ export function FunnyQuestionChallenge({
 
       {selected === null && (
         <p className="mt-4 text-center text-xs text-text-muted">
-          Choose the most human answer.
+          En insani cevabı seçin.
         </p>
       )}
     </div>

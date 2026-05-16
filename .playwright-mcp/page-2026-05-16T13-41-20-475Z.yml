@@ -1,0 +1,115 @@
+- generic [ref=e2]:
+  - banner [ref=e3]:
+    - navigation "Global navigation" [ref=e4]:
+      - link "HP HumanPass" [ref=e5] [cursor=pointer]:
+        - /url: /
+        - generic [ref=e6]: HP
+        - generic [ref=e7]: HumanPass
+      - generic [ref=e8]:
+        - link "Demo" [ref=e9] [cursor=pointer]:
+          - /url: /demo
+        - link "Doğrula" [ref=e10] [cursor=pointer]:
+          - /url: /verify
+        - link "Durum" [ref=e11] [cursor=pointer]:
+          - /url: /status
+        - link "Developers" [ref=e12] [cursor=pointer]:
+          - /url: /developers
+        - button "Kullanım Alanları" [ref=e14] [cursor=pointer]:
+          - text: Kullanım Alanları
+          - img [ref=e15]
+      - generic [ref=e18]:
+        - generic:
+          - button: Cüzdan Bağla
+  - main [ref=e19]:
+    - generic [ref=e20]:
+      - generic [ref=e21]:
+        - generic [ref=e22]: HumanPass on Monad
+        - generic [ref=e23]:
+          - heading "AI ajanları interneti istila ediyor." [level=1] [ref=e24]
+          - paragraph [ref=e25]: HumanPass, tüketici uygulamalarında hassas işlemleri kısa ömürlü on-chain insan kanıtı ile korur. Kimlik veritabanı yok. Biyometri yok. Tek proof, birden çok demo.
+        - generic [ref=e26]:
+          - link "Demo'yu Başlat" [ref=e27] [cursor=pointer]:
+            - /url: /demo
+          - link "Doğrulamaya Git" [ref=e28] [cursor=pointer]:
+            - /url: /verify
+          - generic [ref=e29]:
+            - generic:
+              - button: Cüzdan Bağla
+        - generic [ref=e30]:
+          - generic [ref=e31]:
+            - paragraph [ref=e32]: "01"
+            - heading "Kanıt al" [level=2] [ref=e33]
+            - paragraph [ref=e34]: Cüzdan bağlanır, kısa insan-sinyali görevi tamamlanır.
+          - generic [ref=e35]:
+            - paragraph [ref=e36]: "02"
+            - heading "Zincire yaz" [level=2] [ref=e37]
+            - paragraph [ref=e38]: Monad üzerinde kısa ömürlü HumanPass kanıtı yayınlanır.
+          - generic [ref=e39]:
+            - paragraph [ref=e40]: "03"
+            - heading "Her yerde kullan" [level=2] [ref=e41]
+            - paragraph [ref=e42]: Oylama ve ödül akışları aynı kanıtı okur.
+      - generic [ref=e45]:
+        - generic [ref=e46]:
+          - generic [ref=e47]:
+            - paragraph [ref=e48]: 2 minute demo
+            - heading "Proof gateway" [level=2] [ref=e49]
+          - generic [ref=e50]: Live
+        - generic [ref=e51]:
+          - generic [ref=e53]:
+            - generic [ref=e54]: "1"
+            - paragraph [ref=e55]: Bot isteği HumanPass yoksa kapıda durur.
+          - generic [ref=e57]:
+            - generic [ref=e58]: "2"
+            - paragraph [ref=e59]: İnsan bir kez doğrulanır; hassas işlemler açılır.
+          - generic [ref=e61]:
+            - generic [ref=e62]: "3"
+            - paragraph [ref=e63]: Geliştirici tek kontrol ile entegre eder.
+        - generic [ref=e64]:
+          - generic [ref=e65]:
+            - generic [ref=e66]:
+              - paragraph [ref=e67]: Status
+              - paragraph [ref=e68]: Verified human
+            - generic [ref=e69]: Active proof
+          - generic [ref=e70]:
+            - generic [ref=e71]:
+              - paragraph [ref=e72]: Network
+              - paragraph [ref=e73]: Monad Testnet
+            - generic [ref=e74]:
+              - paragraph [ref=e75]: Unlocks
+              - paragraph [ref=e76]: Vote + Reward
+    - generic [ref=e78]:
+      - generic [ref=e79]:
+        - paragraph [ref=e80]: Presentation focus
+        - heading "2 dakikada üç ekran yeterli." [level=2] [ref=e81]
+        - paragraph [ref=e82]: "Demo yolu artık sade: rehberli demo, doğrulama, ardından oylama veya ödül. Humans, health ve aktivite gibi jüri için ikincil ekranlar ana navigasyondan çıkarıldı."
+        - generic [ref=e83]:
+          - link "60 saniyelik akış" [ref=e84] [cursor=pointer]:
+            - /url: /demo
+          - link "Oylama demosu" [ref=e85] [cursor=pointer]:
+            - /url: /vote
+      - generic [ref=e86]:
+        - generic [ref=e87]:
+          - paragraph [ref=e88]: Protected
+          - heading "Oylama" [level=3] [ref=e89]
+          - paragraph [ref=e90]: Aynı kısa ömürlü proof ile kapı kontrolü.
+        - generic [ref=e91]:
+          - paragraph [ref=e92]: Protected
+          - heading "Ödül" [level=3] [ref=e93]
+          - paragraph [ref=e94]: Aynı kısa ömürlü proof ile kapı kontrolü.
+        - generic [ref=e95]:
+          - paragraph [ref=e96]: Protected
+          - heading "Raffle" [level=3] [ref=e97]
+          - paragraph [ref=e98]: Aynı kısa ömürlü proof ile kapı kontrolü.
+        - generic [ref=e99]:
+          - paragraph [ref=e100]: Protected
+          - heading "Etkinlik" [level=3] [ref=e101]
+          - paragraph [ref=e102]: Aynı kısa ömürlü proof ile kapı kontrolü.
+        - generic [ref=e103]:
+          - paragraph [ref=e104]: Protected
+          - heading "Oyun" [level=3] [ref=e105]
+          - paragraph [ref=e106]: Aynı kısa ömürlü proof ile kapı kontrolü.
+        - generic [ref=e107]:
+          - paragraph [ref=e108]: Protected
+          - heading "Governance" [level=3] [ref=e109]
+          - paragraph [ref=e110]: Aynı kısa ömürlü proof ile kapı kontrolü.
+    - generic [ref=e111]: HumanPass - Monad üzerinde kısa ömürlü insan kanıtı katmanı

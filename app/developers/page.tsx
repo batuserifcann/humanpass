@@ -159,45 +159,29 @@ export default function DevelopersPage() {
         {/* Header */}
         <div className="mb-10">
           <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-monad-cyan/30 bg-monad-cyan/10 px-3 py-1 text-xs font-semibold text-monad-cyan">
-            DEVELOPER DOCS
+            GELİŞTİRİCİ DÖKÜMANTASYONU
           </div>
-          <h1 className="text-3xl font-bold text-text-primary">Integrate HumanPass in any Monad app</h1>
+          <h1 className="text-3xl font-bold text-text-primary">HumanPass&apos;i Herhangi Bir Monad Uygulamasına Entegre Edin</h1>
           <p className="mt-2 max-w-2xl text-text-secondary">
-            HumanPass is a reusable proof-of-human session layer. Any consumer app on Monad can gate
-            sensitive actions behind a HumanPass check — one function call, any contract, any frontend.
-            Users verify once. Every integrated app benefits. Consumer apps never interact with
-            challenges or signatures — they only read the on-chain proof state.
+            HumanPass, tekrar kullanılabilir bir insan kanıtı oturum katmanıdır. Monad üzerindeki herhangi bir
+            tüketici uygulaması, hassas eylemleri bir HumanPass kontrolünün arkasına alabilir — tek bir fonksiyon
+            çağrısı, herhangi bir kontrat, herhangi bir arayüz. Kullanıcılar bir kez doğrular. Entegre edilen her
+            uygulama bundan faydalanır. Tüketici uygulamaları hiçbir zaman meydan okumalarla veya imzalarla
+            etkileşime girmez — sadece zincir üzerindeki kanıt durumunu okurlar.
           </p>
         </div>
 
-        {/* Quickstart — most important */}
-        <section className="mb-10">
-          <h2 className="mb-3 text-xl font-bold text-text-primary">Quickstart</h2>
-          <p className="mb-4 text-sm text-text-secondary">
-            Gate any action with <code className="text-monad-cyan">requireHuman</code>. Never throws — returns a typed result.
-          </p>
-          <CodeBlock code={SDK_QUICKSTART} />
-          <p className="mt-4 mb-2 text-sm text-text-secondary">
-            Reward claim example — the same check protects coffee coupons, event perks, and raffles:
-          </p>
-          <CodeBlock code={REWARD_SNIPPET} />
-          <p className="mt-4 mb-2 text-sm text-text-secondary">
-            Or read the full status object:
-          </p>
-          <CodeBlock code={SDK_STATUS} />
-        </section>
-
         {/* Architecture */}
         <section className="mb-10">
-          <h2 className="mb-4 text-xl font-bold text-text-primary">How It Works</h2>
+          <h2 className="mb-4 text-xl font-bold text-text-primary">Nasıl Çalışır</h2>
           <div className="grid gap-4 sm:grid-cols-3">
             {[
-              { step: "1", icon: "🛡️", title: "User Verifies", body: "Completes a human challenge on HumanPass. An on-chain proof is issued to their wallet on Monad." },
-              { step: "2", icon: "🔍", title: "Your App Checks", body: "Your contract or frontend calls isHuman(address). One read. No backend call to HumanPass." },
-              { step: "3", icon: "✅", title: "Action Gated", body: "Verified humans proceed. Bots and unverified wallets are blocked automatically." },
+              { step: "1", title: "Kullanıcı Doğrular", body: "HumanPass üzerinde bir insan meydan okuması tamamlar. Monad üzerindeki cüzdanına zincir üzerinde bir kanıt verilir." },
+              { step: "2", title: "Uygulamanız Kontrol Eder", body: "Kontratınız veya arayüzünüz isHuman(address) çağrısı yapar. Tek bir okuma. HumanPass&apos;e backend çağrısı yok." },
+              { step: "3", title: "Eylem Kilitlenir", body: "Doğrulanmış insanlar ilerler. Botlar ve doğrulanmamış cüzdanlar otomatik olarak engellenir." },
             ].map((item) => (
               <div key={item.step} className="card-base bg-card-shine">
-                <span className="mb-3 block text-3xl">{item.icon}</span>
+                <span className="mb-3 block text-3xl font-bold text-monad-cyan">{item.step}</span>
                 <h3 className="mb-1 font-bold text-text-primary">{item.title}</h3>
                 <p className="text-sm text-text-secondary">{item.body}</p>
               </div>
@@ -205,129 +189,93 @@ export default function DevelopersPage() {
           </div>
         </section>
 
+        {/* Quickstart */}
+        <section className="mb-10">
+          <h2 className="mb-3 text-xl font-bold text-text-primary">Hızlı Başlangıç</h2>
+          <p className="mb-4 text-sm text-text-secondary">
+            Herhangi bir eylemi <code className="text-monad-cyan">requireHuman</code> ile kilitleyin. Hiçbir zaman hata fırlatmaz — tip güvenli bir sonuç döner.
+          </p>
+          <CodeBlock code={SDK_QUICKSTART} />
+          <p className="mt-4 mb-2 text-sm text-text-secondary">
+            Ödül talep örneği — aynı kontrol kahve kuponlarını, etkinlik avantajlarını ve çekilişleri korur:
+          </p>
+          <CodeBlock code={REWARD_SNIPPET} />
+          <p className="mt-4 mb-2 text-sm text-text-secondary">
+            Veya tam durum nesnesini okuyun:
+          </p>
+          <CodeBlock code={SDK_STATUS} />
+        </section>
+
         {/* Contract info */}
         <section className="mb-10 rounded-xl border border-surface-border bg-surface-secondary p-6">
-          <h2 className="mb-4 text-lg font-bold text-text-primary">Contract Info</h2>
+          <h2 className="mb-4 text-lg font-bold text-text-primary">Kontrat Bilgisi</h2>
           <div className="space-y-3 text-sm">
             <div className="flex items-center justify-between gap-4">
-              <span className="text-text-muted">Network</span>
+              <span className="text-text-muted">Ağ</span>
               <span className="font-semibold text-text-primary">Monad Testnet (Chain ID: 10143)</span>
             </div>
             <div className="flex items-start justify-between gap-4">
-              <span className="shrink-0 text-text-muted">Contract</span>
+              <span className="shrink-0 text-text-muted">Kontrat</span>
               <span className="break-all font-mono text-monad-cyan">{CONTRACT_ADDRESS}</span>
             </div>
             <div className="flex items-center justify-between gap-4">
-              <span className="text-text-muted">Key function</span>
+              <span className="text-text-muted">Anahtar fonksiyon</span>
               <code className="rounded bg-surface-card px-2 py-0.5 text-xs text-monad-purple-light">
                 isHuman(address) → bool
               </code>
             </div>
             <div className="flex items-center justify-between gap-4">
-              <span className="text-text-muted">Proof duration</span>
-              <span className="text-text-primary">10 minutes per verification (MVP)</span>
+              <span className="text-text-muted">Kanıt süresi</span>
+              <span className="text-text-primary">Doğrulama başına 10 dakika (MVP)</span>
             </div>
           </div>
         </section>
 
         {/* Code examples */}
         <section className="mb-10 space-y-8">
-          <h2 className="text-xl font-bold text-text-primary">Code Examples</h2>
+          <h2 className="text-xl font-bold text-text-primary">Kod Örnekleri</h2>
 
           <div>
-            <h3 className="mb-2 font-semibold text-text-primary">React / wagmi — live read</h3>
+            <h3 className="mb-2 font-semibold text-text-primary">React / wagmi — canlı okuma</h3>
             <p className="mb-3 text-sm text-text-secondary">
-              Use <code className="text-monad-cyan">useReadContract</code> in client components for reactive proof state.
+              İstemci bileşenlerinde reaktif kanıt durumu için <code className="text-monad-cyan">useReadContract</code> kullanın.
             </p>
             <CodeBlock code={REACT_HOOK} />
           </div>
 
           <div>
-            <h3 className="mb-2 font-semibold text-text-primary">Solidity — integrate via IHumanPass</h3>
+            <h3 className="mb-2 font-semibold text-text-primary">Solidity — IHumanPass ile entegrasyon</h3>
             <p className="mb-3 text-sm text-text-secondary">
-              Copy the interface or import{" "}
-              <code className="text-monad-cyan">IHumanPass.sol</code> from the repo. Pass the deployed
-              HumanPass address in your constructor. Bots calling your functions revert immediately.
+              Arayüzü kopyalayın veya repodan{" "}
+              <code className="text-monad-cyan">IHumanPass.sol</code> dosyasını içe aktarın. Kurucunuzda
+              dağıtılmış HumanPass adresini geçirin. Botlar fonksiyonlarınızı çağırdığında anında geri döner.
             </p>
             <CodeBlock code={SOLIDITY_SNIPPET} />
           </div>
 
           <div>
-            <h3 className="mb-2 font-semibold text-text-primary">TypeScript / viem — raw read</h3>
+            <h3 className="mb-2 font-semibold text-text-primary">TypeScript / viem — ham okuma</h3>
             <p className="mb-3 text-sm text-text-secondary">
-              Use in a backend API route, server action, or middleware to validate before processing.
+              Backend API rotası, sunucu eylemi veya ara yazılımda işleme başlamadan önce doğrulama için kullanın.
             </p>
             <CodeBlock code={VIEM_SNIPPET} />
           </div>
         </section>
 
-        {/* Event-based auditability */}
-        <section className="mb-10 rounded-xl border border-monad-cyan/20 bg-monad-cyan/5 p-6">
-          <h2 className="mb-3 text-xl font-bold text-text-primary">Event-based auditability</h2>
-          <p className="mb-4 text-sm text-text-secondary">
-            Every proof issuance and revocation emits an on-chain event. Apps can check{" "}
-            <code className="text-monad-cyan">isHuman(address)</code> for current state, or read{" "}
-            <code className="text-monad-cyan">HumanProofIssued</code> event logs for full history.
-            The proof layer is transparent and composable — no trust in any frontend required.
-          </p>
-          <div className="grid gap-3 sm:grid-cols-3">
-            {[
-              {
-                label: "Current state",
-                body: "isHuman(address) → bool. One read, any contract, any frontend. No backend call to HumanPass.",
-              },
-              {
-                label: "Historical audit",
-                body: "Read HumanProofIssued/HumanProofRevoked events from the contract logs to build dashboards or prove past verification.",
-              },
-              {
-                label: "Composability",
-                body: "Events make the proof layer open: wallets, explorers, and other protocols can index and display proof history independently.",
-              },
-            ].map((item) => (
-              <div key={item.label} className="rounded-lg border border-surface-border bg-surface-secondary p-4">
-                <p className="mb-1 text-xs font-semibold text-monad-cyan">{item.label}</p>
-                <p className="text-xs text-text-secondary">{item.body}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Use cases */}
-        <section className="mb-10 rounded-xl border border-monad-purple/30 bg-monad-purple/10 p-6">
-          <h2 className="mb-3 font-bold text-monad-purple-light">One Layer, Any App</h2>
-          <ul className="space-y-2 text-sm text-text-secondary">
-            {[
-              "Governance — only real users vote on proposals, no sybil manipulation",
-              "Gaming — bot-free leaderboards and matchmaking",
-              "Airdrops — fair token distribution, no farming bots",
-              "Rewards and raffles — no automated coffee coupon, event perk, or prize drain",
-              "Event perks — snack passes, badge access, and attendee-only drops",
-              "Chat & forums — eliminate AI spam at the protocol layer",
-              "Events & tickets — one proof, one human, one entry",
-            ].map((item) => (
-              <li key={item} className="flex items-start gap-2">
-                <span className="mt-0.5 text-monad-cyan">→</span>
-                {item}
-              </li>
-            ))}
-          </ul>
-        </section>
-
         {/* EIP-712 signature section */}
         <section className="mb-10">
-          <h2 className="mb-3 text-xl font-bold text-text-primary">EIP-712 Typed Signatures</h2>
+          <h2 className="mb-3 text-xl font-bold text-text-primary">EIP-712 Tip İmzalar</h2>
           <p className="mb-4 text-sm text-text-secondary">
-            HumanPass uses EIP-712 typed data signatures so users know exactly what they are signing,
-            and the backend can bind each proof request to a specific wallet, challenge, nonce, chain,
-            and contract. Plain message signing is rejected.
+            HumanPass, EIP-712 tip veri imzaları kullanır; böylece kullanıcılar tam olarak neyi imzaladıklarını bilirler
+            ve backend her kanıt isteğini belirli bir cüzdana, meydan okumaya, nonce&apos;a, zincire ve kontrata bağlayabilir.
+            Düz mesaj imzalama reddedilir.
           </p>
           <div className="mb-4 grid gap-3 sm:grid-cols-2">
             {[
-              { label: "Wallet binding", body: "Signature is tied to the connected wallet address. A signature from a different key is rejected." },
-              { label: "Challenge binding", body: "Signed challengeId and nonce prevent cross-challenge or replayed signatures." },
-              { label: "Chain binding", body: "Domain chainId is Monad Testnet. Signatures from other chains are invalid." },
-              { label: "Contract binding", body: "Domain verifyingContract is the HumanPass contract address. Cross-contract replay is blocked." },
+              { label: "Cüzdan bağlama", body: "İmza bağlı cüzdan adresine bağlıdır. Farklı bir anahtardan gelen imza reddedilir." },
+              { label: "Meydan okuma bağlama", body: "İmzalanan challengeId ve nonce, çapraz meydan okuma veya tekrar oynatılmış imzaları önler." },
+              { label: "Zincir bağlama", body: "Domain chainId Monad Testnet&apos;tir. Diğer zincirlerden gelen imzalar geçersizdir." },
+              { label: "Kontrat bağlama", body: "Domain verifyingContract HumanPass kontrat adresidir. Çapraz kontrat tekrar oynatması engellenir." },
             ].map((item) => (
               <div key={item.label} className="rounded-lg border border-surface-border bg-surface-secondary p-4">
                 <p className="mb-1 text-xs font-semibold text-monad-cyan">{item.label}</p>
@@ -338,39 +286,92 @@ export default function DevelopersPage() {
           <CodeBlock code={EIP712_SNIPPET} />
         </section>
 
+        {/* Use cases */}
+        <section className="mb-10 rounded-xl border border-surface-border bg-surface-secondary p-6">
+          <h2 className="mb-3 font-bold text-text-primary">Tek Katman, Her Uygulama</h2>
+          <ul className="space-y-2 text-sm text-text-secondary">
+            {[
+              "Yönetişim — gerçek kullanıcılar tekliflere oy verir, sybil manipülasyonu yok",
+              "Oyun — botsuz liderlik tabloları ve eşleştirme",
+              "Airdrop — adil token dağılımı, çiftçi bot yok",
+              "Ödüller ve çekilişler — otomatik kahve kuponu, etkinlik avantajı veya ödül boşaltma yok",
+              "Etkinlik avantajları — atıştırma geçişleri, rozet erişimi ve katılımcı-özel dağıtımlar",
+              "Sohbet ve forumlar — AI spamini protokol katmanında ortadan kaldırın",
+              "Etkinlikler ve biletler — bir kanıt, bir insan, bir giriş",
+            ].map((item) => (
+              <li key={item} className="flex items-start gap-2">
+                <span className="mt-0.5 text-monad-cyan">→</span>
+                {item}
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {/* Event-based auditability */}
+        <section className="mb-10 rounded-xl border border-surface-border bg-surface-secondary p-6">
+          <h2 className="mb-3 text-xl font-bold text-text-primary">Olay Tabanlı Denetlenebilirlik</h2>
+          <p className="mb-4 text-sm text-text-secondary">
+            Her kanıt verme ve iptal etme işlemi zincir üzerinde bir olay yayar. Uygulamalar{" "}
+            <code className="text-monad-cyan">isHuman(address)</code> ile mevcut durumu kontrol edebilir veya{" "}
+            <code className="text-monad-cyan">HumanProofIssued</code> olay kayıtlarını tam geçmiş için okuyabilir.
+            Kanıt katmanı şeffaf ve birleştirilebilirdir — herhangi bir arayüze güven gerektirmez.
+          </p>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {[
+              {
+                label: "Mevcut durum",
+                body: "isHuman(address) → bool. Tek okuma, herhangi kontrat, herhangi arayüz. HumanPass&apos;e backend çağrısı yok.",
+              },
+              {
+                label: "Geçmiş denetimi",
+                body: "Kontrat kayıtlarından HumanProofIssued/HumanProofRevoked olaylarını okuyarak panolar oluşturun veya geçmiş doğrulamayı kanıtlayın.",
+              },
+              {
+                label: "Birleştirilebilirlik",
+                body: "Olaylar kanıt katmanını açık hale getirir: cüzdanlar, keşifçiler ve diğer protokoller kanıt geçmişini bağımsız olarak indeksleyebilir ve görüntüleyebilir.",
+              },
+            ].map((item) => (
+              <div key={item.label} className="rounded-lg border border-surface-border bg-surface-secondary p-4">
+                <p className="mb-1 text-xs font-semibold text-monad-cyan">{item.label}</p>
+                <p className="text-xs text-text-secondary">{item.body}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
         {/* Network note */}
-        <div className="mb-10 rounded-lg border border-monad-cyan/20 bg-monad-cyan/5 px-5 py-4 text-sm text-text-secondary">
+        <div className="mb-10 rounded-lg border border-surface-border bg-surface-secondary px-5 py-4 text-sm text-text-secondary">
           <p className="font-semibold text-monad-cyan mb-1">Monad Testnet — Chain ID 10143</p>
           <p>
-            Apps integrating HumanPass should check Monad Testnet chain ID 10143 before requesting
-            proof signatures or calling protected actions. If the user is on the wrong network,
-            prompt them to switch before continuing. Use wagmi&apos;s{" "}
-            <code className="text-monad-cyan">useSwitchChain</code> or call{" "}
-            <code className="text-monad-cyan">wallet_addEthereumChain</code> with chain ID 10143.
+            HumanPass&apos;i entegre eden uygulamalar, kanıt imzaları istemeden veya korunmuş eylemleri çağırmadan önce
+            Monad Testnet zincir ID 10143&apos;u kontrol etmelidir. Kullanıcı yanlış ağdaysa, devam etmeden önce ağ değiştirmesi
+            için uyarılmalıdır. wagmi&apos;nin{" "}
+            <code className="text-monad-cyan">useSwitchChain</code> kullanın veya zincir ID 10143 ile{" "}
+            <code className="text-monad-cyan">wallet_addEthereumChain</code> çağrısı yapın.
           </p>
         </div>
 
-        <div className="mb-10 rounded-lg border border-emerald-500/20 bg-emerald-500/5 px-5 py-4 text-sm text-text-secondary">
-          <p className="font-semibold text-emerald-400 mb-1">Reusable consumer protection</p>
+        <div className="mb-10 rounded-lg border border-surface-border bg-surface-secondary px-5 py-4 text-sm text-text-secondary">
+          <p className="font-semibold text-emerald-400 mb-1">Tekrar kullanılabilir tüketici koruması</p>
           <p>
-            HumanPass can protect rewards, raffles, event perks, games, votes, and other sensitive
-            consumer actions. Voting and the coffee coupon demo both read the same on-chain proof.
+            HumanPass, ödülleri, çekilişleri, etkinlik avantajlarını, oyunları, oyları ve diğer hassas tüketici
+            eylemlerini koruyabilir. Oylama ve kahve kuponu demosu aynı zincir üzerindeki kanıtı okur.
           </p>
         </div>
 
         {/* Positioning note */}
         <div className="mb-10 rounded-lg border border-surface-border bg-surface-secondary px-5 py-4 text-xs text-text-muted">
-          <p className="font-semibold text-text-secondary mb-1">MVP note</p>
-          <p>HumanPass is not a global identity system or perfect bot detection. The challenges are demo-quality human signals — they raise the bar significantly but are not production security hardened. The core value is the short-lived on-chain proof issued on Monad. Future work includes stronger challenges, proof renewal, and cross-app proof sharing standards.</p>
+          <p className="font-semibold text-text-secondary mb-1">MVP notu</p>
+            <p>HumanPass, global bir kimlik sistemi veya kusursuz bot tespiti değildir. Meydan okumalar, demo kalitesinde insan sinyalleridir — bar önemli ölçüde yükseltir ancak üretim güvenliği sertifikaları değildir. Temel değer, Monad üzerinde verilen kısa ömürlü zincir üzeri kanıttır. Gelecek çalışmalar arasında daha güçlü meydan okumalar, kanıt yenileme ve çapraz uygulama kanıt paylaşım standartları bulunmaktadır.</p>
         </div>
 
         {/* CTAs */}
         <div className="flex flex-wrap gap-3">
-          <Link href="/verify" className="btn-primary">Get Your HumanPass →</Link>
-          <Link href="/simulator" className="btn-secondary">See Bot Simulator</Link>
-          <Link href="/vote" className="btn-secondary">Vote Demo</Link>
-          <Link href="/rewards" className="btn-secondary">Rewards Demo</Link>
-          <Link href="/demo" className="btn-secondary">60-Second Demo</Link>
+          <Link href="/verify" className="btn-primary">HumanPass&apos;inizi Alın</Link>
+          <Link href="/simulator" className="btn-secondary">Bot Simülatörünü Görün</Link>
+          <Link href="/vote" className="btn-secondary">Oy Demo</Link>
+          <Link href="/rewards" className="btn-secondary">Ödül Demo</Link>
+          <Link href="/demo" className="btn-secondary">60 Saniyelik Demo</Link>
         </div>
       </div>
     </main>

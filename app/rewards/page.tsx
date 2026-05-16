@@ -13,7 +13,7 @@ import { humanPassAbi } from "@/lib/contracts/HumanPass.abi";
 import { useDemoAccount } from "@/lib/e2e-wallet";
 
 const CONTRACT_ADDRESS = process.env.NEXT_PUBLIC_HUMANPASS_CONTRACT_ADDRESS;
-const REWARD_NAME = "Hackathon Coffee Coupon";
+const REWARD_NAME = "Hackathon Kahve Kuponu";
 
 type Reward = {
   name: string;
@@ -38,15 +38,15 @@ type ClaimResponse = {
 
 function formatExpiry(validUntil: number): string {
   const remaining = validUntil - Math.floor(Date.now() / 1000);
-  if (remaining <= 0) return "Expired";
+  if (remaining <= 0) return "Süresi Doldu";
 
   const mins = Math.floor(remaining / 60);
   const secs = remaining % 60;
-  return `${mins}m ${secs}s remaining`;
+  return `${mins}d ${secs}s kaldı`;
 }
 
 function formatClaimedAt(value: string) {
-  return new Date(value).toLocaleString([], {
+  return new Date(value).toLocaleString("tr-TR", {
     month: "short",
     day: "numeric",
     hour: "2-digit",
@@ -165,11 +165,11 @@ export default function RewardsPage() {
         <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-monad-cyan/30 bg-monad-cyan/10 px-3 py-1 text-xs font-semibold text-monad-cyan">
-              SECOND CONSUMER DEMO
+              İkinci Tüketici Demo
             </div>
-            <h1 className="text-3xl font-bold text-text-primary">HumanPass-protected rewards</h1>
+            <h1 className="text-3xl font-bold text-text-primary">HumanPass Korumalı Ödüller</h1>
             <p className="mt-1 max-w-2xl text-text-secondary">
-              Claim a mock hackathon perk only after your wallet has an active on-chain HumanPass proof.
+              Cüzdanınızda aktif bir on-chain HumanPass kanıtı olduktan sonra bir hackathon ödülü talep edin.
             </p>
           </div>
           <WalletConnect />
@@ -179,8 +179,8 @@ export default function RewardsPage() {
 
         {isConnected && !isWrongChain && hasProofReadError && (
           <ErrorCallout
-            title="RPC Unavailable"
-            message="HumanPass could not read your proof from Monad right now. The public RPC may be rate-limited; wait a moment and try again."
+            title="RPC Kullanılamıyor"
+            message="HumanPass şu anda kanıtınızı Monad üzerinden okuyamıyor. Genel RPC hız sınırına takılmış olabilir; biraz bekleyip tekrar deneyin."
             variant="warning"
             className="mb-6"
           />
@@ -188,7 +188,7 @@ export default function RewardsPage() {
 
         {error && (
           <ErrorCallout
-            title={isClaimed ? "Already Claimed" : error === "Active HumanPass proof required." ? "Verification Required" : "Reward Claim Failed"}
+            title={isClaimed ? "Zaten Talep Edildi" : error === "Active HumanPass proof required." ? "Doğrulama Gerekli" : "Ödül Talebi Başarısız"}
             message={error}
             variant={error === "Active HumanPass proof required." || isClaimed ? "warning" : "error"}
             className="mb-6"
@@ -196,99 +196,101 @@ export default function RewardsPage() {
         )}
 
         {success && reward && (
-          <div className="mb-6 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-400">
-            <p className="font-semibold">Claim Accepted</p>
+          <div className="mb-6 rounded-lg border border-emerald-500/30 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+            <p className="font-semibold">Talep Kabul Edildi</p>
             <p className="mt-0.5 text-text-secondary">
-              Your mock reward code is ready: <span className="font-mono text-emerald-300">{reward.claimCode}</span>
+              Ödül kodunuz hazır: <span className="font-mono text-emerald-600">{reward.claimCode}</span>
             </p>
           </div>
         )}
 
         <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
           <section className="card-base bg-card-shine overflow-hidden p-0">
-            <div className="border-b border-surface-border bg-gradient-to-br from-monad-purple/20 via-surface-card to-monad-cyan/10 p-6">
+            <div className="border-b border-surface-border bg-surface-card p-6">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-widest text-monad-cyan">Featured reward</p>
+                  <p className="text-xs font-bold uppercase tracking-widest text-monad-cyan">Öne Çıkan Ödül</p>
                   <h2 className="mt-2 text-2xl font-black text-text-primary">{REWARD_NAME}</h2>
                   <p className="mt-2 text-sm text-text-secondary">
-                    A demo-only coffee coupon proving rewards can reuse the same HumanPass proof as voting.
+                    Ödüllerin oylamayla aynı HumanPass kanıtını yeniden kullanabileceğini gösteren bir demo kahve kuponu.
                   </p>
                 </div>
-                <span className="rounded-2xl border border-surface-border bg-surface-secondary px-4 py-3 text-4xl" aria-hidden="true">
-                  ☕
-                </span>
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-surface-border bg-surface-secondary">
+                  <svg className="h-7 w-7 text-monad-purple" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M21 11.25v8.25a1.5 1.5 0 01-1.5 1.5H5.25a1.5 1.5 0 01-1.5-1.5v-8.25M12 4.875A2.625 2.625 0 109.375 7.5H12m0-2.625V7.5m0-2.625A2.625 2.625 0 1114.625 7.5H12m0 0V21m-8.625-9.75h18c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125h-18c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
+                  </svg>
+                </div>
               </div>
             </div>
 
             <div className="space-y-5 p-6">
               <div className="grid gap-3 sm:grid-cols-3">
                 <div className="rounded-lg border border-surface-border bg-surface-secondary p-4">
-                  <p className="text-xs text-text-muted">Wallet</p>
+                  <p className="text-xs text-text-muted">Cüzdan</p>
                   <p className="mt-1 break-all font-mono text-sm text-text-primary">
-                    {address ?? "Not connected"}
+                    {address ?? "Bağlı değil"}
                   </p>
                 </div>
                 <div className="rounded-lg border border-surface-border bg-surface-secondary p-4">
                   <p className="mb-2 text-xs text-text-muted">HumanPass</p>
                   {proofStatus === "verified" ? (
-                    <StatusBadge variant="verified" label="Verified Human" />
+                    <StatusBadge variant="verified" />
                   ) : proofStatus === "pending" ? (
-                    <StatusBadge variant="pending" label="Checking..." />
+                    <StatusBadge variant="pending" />
                   ) : (
-                    <StatusBadge variant="not_verified" label="Blocked" />
+                    <StatusBadge variant="not_verified" />
                   )}
                   {humanUntil !== undefined && humanUntil > 0 && !isExpired && (
                     <p className="mt-2 text-xs text-text-muted">{formatExpiry(Number(humanUntil))}</p>
                   )}
                 </div>
                 <div className="rounded-lg border border-surface-border bg-surface-secondary p-4">
-                  <p className="mb-2 text-xs text-text-muted">Reward State</p>
+                  <p className="mb-2 text-xs text-text-muted">Ödül Durumu</p>
                   {isLoadingStatus ? (
-                    <StatusBadge variant="pending" label="Loading..." />
+                    <StatusBadge variant="pending" label="Yükleniyor..." />
                   ) : isClaimed ? (
-                    <StatusBadge variant="verified" label="Claimed" />
+                    <StatusBadge variant="verified" label="Talep Edildi" />
                   ) : (
-                    <StatusBadge variant="pending" label="Unclaimed" />
+                    <StatusBadge variant="pending" label="Talep Edilmedi" />
                   )}
                 </div>
               </div>
 
               {!isConnected && (
-                <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-200">
-                  Connect your Monad Testnet wallet before claiming this reward.
+                <div className="rounded-lg border border-amber-500/30 bg-amber-50 p-4 text-sm text-amber-700">
+                  Bu ödülü talep etmeden önce Monad Testnet cüzdanınızı bağlayın.
                 </div>
               )}
 
               {isConnected && proofStatus !== "verified" && (
-                <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-4">
-                  <p className="font-semibold text-red-300">Unverified wallet → blocked</p>
+                <div className="rounded-lg border border-red-500/30 bg-red-50 p-4">
+                  <p className="font-semibold text-red-700">Doğrulanmamış cüzdan — engellendi</p>
                   <p className="mt-1 text-sm text-text-secondary">
-                    Active HumanPass proof required. Verify once, then return to claim the reward.
+                    Aktif HumanPass kanıtı gerekli. Bir kez doğrulayın, ardından ödülü talep etmek için geri dönün.
                   </p>
                   <Link href="/verify" className="btn-primary mt-4 inline-flex">
-                    Verify with HumanPass →
+                    HumanPass ile Doğrula
                   </Link>
                 </div>
               )}
 
               {proofStatus === "verified" && !isClaimed && (
-                <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-4">
-                  <p className="font-semibold text-emerald-300">Verified human → claim accepted</p>
+                <div className="rounded-lg border border-emerald-500/30 bg-emerald-50 p-4">
+                  <p className="font-semibold text-emerald-700">Doğrulanmış insan — talep kabul edildi</p>
                   <p className="mt-1 text-sm text-text-secondary">
-                    Your active proof unlocks this consumer action without another challenge.
+                    Aktif kanıtınız bu tüketici işleminin kilidini başka bir zorluk olmadan açar.
                   </p>
                 </div>
               )}
 
               {isClaimed && reward && (
-                <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-4">
-                  <p className="font-semibold text-emerald-300">Reward already claimed</p>
-                  <p className="mt-1 text-sm text-text-secondary">Duplicate claims from this wallet are blocked.</p>
+                <div className="rounded-lg border border-emerald-500/30 bg-emerald-50 p-4">
+                  <p className="font-semibold text-emerald-700">Ödül zaten talep edildi</p>
+                  <p className="mt-1 text-sm text-text-secondary">Bu cüzdanın yinelenen talepleri engellenir.</p>
                   <div className="mt-4 rounded-lg border border-surface-border bg-surface-primary p-4">
-                    <p className="text-xs text-text-muted">Mock claim code</p>
+                    <p className="text-xs text-text-muted">Demo talep kodu</p>
                     <p className="mt-1 font-mono text-xl font-black text-monad-cyan">{reward.claimCode}</p>
-                    <p className="mt-2 text-xs text-text-muted">Claimed {formatClaimedAt(reward.claimedAt)}</p>
+                    <p className="mt-2 text-xs text-text-muted">Talep edildi: {formatClaimedAt(reward.claimedAt)}</p>
                   </div>
                 </div>
               )}
@@ -299,22 +301,22 @@ export default function RewardsPage() {
                 disabled={!canClaim || isClaiming}
                 className="btn-primary w-full py-3 text-base disabled:opacity-50"
               >
-                {isClaiming ? "Claiming..." : isClaimed ? "Reward already claimed" : "Claim Coffee Coupon"}
+                {isClaiming ? "Talep Ediliyor..." : isClaimed ? "Ödül zaten talep edildi" : "Kahve Kuponu Talep Et"}
               </button>
 
               <div className="flex flex-wrap gap-3 text-sm">
-                <Link href="/verify" className="btn-secondary">Verify with HumanPass</Link>
-                <Link href="/status" className="btn-secondary">Check proof status</Link>
+                <Link href="/verify" className="btn-secondary">HumanPass ile Doğrula</Link>
+                <Link href="/status" className="btn-secondary">Kanıt durumunu kontrol et</Link>
               </div>
             </div>
           </section>
 
           <aside className="space-y-4">
             {[
-              ["Coffee Coupon", "MVP reward protected today"],
-              ["Hackathon Snack Pass", "Same proof can gate event perks"],
-              ["Monad Human Badge Access", "No NFT minting needed for this demo"],
-              ["Mystery Reward", "Any sensitive action can reuse the check"],
+              ["Kahve Kuponu", "Bugün korunan MVP ödülü"],
+              ["Hackathon Atıştırmalık Kartı", "Aynı kanıt etkinlik ayrıcalıklarını da kapsayabilir"],
+              ["Monad İnsan Rozeti Erişimi", "Bu demo için NFT basımına gerek yok"],
+              ["Sürpriz Ödül", "Herhangi bir hassas işlem kanıt kontrolünü yeniden kullanabilir"],
             ].map(([name, body]) => (
               <div key={name} className="rounded-xl border border-surface-border bg-surface-card p-4">
                 <p className="font-semibold text-text-primary">{name}</p>
@@ -322,13 +324,13 @@ export default function RewardsPage() {
               </div>
             ))}
 
-            <div className="rounded-xl border border-monad-purple/30 bg-monad-purple/10 p-5">
-              <h3 className="font-bold text-monad-purple-light">Reusable proof layer</h3>
+            <div className="rounded-xl border border-monad-purple/30 bg-monad-purple/5 p-5">
+              <h3 className="font-bold text-monad-purple">Yeniden kullanılabilir kanıt katmanı</h3>
               <p className="mt-2 text-sm text-text-secondary">
-                Voting and rewards both read the same on-chain HumanPass proof. Consumer apps do not need their own challenge system.
+                Oylama ve ödüller aynı on-chain HumanPass kanıtını okur. Tüketici uygulamalarının kendi zorluk sistemlerine ihtiyacı yok.
               </p>
               <Link href="/developers" className="mt-4 inline-flex text-sm font-semibold text-monad-cyan hover:text-monad-purple-light">
-                See integration example →
+                Entegrasyon örneğini gör
               </Link>
             </div>
           </aside>

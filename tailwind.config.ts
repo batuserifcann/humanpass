@@ -11,26 +11,26 @@ const config: Config = {
     extend: {
       colors: {
         monad: {
-          purple: "#8b5cf6",
-          "purple-light": "#a78bfa",
-          "purple-dark": "#6d28d9",
-          cyan: "#22d3ee",
-          "cyan-light": "#67e8f9",
-          pink: "#ec4899",
-          "pink-light": "#f472b6",
+          purple: "#111111",
+          "purple-light": "#3f3a33",
+          "purple-dark": "#000000",
+          cyan: "#6f6256",
+          "cyan-light": "#9b8c7a",
+          pink: "#9c6a4d",
+          "pink-light": "#c2987f",
         },
         surface: {
-          primary: "#0a0a12",
-          secondary: "#12121f",
-          card: "#161628",
-          "card-hover": "#1c1c35",
-          border: "#2a2a45",
-          "border-light": "#3a3a5c",
+          primary: "#f7f4ee",
+          secondary: "#ebe6dc",
+          card: "#fffdf8",
+          "card-hover": "#ffffff",
+          border: "#d8d0c4",
+          "border-light": "#eee9e1",
         },
         text: {
-          primary: "#e8e8f0",
-          secondary: "#9898b0",
-          muted: "#6b6b85",
+          primary: "#101010",
+          secondary: "#4f4b45",
+          muted: "#7c756b",
         },
       },
       fontFamily: {
@@ -40,15 +40,15 @@ const config: Config = {
       backgroundImage: {
         "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",
         "hero-glow":
-          "radial-gradient(ellipse 80% 50% at 50% -20%, rgba(139,92,246,0.15), transparent)",
+          "radial-gradient(ellipse 80% 50% at 50% -20%, rgba(16,16,16,0.08), transparent)",
         "card-shine":
-          "linear-gradient(135deg, rgba(139,92,246,0.08) 0%, transparent 50%, rgba(34,211,238,0.05) 100%)",
+          "linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(247,244,238,0.7) 52%, rgba(235,230,220,0.55) 100%)",
       },
       boxShadow: {
-        glow: "0 0 20px rgba(139,92,246,0.25)",
-        "glow-cyan": "0 0 20px rgba(34,211,238,0.25)",
-        "glow-pink": "0 0 20px rgba(236,72,153,0.25)",
-        card: "0 4px 24px rgba(0,0,0,0.4)",
+        glow: "0 18px 50px rgba(16,16,16,0.10)",
+        "glow-cyan": "0 18px 50px rgba(111,98,86,0.12)",
+        "glow-pink": "0 18px 50px rgba(156,106,77,0.12)",
+        card: "0 24px 70px rgba(31,26,18,0.10), 0 2px 10px rgba(31,26,18,0.06)",
       },
       animation: {
         "pulse-slow": "pulse 3s ease-in-out infinite",

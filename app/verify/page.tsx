@@ -76,19 +76,19 @@ type Phase =
   | "error";
 
 const CHALLENGE_TYPE_LABELS: Record<ChallengeType, string> = {
-  number_sequence: "Number Sequence",
-  reaction: "Reaction",
-  typing_phrase: "Typing Phrase",
-  funny_question: "Human Signal",
-  camera_liveness: "Camera Liveness",
+  number_sequence: "Sayı Dizisi",
+  reaction: "Refleks",
+  typing_phrase: "Yazma Testi",
+  funny_question: "İnsan Sinyali",
+  camera_liveness: "Kamera Canlılık Kontrolü",
 };
 
 function formatExpiry(validUntil: number): string {
   const remaining = validUntil - Math.floor(Date.now() / 1000);
-  if (remaining <= 0) return "Expired";
+  if (remaining <= 0) return "Süresi doldu";
   const mins = Math.floor(remaining / 60);
   const secs = remaining % 60;
-  return `${mins}m ${secs}s remaining`;
+  return `${mins}dk ${secs}sn kaldı`;
 }
 
 export default function VerifyPage() {
@@ -144,7 +144,7 @@ export default function VerifyPage() {
       if (remaining <= 0) {
         setTimeLeft(0);
         setPhase("error");
-        setError("Challenge expired. Please start a new challenge.");
+        setError("Görev süresi doldu. Lütfen yeni bir görev başlatın.");
         setErrorCode("CHALLENGE_EXPIRED");
         if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null; }
         return;
@@ -222,7 +222,7 @@ export default function VerifyPage() {
     } catch (err) {
       setPhase("challenge");
       if (err instanceof Error && err.name === "UserRejectedRequestError") {
-        setError("Signature rejected. Please try again.");
+        setError("İmza reddedildi. Lütfen tekrar deneyin.");
         setErrorCode("SIGNATURE_REJECTED");
       } else {
         setError(err instanceof Error ? err.message : "SIGN_FAILED");
@@ -261,17 +261,17 @@ export default function VerifyPage() {
         if (code === "WRONG_ANSWER" || code === "WRONG_SEQUENCE" || code === "WRONG_PHRASE") {
           setAttempts((a) => a + 1);
           setPhase("challenge");
-          setError("Wrong answer. Try again.");
+          setError("Yanlış cevap. Tekrar deneyin.");
           setErrorCode(code);
           return;
         }
         if (code === "TOO_MANY_ATTEMPTS" || code === "CHALLENGE_ALREADY_USED" || code === "NONCE_MISMATCH" || code === "CHALLENGE_EXPIRED") {
           setPhase("error");
           setError(
-            code === "TOO_MANY_ATTEMPTS" ? "Maximum attempts reached. Please start a new challenge." :
-            code === "CHALLENGE_ALREADY_USED" ? "This challenge has already been used. Please start a new challenge." :
-            code === "NONCE_MISMATCH" ? "Session error. Please start a new challenge." :
-            "Challenge expired. Please start a new challenge."
+            code === "TOO_MANY_ATTEMPTS" ? "Maksimum deneme sayısına ulaşıldı. Lütfen yeni bir görev başlatın." :
+            code === "CHALLENGE_ALREADY_USED" ? "Bu görev zaten kullanıldı. Lütfen yeni bir görev başlatın." :
+            code === "NONCE_MISMATCH" ? "Oturum hatası. Lütfen yeni bir görev başlatın." :
+            "Görev süresi doldu. Lütfen yeni bir görev başlatın."
           );
           setErrorCode(code);
           return;
@@ -317,10 +317,10 @@ export default function VerifyPage() {
     if (newAttempts >= 3 || reason === "TOO_EARLY" || reason === "TOO_LATE" || reason === "TOO_MANY_ATTEMPTS" || reason === "CAMERA_DENIED") {
       setPhase("error");
       setError(
-        reason === "TOO_EARLY" ? "You clicked too early. Start a new challenge." :
-        reason === "TOO_LATE" ? "You were too slow. Start a new challenge." :
-        reason === "CAMERA_DENIED" ? "Camera access denied. Please allow camera permissions and try again." :
-        "Maximum attempts reached. Please start a new challenge."
+        reason === "TOO_EARLY" ? "Çok erken tıkladınız. Yeni bir görev başlatın." :
+        reason === "TOO_LATE" ? "Çok yavaş kaldınız. Yeni bir görev başlatın." :
+        reason === "CAMERA_DENIED" ? "Kamera erişimi reddedildi. Lütfen kamera izni verip tekrar deneyin." :
+        "Maksimum deneme sayısına ulaşıldı. Lütfen yeni bir görev başlatın."
       );
       setErrorCode(reason);
     } else {
@@ -344,8 +344,8 @@ export default function VerifyPage() {
         <div className="w-full max-w-3xl">
           <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-text-primary">HumanPass Verification</h1>
-              <p className="mt-1 text-text-secondary">You are already verified.</p>
+              <h1 className="text-3xl font-bold text-text-primary">HumanPass Doğrulama</h1>
+              <p className="mt-1 text-text-secondary">Zaten doğrulandınız.</p>
             </div>
             <WalletConnect />
           </div>
@@ -363,8 +363,8 @@ export default function VerifyPage() {
           />
 
           <div className="flex flex-col gap-3 sm:flex-row">
-            <Link href="/vote" className="btn-primary text-center">Go to Protected Voting →</Link>
-            <Link href="/status" className="btn-secondary text-center">Check Proof Status</Link>
+            <Link href="/vote" className="btn-primary text-center">Korumalı Oylamaya Git →</Link>
+            <Link href="/status" className="btn-secondary text-center">Kanıt Durumunu Gör</Link>
           </div>
         </div>
       </main>
@@ -376,9 +376,9 @@ export default function VerifyPage() {
       <div className="w-full max-w-3xl">
         <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-text-primary">HumanPass Verification</h1>
+            <h1 className="text-3xl font-bold text-text-primary">HumanPass Doğrulama</h1>
             <p className="mt-1 text-text-secondary">
-              {challenge ? `Human signal challenge — ${CHALLENGE_TYPE_LABELS[challenge.type]}` : "Prove you are human."}
+              {challenge ? `İnsan sinyali görevi — ${CHALLENGE_TYPE_LABELS[challenge.type]}` : "İnsan olduğunuzu kanıtlayın."}
             </p>
           </div>
           <WalletConnect />
@@ -388,8 +388,8 @@ export default function VerifyPage() {
 
         {isConnected && !isWrongChain && hasProofReadError && (
           <ErrorCallout
-            title="RPC Unavailable"
-            message="HumanPass could not read your proof from Monad. The public RPC may be rate-limited."
+            title="RPC Kullanılamıyor"
+            message="HumanPass kanıtınızı Monad üzerinden okuyamadı. Genel RPC hız sınırına takılmış olabilir."
             variant="warning"
             className="mb-6"
           />
@@ -397,26 +397,36 @@ export default function VerifyPage() {
 
         {!isConnected && (
           <div className="card-base bg-card-shine flex flex-col items-center gap-4 py-12 text-center">
-            <span className="text-4xl">🔒</span>
-            <h2 className="text-xl font-semibold text-text-primary">Connect Your Wallet</h2>
-            <p className="max-w-md text-text-secondary">Connect a Monad Testnet wallet to start verification.</p>
+            <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-surface-secondary ring-1 ring-surface-border">
+              <div className="flex h-6 w-6 items-center justify-center rounded-full border-2 border-text-muted">
+                <div className="h-2 w-2 rounded-full bg-text-muted" />
+              </div>
+            </div>
+            <h2 className="text-xl font-semibold text-text-primary">Cüzdanınızı Bağlayın</h2>
+            <p className="max-w-md text-text-secondary">Doğrulamayı başlatmak için bir Monad Testnet cüzdanı bağlayın.</p>
           </div>
         )}
 
         {isConnected && isWrongChain && (
           <div className="card-base bg-card-shine flex flex-col items-center gap-4 py-12 text-center">
-            <span className="text-4xl">⚠️</span>
-            <h2 className="text-xl font-semibold text-text-primary">Wrong Network</h2>
+            <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-amber-500/15 ring-1 ring-amber-500/30">
+              <svg className="h-7 w-7 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                <line x1="12" y1="9" x2="12" y2="13" />
+                <line x1="12" y1="17" x2="12.01" y2="17" />
+              </svg>
+            </div>
+            <h2 className="text-xl font-semibold text-text-primary">Yanlış Ağ</h2>
             <p className="max-w-md text-text-secondary">
-              HumanPass only works on {monadTestnet.name} (ID: {monadTestnet.id}).
-              Switch networks to begin verification.
+              HumanPass yalnızca {monadTestnet.name} (ID: {monadTestnet.id}) üzerinde çalışır.
+              Doğrulamayı başlatmak için ağ değiştirin.
             </p>
             <button
               onClick={switchToMonad}
               disabled={isSwitchingNetwork}
               className="btn-primary disabled:opacity-60"
             >
-              {isSwitchingNetwork ? "Switching…" : `Switch to ${monadTestnet.name}`}
+              {isSwitchingNetwork ? "Değiştiriliyor…" : `${monadTestnet.name}'e Geç`}
             </button>
           </div>
         )}
@@ -425,16 +435,16 @@ export default function VerifyPage() {
           <>
             {/* Status bar */}
             <div className="mb-6 flex items-center gap-3">
-              <span className="text-sm text-text-muted">HumanPass status:</span>
+              <span className="text-sm text-text-muted">HumanPass durumu:</span>
               {proofStatus === "verified" ? (
-                <StatusBadge variant="verified" label="Verified" />
+                <StatusBadge variant="verified" />
               ) : proofStatus === "pending" ? (
                 <span className="inline-flex items-center gap-2">
                   <span className="h-4 w-4 animate-spin rounded-full border-2 border-monad-purple border-t-transparent" />
-                  <StatusBadge variant="pending" label="Checking..." />
+                  <StatusBadge variant="pending" />
                 </span>
               ) : (
-                <StatusBadge variant="not_verified" label="Not Verified" />
+                <StatusBadge variant="not_verified" />
               )}
               {humanUntil !== undefined && humanUntil > 0 && !isExpired && (
                 <span className="text-xs text-text-muted">{formatExpiry(Number(humanUntil))}</span>
@@ -445,14 +455,14 @@ export default function VerifyPage() {
             {challenge && phase === "challenge" && (
               <div className="mb-4 flex items-center gap-2">
                 <span className="rounded-full border border-monad-purple/30 bg-monad-purple/10 px-3 py-1 text-xs font-semibold text-monad-purple-light">
-                  Human signal challenge
+                  İnsan sinyali görevi
                 </span>
                 <span className="rounded-full border border-surface-border bg-surface-secondary px-3 py-1 text-xs font-semibold text-text-secondary">
                   {CHALLENGE_TYPE_LABELS[challenge.type]}
                 </span>
                 {attempts > 0 && (
                   <span className="rounded-full border border-error/30 bg-error/10 px-3 py-1 text-xs font-semibold text-error">
-                    Attempt {attempts + 1}/3
+                    Deneme {attempts + 1}/3
                   </span>
                 )}
               </div>
@@ -470,19 +480,19 @@ export default function VerifyPage() {
               <>
                 <ErrorCallout
                   title={
-                    errorCode === "CHALLENGE_EXPIRED" ? "Challenge Expired" :
-                    errorCode === "TOO_MANY_ATTEMPTS" || errorCode === "TOO_EARLY" || errorCode === "TOO_LATE" ? "Challenge Failed" :
-                    errorCode === "CHALLENGE_ALREADY_USED" ? "Challenge Already Used" :
-                    errorCode === "NONCE_MISMATCH" ? "Session Error" :
-                    errorCode === "SIGNATURE_REJECTED" ? "Signature Rejected" :
-                    errorCode === "VERIFIER_NOT_CONFIGURED" ? "Verifier Not Configured" :
-                    errorCode === "VERIFIER_INSUFFICIENT_FUNDS" ? "Verifier Needs Testnet MON" :
-                    "Verification Failed"
+                    errorCode === "CHALLENGE_EXPIRED" ? "Görev Süresi Doldu" :
+                    errorCode === "TOO_MANY_ATTEMPTS" || errorCode === "TOO_EARLY" || errorCode === "TOO_LATE" ? "Görev Başarısız" :
+                    errorCode === "CHALLENGE_ALREADY_USED" ? "Görev Zaten Kullanıldı" :
+                    errorCode === "NONCE_MISMATCH" ? "Oturum Hatası" :
+                    errorCode === "SIGNATURE_REJECTED" ? "İmza Reddedildi" :
+                    errorCode === "VERIFIER_NOT_CONFIGURED" ? "Doğrulayıcı Yapılandırılmamış" :
+                    errorCode === "VERIFIER_INSUFFICIENT_FUNDS" ? "Doğrulayıcı Testnet MON'a İhtiyaç Duyuyor" :
+                    "Doğrulama Başarısız"
                   }
                   message={
                     errorCode === "VERIFIER_INSUFFICIENT_FUNDS"
-                      ? "The verifier wallet does not have enough MON. Fund it from the Monad faucet."
-                      : error ?? "An unknown error occurred."
+                      ? "Doğrulayıcı cüzdanında yeterli MON yok. Monad musluğundan fonlayın."
+                      : error ?? "Bilinmeyen bir hata oluştu."
                   }
                   variant={
                     ["CHALLENGE_EXPIRED", "TOO_MANY_ATTEMPTS", "TOO_EARLY", "TOO_LATE", "CHALLENGE_ALREADY_USED"].includes(errorCode ?? "")
@@ -491,8 +501,8 @@ export default function VerifyPage() {
                   className="mb-6"
                 />
                 <div className="flex gap-3">
-                  <button onClick={handleRestart} className="btn-primary">Start New Challenge</button>
-                  <Link href="/" className="btn-secondary text-center">Back to Home</Link>
+                  <button onClick={handleRestart} className="btn-primary">Yeni Görev Başlat</button>
+                  <Link href="/" className="btn-secondary text-center">Ana Sayfaya Dön</Link>
                 </div>
               </>
             )}
@@ -500,17 +510,21 @@ export default function VerifyPage() {
             {/* Idle */}
             {phase === "idle" && proofStatus !== "verified" && (
               <div className="card-base bg-card-shine flex flex-col items-center gap-4 py-12 text-center">
-                <span className="text-4xl">🛡️</span>
-                <h2 className="text-xl font-semibold text-text-primary">Ready to Verify?</h2>
+                <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-monad-purple/15 ring-1 ring-monad-purple/30">
+                  <svg className="h-7 w-7 text-monad-purple" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  </svg>
+                </div>
+                <h2 className="text-xl font-semibold text-text-primary">Doğrulamaya Hazır?</h2>
                 <p className="max-w-md text-text-secondary">
-                  Choose a verification method to receive your on-chain HumanPass proof.
+                  HumanPass proof almak için rastgele bir insan sinyali görevi başlatın veya kamera canlılık kontrolünü kullanın.
                 </p>
                 <div className="mt-2 flex flex-col gap-3 sm:flex-row">
                   <button onClick={() => handleStartChallenge()} className="btn-primary">
-                    Start Random Challenge
+                    Görevi Başlat
                   </button>
                   <button onClick={() => handleStartChallenge("camera_liveness")} className="btn-secondary">
-                    Verify with Camera
+                    Kamera ile Doğrula
                   </button>
                 </div>
               </div>
@@ -520,7 +534,7 @@ export default function VerifyPage() {
             {phase === "starting" && (
               <div className="card-base bg-card-shine flex flex-col items-center gap-4 py-12 text-center">
                 <div className="h-8 w-8 animate-spin rounded-full border-2 border-monad-purple border-t-transparent" />
-                <p className="text-text-secondary">Selecting challenge...</p>
+                <p className="text-text-secondary">Görev seçiliyor...</p>
               </div>
             )}
 
@@ -582,12 +596,12 @@ export default function VerifyPage() {
             {phase === "signing" && (
               <div className="card-base bg-card-shine flex flex-col items-center gap-4 py-12 text-center">
                 <div className="h-8 w-8 animate-spin rounded-full border-2 border-monad-purple border-t-transparent" />
-                <h2 className="text-xl font-semibold text-text-primary">Sign the Message</h2>
+                <h2 className="text-xl font-semibold text-text-primary">Mesajı İmzala</h2>
                 <p className="max-w-md text-text-secondary">
-                  Challenge passed! Sign the typed message in your wallet to request your HumanPass proof.
+                  Görev tamamlandı! HumanPass kanıtınızı talep etmek için cüzdanınızda yazılı mesajı imzalayın.
                 </p>
                 <p className="max-w-md text-xs text-text-muted">
-                  EIP-712 typed data — your wallet will show exactly what you are signing.
+                  EIP-712 yazılı veri — cüzdanınız tam olarak ne imzaladığınızı gösterecek.
                 </p>
               </div>
             )}
@@ -596,9 +610,9 @@ export default function VerifyPage() {
             {phase === "verifying" && (
               <div className="card-base bg-card-shine flex flex-col items-center gap-4 py-12 text-center">
                 <div className="h-8 w-8 animate-spin rounded-full border-2 border-monad-purple border-t-transparent" />
-                <h2 className="text-xl font-semibold text-text-primary">Issuing proof on-chain...</h2>
+                <h2 className="text-xl font-semibold text-text-primary">Kanıt zincirde kaydediliyor...</h2>
                 <p className="max-w-md text-text-secondary">
-                  Your HumanPass proof is being recorded on Monad. This may take a few seconds.
+                  HumanPass kanıtınız Monad üzerine kaydediliyor. Bu birkaç saniye sürebilir.
                 </p>
               </div>
             )}
@@ -608,10 +622,10 @@ export default function VerifyPage() {
               <div className="animate-fade-in">
                 <div className="mb-6 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-400">
                   <div className="flex items-start gap-2">
-                    <span className="mt-0.5 text-base leading-none">✓</span>
+                    <span className="mt-0.5 h-2 w-2 shrink-0 rounded-full bg-emerald-500" aria-hidden="true" />
                     <div>
-                      <p className="font-semibold">Verification Successful</p>
-                      <p className="mt-0.5 text-text-secondary">Your HumanPass proof has been issued on Monad.</p>
+                      <p className="font-semibold">Doğrulama Başarılı</p>
+                      <p className="mt-0.5 text-text-secondary">HumanPass kanıtınız Monad üzerine kaydedildi.</p>
                     </div>
                   </div>
                 </div>

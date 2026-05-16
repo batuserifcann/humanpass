@@ -32,18 +32,18 @@ type ActivityResponse = {
 const EXPLORER_URL = "https://testnet.monadexplorer.com";
 
 function formatCountdown(seconds: number) {
-  if (seconds <= 0) return "Expired";
+  if (seconds <= 0) return "Süresi Doldu";
 
   const minutes = Math.floor(seconds / 60);
   const remainingSeconds = seconds % 60;
 
-  return `${minutes}m ${remainingSeconds}s remaining`;
+  return `${minutes}dk ${remainingSeconds}s kaldı`;
 }
 
 function getStatusLabel(status: ProofStatusResponse["status"]) {
-  if (status === "verified") return "Verified";
-  if (status === "expired") return "Expired";
-  return "Not Verified";
+  if (status === "verified") return "Doğrulandı";
+  if (status === "expired") return "Süresi Doldu";
+  return "Doğrulanmadı";
 }
 
 export default function StatusPage() {
@@ -129,9 +129,9 @@ export default function StatusPage() {
       <div className="w-full max-w-3xl">
         <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-text-primary">Proof Status</h1>
+            <h1 className="text-3xl font-bold text-text-primary">Kanıt Durumu</h1>
             <p className="mt-1 text-text-secondary">
-              Look up the current HumanPass proof status for any wallet.
+              Herhangi bir cüzdanın HumanPass kanıt durumunu kontrol edin.
             </p>
           </div>
           <WalletConnect />
@@ -139,7 +139,7 @@ export default function StatusPage() {
 
         <form onSubmit={handleSubmit} className="card-base bg-card-shine mb-6 space-y-4">
           <label className="block text-sm font-semibold text-text-primary" htmlFor="address">
-            Wallet address
+            Cüzdan adresi
           </label>
           <div className="flex flex-col gap-3 sm:flex-row">
             <input
@@ -153,7 +153,7 @@ export default function StatusPage() {
               {isLoading && (
                 <span className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" aria-hidden="true" />
               )}
-              {isLoading ? "Checking..." : "Check Status"}
+              {isLoading ? "Kontrol ediliyor..." : "Durumu Kontrol Et"}
             </button>
           </div>
         </form>
@@ -162,11 +162,11 @@ export default function StatusPage() {
 
         {error && (
           <ErrorCallout
-            title={error === "INVALID_ADDRESS" ? "Invalid Address" : "Status Lookup Failed"}
+            title={error === "INVALID_ADDRESS" ? "Geçersiz Adres" : "Durum Sorgulama Başarısız"}
             message={
               error === "INVALID_ADDRESS"
-                ? "Enter a valid EVM wallet address."
-                : "HumanPass could not read this proof from Monad right now. The public RPC may be temporarily unavailable."
+                ? "Geçerli bir EVM cüzdan adresi girin."
+                : "HumanPass şu anda bu kanıtı Monad üzerinden okuyamadı. Genel RPC geçici olarak kullanılamıyor olabilir."
             }
             variant={error === "INVALID_ADDRESS" ? "warning" : "error"}
             className="mb-6"
@@ -192,25 +192,25 @@ export default function StatusPage() {
                   {formatCountdown(status.secondsRemaining)}
                 </p>
                 <p className="mt-1 text-sm text-text-secondary">
-                  Proof expires at {new Date(status.humanUntil * 1000).toLocaleString()}.
+                  Kanıt şu tarihte sona eriyor: {new Date(status.humanUntil * 1000).toLocaleString()}.
                 </p>
               </div>
             )}
 
             {status.status === "expired" && (
               <div className="rounded-lg border border-amber-500/20 bg-amber-500/10 px-4 py-3">
-                <p className="font-semibold text-amber-400">Expired</p>
+                <p className="font-semibold text-amber-400">Süresi Doldu</p>
                 <p className="mt-1 text-sm text-text-secondary">
-                  This wallet had a proof, but it is no longer valid.
+                  Bu cüzdanın bir kanıtı vardı, ancak artık geçerli değil.
                 </p>
                 <Link href="/verify" className="btn-primary mt-4 inline-flex">
-                  Re-verify →
+                  Yeniden Doğrula →
                 </Link>
               </div>
             )}
 
             {status.status === "not_verified" && (
-              <p className="text-text-secondary">No active HumanPass proof was found.</p>
+              <p className="text-text-secondary">Aktif HumanPass kanıtı bulunamadı.</p>
             )}
 
             {status.latestTxHash && (
@@ -220,7 +220,7 @@ export default function StatusPage() {
                 rel="noreferrer"
                 className="inline-flex text-sm font-semibold text-monad-cyan hover:text-monad-purple-light"
               >
-                View proof transaction →
+                Kanıt işlemini görüntüle →
               </a>
             )}
           </section>
@@ -228,7 +228,7 @@ export default function StatusPage() {
 
         {walletEvents.length > 0 && (
           <section className="mt-6">
-            <h2 className="mb-3 text-sm font-semibold text-text-primary">Recent On-Chain Activity</h2>
+            <h2 className="mb-3 text-sm font-semibold text-text-primary">Son Zincir Aktivitesi</h2>
             <div className="space-y-2">
               {walletEvents.map((event) => (
                 <div
@@ -238,14 +238,14 @@ export default function StatusPage() {
                   <div className="flex items-center gap-3">
                     {event.type === "ISSUED" ? (
                       <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-xs font-semibold text-emerald-400">
-                        Issued
+                        Verildi
                       </span>
                     ) : (
                       <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-xs font-semibold text-amber-400">
-                        Revoked
+                        İptal Edildi
                       </span>
                     )}
-                    <span className="text-xs text-text-muted">Block {event.blockNumber}</span>
+                    <span className="text-xs text-text-muted">Blok {event.blockNumber}</span>
                   </div>
                   <a
                     href={`${EXPLORER_URL}/tx/${event.txHash}`}
@@ -260,7 +260,7 @@ export default function StatusPage() {
             </div>
             <p className="mt-2 text-right text-xs text-text-muted">
               <Link href="/activity" className="text-monad-cyan hover:text-monad-purple-light">
-                View all activity →
+                Tüm aktiviteyi görüntüle →
               </Link>
             </p>
           </section>

@@ -86,33 +86,33 @@ export function TypingPhraseChallenge({
     return (
       <div className="flex flex-col items-center gap-6 py-8 text-center animate-fade-in">
         {/* Satirical dictator parody — emoji only, no real photo */}
-        <div className="flex h-28 w-28 items-center justify-center rounded-full bg-red-900/30 border-4 border-red-700/50 text-6xl select-none">
-          👺
+        <div className="flex h-28 w-28 items-center justify-center rounded-full bg-red-900/20 border-4 border-red-700/40 select-none">
+            <div className="h-12 w-12 rounded-full bg-red-600" />
+          </div>
+          <div>
+            <p className="mb-1 text-xs font-semibold uppercase tracking-widest text-red-600">
+              Diplomatik Durum Uyarısı
+            </p>
+            <h2 className="text-2xl font-black text-text-primary">
+              İnsan tespit edildi.
+            </h2>
+            <h3 className="text-lg font-bold text-text-secondary">
+              Diplomatik olay atlatıldı... belki.
+            </h3>
         </div>
-        <div>
-          <p className="mb-1 text-xs font-semibold uppercase tracking-widest text-red-400">
-            ☭ Diplomatic Situation Alert ☭
-          </p>
-          <h2 className="text-2xl font-black text-text-primary">
-            Human detected.
-          </h2>
-          <h3 className="text-lg font-bold text-text-secondary">
-            Diplomatic incident avoided... maybe.
-          </h3>
-        </div>
-        <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-6 py-4">
-          <p className="text-sm font-semibold text-emerald-400">
-            Not a bot. Definitely a brave human.
+        <div className="rounded-xl border border-emerald-500/30 bg-emerald-50 px-6 py-4">
+          <p className="text-sm font-semibold text-emerald-700">
+            Bot değil. Kesinlikle cesur bir insan.
           </p>
           <p className="mt-1 text-xs text-text-secondary">
-            Your courage has been noted by the HumanPass protocol.
+            Cesaretiniz HumanPass protokolü tarafından not edildi.
           </p>
         </div>
         <button
           onClick={() => onPass(typed)}
           className="btn-primary"
         >
-          Proceed to Proof Issuance →
+          Kanıt İlanına İlerle →
         </button>
       </div>
     );
@@ -121,9 +121,9 @@ export function TypingPhraseChallenge({
   return (
     <div>
       <div className="mb-6">
-        <h2 className="text-lg font-bold text-text-primary">Typing Challenge</h2>
+        <h2 className="text-lg font-bold text-text-primary">Yazma Testi</h2>
         <p className="mt-1 text-sm text-text-secondary">
-          Type the phrase below exactly as shown.
+          Aşağıdaki ifadeyi tam olarak yazın.
         </p>
       </div>
 
@@ -131,7 +131,7 @@ export function TypingPhraseChallenge({
         {/* Typing section */}
         <div className="flex-1 space-y-4">
           <div className="rounded-lg border border-monad-purple/30 bg-monad-purple/10 px-4 py-3">
-            <p className="text-xs text-text-muted mb-1">Type this phrase:</p>
+            <p className="text-xs text-text-muted mb-1">Bu ifadeyi yazın:</p>
             <p className="font-mono text-sm font-semibold text-monad-purple-light break-all">
               {phrase}
             </p>
@@ -142,7 +142,7 @@ export function TypingPhraseChallenge({
               value={typed}
               onChange={(e) => handleChange(e.target.value)}
               rows={2}
-              placeholder="Start typing here..."
+              placeholder="Buraya yazmaya başlayın..."
               className={`w-full resize-none rounded-lg border bg-surface-secondary px-4 py-3 font-mono text-sm text-text-primary outline-none transition-colors placeholder:text-text-muted focus:ring-1 ${
                 typed.length > 0 && !isMatch
                   ? "border-error/50 focus:border-error focus:ring-error/30"
@@ -153,7 +153,7 @@ export function TypingPhraseChallenge({
             />
             {typed.length > 0 && !isMatch && (
               <p className="mt-1 text-xs text-text-muted">
-                {typed.length}/{phrase.length} characters
+                {typed.length}/{phrase.length} karakter
               </p>
             )}
           </div>
@@ -171,15 +171,19 @@ export function TypingPhraseChallenge({
                 className="h-full w-full object-cover scale-x-[-1]"
               />
             ) : (
-              <div className="flex h-full w-full items-center justify-center text-3xl">
-                {cameraError ? "🚫" : "📷"}
+              <div className="flex h-full w-full items-center justify-center">
+                {cameraError ? (
+                  <div className="h-10 w-10 rounded-full border-2 border-red-400 bg-red-50" />
+                ) : (
+                  <div className="h-10 w-10 rounded-full border-2 border-text-muted bg-surface-secondary animate-pulse" />
+                )}
               </div>
             )}
           </div>
           <p className="text-center text-xs text-text-muted leading-tight">
             {cameraError
-              ? "Camera denied — still works without it."
-              : "Camera preview is local only and is not uploaded."}
+              ? "Kamera reddedildi — kamera olmadan da çalışır."
+              : "Kamera önizlemesi yalnızca yereldir ve yüklenmez."}
           </p>
         </div>
       </div>

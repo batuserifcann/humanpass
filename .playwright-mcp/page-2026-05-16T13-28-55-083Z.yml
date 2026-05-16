@@ -1,0 +1,168 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - navigation "Genel navigasyon" [ref=e4]:
+        - link "HumanPass" [ref=e5] [cursor=pointer]:
+          - /url: /
+        - generic [ref=e6]:
+          - link "Demo" [ref=e7] [cursor=pointer]:
+            - /url: /demo
+          - link "Doğrula" [ref=e8] [cursor=pointer]:
+            - /url: /verify
+          - link "Durum" [ref=e9] [cursor=pointer]:
+            - /url: /status
+          - link "Developers" [ref=e10] [cursor=pointer]:
+            - /url: /developers
+          - button "Kullanım Alanları" [ref=e12] [cursor=pointer]:
+            - text: Kullanım Alanları
+            - img [ref=e13]
+        - button "Cüzdan Bağla" [ref=e18] [cursor=pointer]
+    - main [ref=e19]:
+      - generic [ref=e20]:
+        - generic [ref=e21]:
+          - generic [ref=e22]: JÜRİ DEMOSU
+          - heading "60 Saniyelik Demo" [level=1] [ref=e23]
+          - paragraph [ref=e24]: "HumanPass: Monad üzerinde tüketici uygulamaları için kısa ömürlü insan-kanıtı oturumları."
+          - generic [ref=e25]:
+            - button "60 saniyelik demo başlat" [ref=e26] [cursor=pointer]
+            - link "Bot Simülatörü →" [ref=e27] [cursor=pointer]:
+              - /url: /simulator
+            - link "Hemen Doğrula →" [ref=e28] [cursor=pointer]:
+              - /url: /verify
+            - link "Ödül Demosu →" [ref=e29] [cursor=pointer]:
+              - /url: /rewards
+        - generic [ref=e30]:
+          - generic [ref=e32]:
+            - generic [ref=e33]: "01"
+            - generic [ref=e34]:
+              - generic [ref=e37]: 01 · Sorun
+              - heading "AI ajanları interneti istila ediyor." [level=2] [ref=e38]
+              - paragraph [ref=e39]: Botlar, sybil düğümleri ve AI ajanları oy vermek, ödül talep etmek ve yönetişimi manipüle etmek için milyonlarca istek gönderiyor. Mevcut uygulamaların gerçek insanları ayırt etmek için hafif, gizlilik öncelikli bir yolu yok.
+          - generic [ref=e41]:
+            - generic [ref=e42]: "02"
+            - generic [ref=e43]:
+              - generic [ref=e46]: 02 · Bot Engellendi
+              - heading "Botlar korumalı eylemlerde başarısız olur." [level=2] [ref=e47]
+              - paragraph [ref=e48]: Bir bot oy vermek ve kahve ödülünü talep etmek istiyor. Her iki girişim de cüzdanda aktif HumanPass kanıtı olmadığı için engelleniyor.
+              - generic [ref=e49]:
+                - generic [ref=e50]: Erişim Günlüğü — HumanPass Olmadan
+                - list [ref=e51]:
+                  - listitem [ref=e52]:
+                    - generic [ref=e53]: "Bot Ajanı #1 oy vermeye çalıştı"
+                    - generic [ref=e54]: ENGELLENDİ (HumanPass yok)
+                  - listitem [ref=e55]:
+                    - generic [ref=e56]: "AI Ajanı #221 kahve kuponu talep etmeye çalıştı"
+                    - generic [ref=e57]: ENGELLENDİ (HumanPass yok)
+                  - listitem [ref=e58]:
+                    - generic [ref=e59]: Bot Sürüsü 20 ödül talebi denedi
+                    - generic [ref=e60]: 20 ENGELLENDİ
+          - generic [ref=e62]:
+            - generic [ref=e63]: "03"
+            - generic [ref=e64]:
+              - generic [ref=e67]: 03 · İnsan Doğrulandı
+              - heading "HumanPass eylemi korur." [level=2] [ref=e68]
+              - paragraph [ref=e69]: Kullanıcı kısa bir insan-sinyali görevini tamamlar — reaksiyon, dizi veya sadece bir insanın cevaplayacağı bir soru. İmzalı bir cüzdan mesajı sahipliği kanıtlar. Arka uç zincir üstü bir kanıt yayınlar.
+              - generic [ref=e70]:
+                - generic [ref=e71]: Erişim Günlüğü — HumanPass İle
+                - list [ref=e72]:
+                  - listitem [ref=e73]:
+                    - generic [ref=e74]: "Bot Ajanı #104 oy vermeye çalıştı"
+                    - generic [ref=e75]: "Engellendi: HumanPass yok"
+                  - listitem [ref=e76]:
+                    - generic [ref=e77]: "AI Ajanı #221 kahve kuponu talep etmeye çalıştı"
+                    - generic [ref=e78]: "Engellendi: HumanPass yok"
+                  - listitem [ref=e79]:
+                    - generic [ref=e80]: "Sybil Düğümü #7 airdrop'a katılmaya çalıştı"
+                    - generic [ref=e81]: "Engellendi: Kanıt bulunamadı"
+                  - listitem [ref=e82]:
+                    - generic [ref=e83]: Doğrulanmış İnsan 0x1a2b görevi tamamladı
+                    - generic [ref=e84]: "Kabul edildi: Geçerli HumanPass"
+                  - listitem [ref=e85]:
+                    - generic [ref=e86]: Bot Sürüsü (20 düğüm) ödül talepleri denedi
+                    - generic [ref=e87]: "Engellendi: HumanPass yok"
+                  - listitem [ref=e88]:
+                    - generic [ref=e89]: Doğrulanmış İnsan 0x9f3c oy kullandı
+                    - generic [ref=e90]: "Kabul edildi: Geçerli HumanPass"
+                  - listitem [ref=e91]:
+                    - generic [ref=e92]: Doğrulanmış İnsan 0x9f3c kahve ödülünü talep etti
+                    - generic [ref=e93]: "Kabul edildi: Geçerli HumanPass"
+          - generic [ref=e95]:
+            - generic [ref=e96]: "04"
+            - generic [ref=e97]:
+              - generic [ref=e100]: 04 · Kanıt Zincirde
+              - heading "Bir kanıt birden fazla uygulamanın kilidini açar." [level=2] [ref=e101]
+              - paragraph [ref=e102]: Kısa ömürlü bir HumanPass kanıtı Monad Testnet üzerine kaydedilir. Doğrulanmış insan aynı yeniden kullanılabilir kanıtla oy verebilir ve kahve ödülünü talep edebilir.
+              - generic [ref=e103]:
+                - generic [ref=e104]:
+                  - generic [ref=e105]: OK
+                  - generic [ref=e106]:
+                    - paragraph [ref=e107]: Doğrulanmış İnsan
+                    - paragraph [ref=e108]: Zincir üstü aktif kanıt
+                - generic [ref=e109]:
+                  - generic [ref=e110]:
+                    - generic [ref=e111]: Ağ
+                    - generic [ref=e112]: Monad Testnet
+                  - generic [ref=e113]:
+                    - generic [ref=e114]: Cüzdan
+                    - generic [ref=e115]: 0x1a2b...3c4d
+                  - generic [ref=e116]:
+                    - generic [ref=e117]: Son kullanma
+                    - generic [ref=e118]: 9dk 59sn kaldı
+                  - generic [ref=e119]:
+                    - generic [ref=e120]: Oy
+                    - generic [ref=e121]: Kabul edildi
+                  - generic [ref=e122]:
+                    - generic [ref=e123]: Kahve ödülü
+                    - generic [ref=e124]: Kabul edildi
+                  - generic [ref=e125]:
+                    - generic [ref=e126]: Sözleşme
+                    - generic [ref=e127]: 0xABCD...1234
+          - generic [ref=e131]:
+            - generic [ref=e132]: "05"
+            - generic [ref=e133]:
+              - generic [ref=e136]: 05 · Geliştirici Entegrasyonu
+              - heading "Her tüketici uygulaması tek bir kontrol ile entegre olur." [level=2] [ref=e137]
+              - paragraph [ref=e138]: "Geliştiriciler requireHuman(cüzdan) çağırır, ardından hassas eylemi çalıştırır: oy, ödül talebi, çekiliş, oyun hamlesi veya etkinlik avantajı."
+              - generic [ref=e139]: "// Solidity modifier onlyHuman() { require(humanPass.isHuman(msg.sender), \"No HumanPass\"); _; } // TypeScript const result = await requireHuman(wallet); if (!result.ok) throw new Error(\"HumanPass required\"); claimReward(); // React const { isHuman, expiresAt } = useHumanPass(address);"
+        - generic [ref=e140]:
+          - heading "Neden Monad?" [level=2] [ref=e141]
+          - generic [ref=e142]:
+            - generic [ref=e144]:
+              - paragraph [ref=e145]: Taşınabilir kanıtlar
+              - paragraph [ref=e146]: Bir kez verilen HumanPass kanıtı Monad üzerindeki tüm uygulamalarda geçerlidir. Uygulama başına yeniden doğrulama gerekmez.
+            - generic [ref=e148]:
+              - paragraph [ref=e149]: Tüketici düzeyinde hız
+              - paragraph [ref=e150]: Monad'un yüksek işlem kapasitesi kanıt oluşturmayı saniyeler içinde tamamlar — son kullanıcı için görünmez gecikme.
+            - generic [ref=e152]:
+              - paragraph [ref=e153]: EVM uyumlu
+              - paragraph [ref=e154]: Herhangi bir EVM sözleşmesi tek arayüz import'u ve tek fonksiyon çağrısı ile entegre olur. Yeni araç gerekmez.
+            - generic [ref=e156]:
+              - paragraph [ref=e157]: Tek arka uca bağlı değil
+              - paragraph [ref=e158]: Kanıt zincir üstünde yaşar. Her uygulama doğrudan Monad üzerinden okur — HumanPass arka uç bağımlılığı yok.
+        - generic [ref=e159]:
+          - link "HumanPass Al Görev tamamla, kanıt al Git →" [ref=e160] [cursor=pointer]:
+            - /url: /verify
+            - paragraph [ref=e161]: HumanPass Al
+            - paragraph [ref=e162]: Görev tamamla, kanıt al
+            - generic [ref=e163]: Git →
+          - link "Ödül Demosu Korumalı avantajı talep et Git →" [ref=e164] [cursor=pointer]:
+            - /url: /rewards
+            - paragraph [ref=e165]: Ödül Demosu
+            - paragraph [ref=e166]: Korumalı avantajı talep et
+            - generic [ref=e167]: Git →
+          - link "Bot Simülatörü Botların canlı olarak engellenmesini izle Git →" [ref=e168] [cursor=pointer]:
+            - /url: /simulator
+            - paragraph [ref=e169]: Bot Simülatörü
+            - paragraph [ref=e170]: Botların canlı olarak engellenmesini izle
+            - generic [ref=e171]: Git →
+          - link "Geliştirici Dokümanları Herhangi bir uygulamaya entegre et Git →" [ref=e172] [cursor=pointer]:
+            - /url: /developers
+            - paragraph [ref=e173]: Geliştirici Dokümanları
+            - paragraph [ref=e174]: Herhangi bir uygulamaya entegre et
+            - generic [ref=e175]: Git →
+        - generic [ref=e176]:
+          - paragraph [ref=e177]: "HumanPass nedir: Monad üzerinde tüketici uygulamaları için kısa ömürlü insan-kanıtı oturum katmanı. Kullanıcı, bir insan görevini tamamlayıp aktif zincir üstü kanıt alana kadar hassas eylemleri gerçekleştiremez."
+          - paragraph [ref=e178]: "HumanPass ne değildir: Küresel kimlik sistemi. Mükemmel bot algılama. Biyometrik veya kalıcı kişisel veri."
+  - button "Open Next.js Dev Tools" [ref=e184] [cursor=pointer]:
+    - img [ref=e185]
+  - alert [ref=e188]

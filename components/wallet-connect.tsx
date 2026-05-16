@@ -44,7 +44,7 @@ export function WalletConnect() {
                 if (!connected) {
                   return (
                     <button onClick={openConnectModal} className="btn-primary">
-                      Connect Wallet
+                      Cüzdan Bağla
                     </button>
                   );
                 }
@@ -55,7 +55,7 @@ export function WalletConnect() {
                       onClick={openChainModal}
                       className="btn-primary !bg-error !shadow-glow-pink"
                     >
-                      Wrong Network — Switch to Monad Testnet
+                      Yanlış Ağ — Monad Testnet&apos;e Geç
                     </button>
                   );
                 }
@@ -100,11 +100,11 @@ export function WalletConnect() {
 
       {isWrongChain && (
         <div className="mt-3 rounded-lg border border-error/30 bg-error/10 px-4 py-3 text-sm text-error">
-          You are connected to an unsupported network. HumanPass only works on{" "}
-          <strong className="text-monad-cyan">
+          Desteklenmeyen bir ağa bağlısınız. HumanPass sadece{" "}
+          <strong className="text-monad-purple">
             {monadTestnet.name} (ID: {monadTestnet.id})
           </strong>
-          . Please switch your network to continue.
+          {" "}üzerinde çalışır. Devam etmek için ağınızı değiştirin.
         </div>
       )}
     </div>

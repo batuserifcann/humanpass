@@ -1,0 +1,142 @@
+- generic [ref=e2]:
+  - banner [ref=e3]:
+    - navigation "Global navigation" [ref=e4]:
+      - link "HP HumanPass" [ref=e5] [cursor=pointer]:
+        - /url: /
+        - generic [ref=e6]: HP
+        - generic [ref=e7]: HumanPass
+      - generic [ref=e8]:
+        - link "Demo" [ref=e9] [cursor=pointer]:
+          - /url: /demo
+        - link "Doğrula" [ref=e10] [cursor=pointer]:
+          - /url: /verify
+        - link "Durum" [ref=e11] [cursor=pointer]:
+          - /url: /status
+        - link "Developers" [ref=e12] [cursor=pointer]:
+          - /url: /developers
+        - button "Kullanım Alanları" [ref=e14] [cursor=pointer]:
+          - text: Kullanım Alanları
+          - img [ref=e15]
+      - generic [ref=e18]:
+        - generic:
+          - button: Cüzdan Bağla
+  - main [ref=e19]:
+    - generic [ref=e20]:
+      - complementary [ref=e21]:
+        - generic [ref=e22]:
+          - generic [ref=e23]:
+            - generic [ref=e24]: Jüri demosu
+            - heading "60 Saniyelik Demo" [level=1] [ref=e25]
+            - paragraph [ref=e26]: "HumanPass: Monad üzerinde tüketici uygulamaları için kısa ömürlü insan-kanıtı oturumları."
+            - generic [ref=e27]:
+              - button "60 saniyelik demo başlat" [ref=e28] [cursor=pointer]
+              - link "Hemen Doğrula" [ref=e29] [cursor=pointer]:
+                - /url: /verify
+          - generic [ref=e30]:
+            - paragraph [ref=e31]: Demo route
+            - generic [ref=e32]:
+              - generic [ref=e33]: Verify
+              - generic [ref=e34]: Vote
+              - generic [ref=e35]: Reward
+            - paragraph [ref=e36]: Sunumda humans, health ve raw activity ekranlarına girme. Bunlar README ve yedek teknik kanıt için kalır.
+      - generic [ref=e37]:
+        - generic [ref=e38]:
+          - generic [ref=e39]:
+            - paragraph [ref=e40]: "1"
+            - paragraph [ref=e41]: Proof
+            - paragraph [ref=e42]: Kısa ömürlü
+          - generic [ref=e43]:
+            - paragraph [ref=e44]: "2"
+            - paragraph [ref=e45]: Apps
+            - paragraph [ref=e46]: Vote + Reward
+          - generic [ref=e47]:
+            - paragraph [ref=e48]: <10s
+            - paragraph [ref=e49]: Block
+            - paragraph [ref=e50]: Bot denemesi
+        - generic [ref=e51]:
+          - paragraph [ref=e53]: Live access log
+          - list [ref=e54]:
+            - listitem [ref=e55]:
+              - paragraph [ref=e56]: "Bot Ajanı #104 oy vermeye çalıştı"
+              - generic [ref=e57]: "Blocked: HumanPass yok"
+            - listitem [ref=e58]:
+              - paragraph [ref=e59]: "AI Ajanı #221 kahve ödülü istedi"
+              - generic [ref=e60]: "Blocked: HumanPass yok"
+            - listitem [ref=e61]:
+              - paragraph [ref=e62]: Sybil Sürüsü 20 ödül talebi gönderdi
+              - generic [ref=e63]: "Blocked: 20/20 durdu"
+            - listitem [ref=e64]:
+              - paragraph [ref=e65]: 0x1a2b...3c4d insan görevini tamamladı
+              - generic [ref=e66]: "Allowed: Proof aktif"
+            - listitem [ref=e67]:
+              - paragraph [ref=e68]: 0x1a2b...3c4d oy kullandı
+              - generic [ref=e69]: "Allowed: Aynı proof"
+            - listitem [ref=e70]:
+              - paragraph [ref=e71]: 0x1a2b...3c4d ödül talep etti
+              - generic [ref=e72]: "Allowed: Aynı proof"
+        - article [ref=e73]:
+          - generic [ref=e74]:
+            - generic [ref=e75]: "01"
+            - generic [ref=e76]:
+              - paragraph [ref=e78]: 01 / Problem
+              - heading "AI ajanları hassas işlemleri şişiriyor." [level=2] [ref=e79]
+              - paragraph [ref=e80]: Oy, ödül ve erişim akışlarında cüzdan sahibi olmak artık insan olmak anlamına gelmiyor. Uygulamalar hafif, gizliliği koruyan bir insan sinyaline ihtiyaç duyuyor.
+        - article [ref=e81]:
+          - generic [ref=e82]:
+            - generic [ref=e83]: "02"
+            - generic [ref=e84]:
+              - paragraph [ref=e86]: 02 / Gate
+              - heading "HumanPass yoksa işlem başlamaz." [level=2] [ref=e87]
+              - paragraph [ref=e88]: Bot oylama ve ödül talebini dener. Aktif proof bulunmadığı için iki deneme de uygulama katmanına geçmeden durur.
+        - article [ref=e89]:
+          - generic [ref=e90]:
+            - generic [ref=e91]: "03"
+            - generic [ref=e92]:
+              - paragraph [ref=e94]: 03 / Verify
+              - heading "İnsan bir kez doğrulanır." [level=2] [ref=e95]
+              - paragraph [ref=e96]: Kullanıcı kısa bir insan-sinyali görevini tamamlar ve cüzdanıyla EIP-712 mesajını imzalar. Arka uç Monad üzerinde kısa ömürlü proof yayınlar.
+        - article [ref=e97]:
+          - generic [ref=e98]:
+            - generic [ref=e99]: "04"
+            - generic [ref=e100]:
+              - paragraph [ref=e102]: 04 / Unlock
+              - heading "Tek proof, iki demo işlemi açar." [level=2] [ref=e103]
+              - paragraph [ref=e104]: Aynı HumanPass kanıtı oylama ve ödül sayfalarında okunur. Kullanıcı tekrar challenge çözmeden akışı tamamlar.
+              - generic [ref=e105]:
+                - generic [ref=e106]:
+                  - paragraph [ref=e107]: Cüzdan
+                  - paragraph [ref=e108]: 0x1a2b...3c4d
+                - generic [ref=e109]:
+                  - paragraph [ref=e110]: Ağ
+                  - paragraph [ref=e111]: Monad Testnet
+                - generic [ref=e112]:
+                  - paragraph [ref=e113]: Oylama
+                  - paragraph [ref=e114]: Kabul edildi
+                - generic [ref=e115]:
+                  - paragraph [ref=e116]: Ödül
+                  - paragraph [ref=e117]: Kabul edildi
+        - article [ref=e118]:
+          - generic [ref=e119]:
+            - generic [ref=e120]: "05"
+            - generic [ref=e121]:
+              - paragraph [ref=e123]: 05 / Integrate
+              - heading "Geliştirici entegrasyonu tek kontroldür." [level=2] [ref=e124]
+              - paragraph [ref=e125]: Kontrat veya API, kullanıcı adresi için isHuman kontrolünü yapar. Proof HumanPass üzerinde üretilir; tüketici uygulama sadece okur.
+              - generic [ref=e126]: "modifier onlyHuman() { require(humanPass.isHuman(msg.sender), \"No HumanPass\"); _; } const result = await requireHuman(wallet); if (!result.ok) throw new Error(\"HumanPass required\");"
+        - generic [ref=e127]:
+          - link "HumanPass Al Görev tamamla" [ref=e128] [cursor=pointer]:
+            - /url: /verify
+            - paragraph [ref=e129]: HumanPass Al
+            - paragraph [ref=e130]: Görev tamamla
+          - link "Oylama Demosu Proof gate" [ref=e131] [cursor=pointer]:
+            - /url: /vote
+            - paragraph [ref=e132]: Oylama Demosu
+            - paragraph [ref=e133]: Proof gate
+          - link "Ödül Demosu Aynı proof" [ref=e134] [cursor=pointer]:
+            - /url: /rewards
+            - paragraph [ref=e135]: Ödül Demosu
+            - paragraph [ref=e136]: Aynı proof
+          - link "Developers Tek kontrol" [ref=e137] [cursor=pointer]:
+            - /url: /developers
+            - paragraph [ref=e138]: Developers
+            - paragraph [ref=e139]: Tek kontrol

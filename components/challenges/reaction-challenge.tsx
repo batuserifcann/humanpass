@@ -86,9 +86,9 @@ export function ReactionChallenge({
   return (
     <div className="flex flex-col items-center gap-8 py-8">
       <div className="text-center">
-        <h2 className="mb-2 text-lg font-bold text-text-primary">Reaction Challenge</h2>
+        <h2 className="mb-2 text-lg font-bold text-text-primary">Refleks Testi</h2>
         <p className="text-sm text-text-secondary">
-          Wait for the signal, then click as fast as you can.
+          Sinyali bekleyin, ardından en hızlı şekilde tıklayın.
         </p>
       </div>
 
@@ -99,43 +99,43 @@ export function ReactionChallenge({
           phase === "waiting"
             ? "border-surface-border bg-surface-secondary text-text-muted hover:border-surface-border-light cursor-pointer"
             : phase === "ready"
-              ? "border-emerald-400 bg-emerald-500/20 text-emerald-300 scale-110 cursor-pointer animate-pulse"
+              ? "border-emerald-500 bg-emerald-500/10 text-emerald-700 scale-110 cursor-pointer animate-pulse"
               : phase === "too_early"
-                ? "border-red-500/50 bg-red-500/10 text-red-400 cursor-not-allowed"
-                : "border-monad-cyan/50 bg-monad-cyan/10 text-monad-cyan cursor-not-allowed"
+                ? "border-red-500/50 bg-red-50 text-red-600 cursor-not-allowed"
+                : "border-monad-purple/50 bg-monad-purple/5 text-monad-purple cursor-not-allowed"
         }`}
       >
         {phase === "waiting" && (
           <>
-            <span className="text-4xl">⏳</span>
-            <span className="mt-2 text-lg font-bold">Wait{"." .repeat(dotCount)}</span>
+            <span className="h-8 w-8 rounded-full border-2 border-text-muted bg-surface-secondary" />
+            <span className="mt-2 text-lg font-bold">Bekleyin{".".repeat(dotCount)}</span>
           </>
         )}
         {phase === "ready" && (
           <>
-            <span className="text-4xl">⚡</span>
-            <span className="mt-2 text-2xl font-black text-emerald-300">CLICK NOW!</span>
+            <span className="h-8 w-8 rounded-full bg-emerald-500" />
+            <span className="mt-2 text-2xl font-black text-emerald-700">ŞİMDİ TIKLA!</span>
           </>
         )}
         {phase === "too_early" && (
           <>
-            <span className="text-4xl">❌</span>
-            <span className="mt-2 text-lg font-bold text-red-400">Too early!</span>
+            <span className="h-8 w-8 rounded-full bg-red-500" />
+            <span className="mt-2 text-lg font-bold text-red-600">Çok erken!</span>
           </>
         )}
         {phase === "passed" && (
           <>
-            <span className="text-4xl">✓</span>
-            <span className="mt-2 text-lg font-bold text-monad-cyan">Nice reflexes!</span>
+            <span className="h-8 w-8 rounded-full bg-monad-purple" />
+            <span className="mt-2 text-lg font-bold text-monad-purple">İyi refleksler!</span>
           </>
         )}
       </button>
 
       {phase === "waiting" && (
-        <p className="text-xs text-text-muted">Do not click yet — wait for the green signal.</p>
+        <p className="text-xs text-text-muted">Henüz tıklamayın — yeşil sinyali bekleyin.</p>
       )}
       {phase === "ready" && (
-        <p className="text-xs text-emerald-400 font-semibold">Click the button now!</p>
+        <p className="text-xs text-emerald-600 font-semibold">Şimdi tıklayın!</p>
       )}
     </div>
   );

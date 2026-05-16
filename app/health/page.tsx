@@ -57,7 +57,7 @@ function Row({
 }
 
 function statusLabel(s: "ok" | "error" | "not_configured") {
-  return s === "ok" ? "OK" : s === "error" ? "Error" : "Not configured";
+  return s === "ok" ? "Tamam" : s === "error" ? "Hata" : "Yapılandırılmadı";
 }
 
 function shortAddress(addr: string) {
@@ -97,9 +97,9 @@ export default function HealthPage() {
       <div className="w-full max-w-2xl">
         <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-text-primary">System Health</h1>
+            <h1 className="text-3xl font-bold text-text-primary">Sistem Sağlığı</h1>
             <p className="mt-1 text-text-secondary">
-              Operational status — RPC, contract, and verifier gas.
+              Operasyonel durum — RPC, kontrat ve doğrulayıcı gas.
             </p>
           </div>
           <WalletConnect />
@@ -120,17 +120,17 @@ export default function HealthPage() {
           {isLoading ? (
             <>
               <span className="h-5 w-5 animate-spin rounded-full border-2 border-monad-purple border-t-transparent" aria-hidden="true" />
-              <span className="text-text-secondary">Checking system health…</span>
+              <span className="text-text-secondary">Sistem sağlığı kontrol ediliyor…</span>
             </>
           ) : fetchError ? (
-            <span className="font-semibold text-red-400">Could not reach /api/health</span>
+            <span className="font-semibold text-red-400">/api/health erişilemedi</span>
           ) : (
             <>
               <StatusDot ok={overallOk} />
               <span
                 className={`font-bold ${overallOk ? "text-emerald-400" : "text-red-400"}`}
               >
-                {overallOk ? "All systems operational" : "One or more systems need attention"}
+                {overallOk ? "Tüm sistemler operasyonel" : "Bir veya daha fazla sistem dikkat gerektiriyor"}
               </span>
             </>
           )}
@@ -140,7 +140,7 @@ export default function HealthPage() {
           <div className="card-base bg-card-shine space-y-5">
             <section className="space-y-3">
               <h2 className="text-xs font-bold uppercase tracking-wider text-text-muted">
-                Network
+                Ağ
               </h2>
               <Row
                 label="RPC"
@@ -148,20 +148,20 @@ export default function HealthPage() {
                 ok={health.rpc === "ok" ? true : health.rpc === "not_configured" ? null : false}
               />
               {health.chainId !== undefined && (
-                <Row label="RPC chain ID" value={String(health.chainId)} />
+                <Row label="RPC zincir ID'si" value={String(health.chainId)} />
               )}
-              <Row label="Expected chain ID" value={String(MONAD_CHAIN_ID)} />
+              <Row label="Beklenen zincir ID" value={String(MONAD_CHAIN_ID)} />
               {isConnected && (
                 <Row
-                  label="Wallet chain ID"
+                  label="Cüzdan zincir ID"
                   value={connectedChainId !== undefined ? String(connectedChainId) : "Unknown"}
                   ok={isCorrectNetwork}
                 />
               )}
               {isConnected && (
                 <Row
-                  label="Correct network"
-                  value={isCorrectNetwork ? "Yes" : "No — wrong network"}
+                  label="Doğru ağ"
+                  value={isCorrectNetwork ? "Evet" : "Hayır — yanlış ağ"}
                   ok={isCorrectNetwork}
                 />
               )}
@@ -171,10 +171,10 @@ export default function HealthPage() {
 
             <section className="space-y-3">
               <h2 className="text-xs font-bold uppercase tracking-wider text-text-muted">
-                Contract
+                Kontrat
               </h2>
               <Row
-                label="HumanPass contract"
+                label="HumanPass kontratı"
                 value={statusLabel(health.contract)}
                 ok={
                   health.contract === "ok"
@@ -185,13 +185,13 @@ export default function HealthPage() {
                 }
               />
               <Row
-                label="Contract address set"
-                value={health.config.contractConfigured ? "Yes" : "No"}
+                label="Kontrat adresi ayarlandı"
+                value={health.config.contractConfigured ? "Evet" : "Hayır"}
                 ok={health.config.contractConfigured}
               />
               <Row
-                label="Deploy block set"
-                value={health.config.deployBlockConfigured ? "Yes" : "No"}
+                label="Dağıtım bloğu ayarlandı"
+                value={health.config.deployBlockConfigured ? "Evet" : "Hayır"}
                 ok={health.config.deployBlockConfigured ?? null}
               />
             </section>
@@ -200,24 +200,24 @@ export default function HealthPage() {
 
             <section className="space-y-3">
               <h2 className="text-xs font-bold uppercase tracking-wider text-text-muted">
-                Verifier Wallet
+                Doğrulayıcı Cüzdan
               </h2>
               {health.verifier.error && (
                 <p className="text-sm text-red-400">{health.verifier.error}</p>
               )}
               {health.verifier.address && (
-                <Row label="Address" value={shortAddress(health.verifier.address)} />
+                <Row label="Adres" value={shortAddress(health.verifier.address)} />
               )}
               {health.verifier.balanceMON !== undefined && (
                 <Row
-                  label="Balance"
+                  label="Bakiye"
                   value={`${health.verifier.balanceMON} MON`}
                   ok={health.verifier.hasGas}
                 />
               )}
               <Row
-                label="Has gas"
-                value={health.verifier.hasGas ? "Yes" : "No (top up needed)"}
+                label="Gas var"
+                value={health.verifier.hasGas ? "Evet" : "Hayır (doldurma gerekli)"}
                 ok={health.verifier.hasGas}
               />
             </section>
@@ -225,13 +225,13 @@ export default function HealthPage() {
         )}
 
         <div className="mt-6 flex items-center justify-between text-xs text-text-muted">
-          {checkedAt && <span>Last checked: {checkedAt.toLocaleTimeString()}</span>}
+          {checkedAt && <span>Son kontrol: {checkedAt.toLocaleTimeString()}</span>}
           <button
             onClick={fetchHealth}
             disabled={isLoading}
             className="ml-auto rounded-lg border border-surface-border bg-surface-secondary px-3 py-1.5 font-semibold transition-colors hover:border-monad-purple hover:text-monad-purple-light disabled:opacity-50"
           >
-            {isLoading ? "Checking…" : "Refresh"}
+            {isLoading ? "Kontrol Ediliyor…" : "Yenile"}
           </button>
         </div>
       </div>

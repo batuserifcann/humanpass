@@ -4,20 +4,20 @@ export type StatusBadgeVariant = "verified" | "not_verified" | "expired" | "pend
 
 const variantStyles: Record<StatusBadgeVariant, string> = {
   verified:
-    "border-emerald-500/30 bg-emerald-500/10 text-emerald-400",
+    "border-emerald-500/30 bg-emerald-50 text-emerald-700",
   not_verified:
     "border-surface-border bg-surface-secondary text-text-muted",
   expired:
-    "border-amber-500/30 bg-amber-500/10 text-amber-400",
+    "border-amber-500/30 bg-amber-50 text-amber-700",
   pending:
-    "border-monad-purple/30 bg-monad-purple/10 text-monad-purple-light",
+    "border-monad-purple/30 bg-monad-purple/5 text-monad-purple",
 };
 
 const variantLabels: Record<StatusBadgeVariant, string> = {
-  verified: "Verified",
-  not_verified: "Not Verified",
-  expired: "Expired",
-  pending: "Pending",
+  verified: "Doğrulandı",
+  not_verified: "Doğrulanmadı",
+  expired: "Süresi Doldu",
+  pending: "Kontrol Ediliyor",
 };
 
 type StatusBadgeProps = {
@@ -37,9 +37,9 @@ export function StatusBadge({ variant, label, className }: StatusBadgeProps) {
     >
       <span
         className={clsx("h-1.5 w-1.5 rounded-full", {
-          "bg-emerald-400": variant === "verified",
+          "bg-emerald-600": variant === "verified",
           "bg-text-muted": variant === "not_verified",
-          "bg-amber-400": variant === "expired",
+          "bg-amber-500": variant === "expired",
           "animate-pulse bg-monad-purple": variant === "pending",
         })}
       />

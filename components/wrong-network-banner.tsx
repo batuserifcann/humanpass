@@ -25,17 +25,16 @@ export function WrongNetworkBanner({ className }: WrongNetworkBannerProps) {
   return (
     <div
       role="alert"
-      className={`rounded-xl border border-amber-500/30 bg-amber-500/10 px-5 py-4 ${className ?? ""}`}
+      className={`rounded-xl border border-amber-500/30 bg-amber-50 px-5 py-4 ${className ?? ""}`}
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <p className="font-semibold text-amber-400">Wrong Network</p>
+          <p className="font-semibold text-amber-700">Yanlış Ağ</p>
           <p className="mt-0.5 text-sm text-text-secondary">
-            HumanPass requires {monadTestnet.name} (chain ID {monadTestnet.id}).
-            Switch to continue.
+            HumanPass {monadTestnet.name} (chain ID {monadTestnet.id}) gerektirir. Devam etmek için ağ değiştirin.
           </p>
           {errMsg && (
-            <p className="mt-1 text-sm text-red-400">{errMsg}</p>
+            <p className="mt-1 text-sm text-red-600">{errMsg}</p>
           )}
         </div>
         <button
@@ -43,7 +42,7 @@ export function WrongNetworkBanner({ className }: WrongNetworkBannerProps) {
           disabled={isSwitching}
           className="shrink-0 rounded-lg bg-monad-purple px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
         >
-          {isSwitching ? "Switching…" : `Switch to ${monadTestnet.name}`}
+          {isSwitching ? "Değiştiriliyor…" : `${monadTestnet.name}'e Geç`}
         </button>
       </div>
     </div>

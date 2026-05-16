@@ -54,9 +54,9 @@ export function NumberSequenceChallenge({
   return (
     <div>
       <div className="mb-6 flex items-center justify-between">
-        <h2 className="text-lg font-bold text-text-primary">Click the numbers in order</h2>
+        <h2 className="text-lg font-bold text-text-primary">Numaraları sırayla tıklayın</h2>
         <div className="flex items-center gap-3">
-          <span className="text-sm text-text-muted">Attempt {attempts + 1}/3</span>
+          <span className="text-sm text-text-muted">Deneme {attempts + 1}/3</span>
           <span className={`font-mono text-sm font-semibold ${timeLeft < 10000 ? "text-error" : "text-text-secondary"}`}>
             {formatCountdown(timeLeft)}
           </span>
@@ -65,12 +65,12 @@ export function NumberSequenceChallenge({
 
       <div className="mb-6">
         <div className="mb-2 flex items-center justify-between text-xs text-text-muted">
-          <span>{clicked.length}/{numbers.length} selected</span>
-          <span>Order: {numbers.join(" → ")}</span>
+          <span>{clicked.length}/{numbers.length} seçildi</span>
+          <span>Sıra: {numbers.join(" → ")}</span>
         </div>
         <div className="h-1.5 overflow-hidden rounded-full bg-surface-secondary">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-monad-purple to-monad-cyan transition-all duration-300"
+            className="h-full rounded-full bg-black transition-all duration-300"
             style={{ width: `${(clicked.length / numbers.length) * 100}%` }}
           />
         </div>
@@ -78,7 +78,7 @@ export function NumberSequenceChallenge({
 
       {sequenceError && (
         <div className="mb-4 rounded-lg border border-error/30 bg-error/10 px-4 py-2 text-center text-sm text-error animate-fade-in">
-          Wrong order. Try again.
+          Yanlış sıra. Tekrar deneyin.
         </div>
       )}
 
@@ -112,7 +112,7 @@ export function NumberSequenceChallenge({
             onClick={() => { setClicked([]); setSequenceError(false); }}
             className="text-sm text-text-muted transition-colors hover:text-text-secondary"
           >
-            Reset sequence
+            Sıfırla
           </button>
         </div>
       )}

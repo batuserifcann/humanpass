@@ -8,7 +8,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "HumanPass",
-  description: "Proof-of-human session layer for consumer apps on Monad",
+  description: "Monad üzerinde tüketici uygulamaları için kısa ömürlü insan kanıtı katmanı",
 };
 
 export default async function RootLayout({
@@ -20,7 +20,7 @@ export default async function RootLayout({
   );
 
   return (
-    <html lang="en" className="dark">
+    <html lang="tr">
       <body className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] antialiased">
         <Providers initialState={initialState}>
           <Nav />

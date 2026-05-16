@@ -20,12 +20,12 @@ export function switchErrorMessage(error: Error | null): string | null {
   if (!error) return null;
   const msg = error.message.toLowerCase();
   if (msg.includes("rejected") || msg.includes("4001") || msg.includes("user denied")) {
-    return "Switch rejected. Please switch manually in your wallet.";
+    return "Ağ değiştirme reddedildi. Lütfen cüzdanınızdan manuel olarak değiştirin.";
   }
   if (msg.includes("not supported") || msg.includes("unsupported")) {
-    return "This wallet does not support automatic network switching. Switch to Monad Testnet manually.";
+    return "Bu cüzdan otomatik ağ değiştirmeyi desteklemiyor. Monad Testnet'e manuel olarak geçin.";
   }
-  return "Switch failed. Please switch to Monad Testnet manually in your wallet.";
+  return "Ağ değiştirme başarısız. Lütfen cüzdanınızdan manuel olarak Monad Testnet'e geçin.";
 }
 
 export function useMonadNetwork() {
