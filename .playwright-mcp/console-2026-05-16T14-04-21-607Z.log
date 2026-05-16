@@ -1,0 +1,36 @@
+[    7054ms] [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://localhost:3101/verify:0
+[    7129ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:3101/_next/static/chunks/node_modules_react-dom_4411d9bd._.js:15305
+[    7168ms] Error: ./
+Module not found: Can't resolve './Users/hdteknoloji/Desktop/Software/hackathons/monad-canakkale/node_modules/@vladmandic/human/dist/human.esm.js'
+server relative imports are not implemented yet. Please try an import relative to the file you are importing from.
+
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+    at <unknown> (https://nextjs.org/docs/messages/module-not-found)
+    at Object.getCompilationErrors (file:///Users/hdteknoloji/Desktop/Software/hackathons/monad-canakkale/node_modules/next/dist/server/dev/hot-reloader-turbopack.js:775:59)
+    at DevBundlerService.getCompilationError (file:///Users/hdteknoloji/Desktop/Software/hackathons/monad-canakkale/node_modules/next/dist/server/lib/dev-bundler-service.js:39:55)
+    at DevServer.getCompilationError (file:///Users/hdteknoloji/Desktop/Software/hackathons/monad-canakkale/node_modules/next/dist/server/dev/next-dev-server.js:721:42)
+    at DevServer.findPageComponents (file:///Users/hdteknoloji/Desktop/Software/hackathons/monad-canakkale/node_modules/next/dist/server/dev/next-dev-server.js:691:43)
+    at async DevServer.renderErrorToResponseImpl (file:///Users/hdteknoloji/Desktop/Software/hackathons/monad-canakkale/node_modules/next/dist/server/base-server.js:1695:26)
+[    7170ms] [LOG] [HMR] connected @ http://localhost:3101/_next/static/chunks/node_modules_next_dist_client_d0aa886c._.js:2208
+[    7173ms] [ERROR] ./
+Module not found: Can't resolve './Users/hdteknoloji/Desktop/Software/hackathons/monad-canakkale/node_modules/@vladmandic/human/dist/human.esm.js'
+server relative imports are not implemented yet. Please try an import relative to the file you are importing from.
+
+https://nextjs.org/docs/messages/module-not-found @ http://localhost:3101/_next/static/chunks/node_modules_next_dist_5b402162._.js:1747
+[    7212ms] [LOG] {file: Object} @ http://localhost:3101/_next/static/chunks/node_modules_next_dist_compiled_next-devtools_index_5277ebc8.js:16058
+[    7240ms] [ERROR] ./
+Module not found: Can't resolve './Users/hdteknoloji/Desktop/Software/hackathons/monad-canakkale/node_modules/@vladmandic/human/dist/human.esm.js'
+server relative imports are not implemented yet. Please try an import relative to the file you are importing from.
+
+https://nextjs.org/docs/messages/module-not-found @ http://localhost:3101/_next/static/chunks/node_modules_next_dist_5b402162._.js:1747
+[    7275ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3101/_next/static/chunks/node_modules_next_dist_client_d0aa886c._.js:2496
+[   48396ms] [LOG] [HMR] connected @ http://localhost:3101/_next/static/chunks/node_modules_next_dist_client_d0aa886c._.js:2208
+[   54343ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:3101/_next/static/chunks/node_modules_next_dist_compiled_react-dom_1e674e59._.js:14537
+[   54558ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3101/_next/static/chunks/node_modules_next_dist_client_cf1d9188._.js:5956
+[   54704ms] [LOG] [Fast Refresh] done in 248ms @ http://localhost:3101/_next/static/chunks/node_modules_next_dist_client_cf1d9188._.js:5816
+[   59089ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3101/_next/static/chunks/node_modules_next_dist_client_cf1d9188._.js:5956
+[   59352ms] [LOG] [Fast Refresh] done in 365ms @ http://localhost:3101/_next/static/chunks/node_modules_next_dist_client_cf1d9188._.js:5816
+[  121512ms] [ERROR] WebSocket connection to 'ws://localhost:3101/_next/webpack-hmr' failed:  @ http://localhost:3101/_next/static/chunks/node_modules_next_dist_client_cf1d9188._.js:5703

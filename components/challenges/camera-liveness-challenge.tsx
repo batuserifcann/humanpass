@@ -7,6 +7,11 @@ type CameraLivenessChallengeProps = {
   onFail: (reason: string) => void;
 };
 
+type HumanDetector = {
+  load: () => Promise<void>;
+  detect: (video: HTMLVideoElement) => Promise<unknown>;
+};
+
 const allChallenges = [
   { id: "blink", text: "👁️ Look at the camera and BLINK 2 times", type: "blink" as const },
   { id: "left", text: "⬅️ Turn your head LEFT and hold", type: "gesture" as const, keywords: ["left"] },
@@ -24,7 +29,7 @@ export function CameraLivenessChallenge({ onPass, onFail }: CameraLivenessChalle
   const currentStepRef = useRef(0);
   const challengesRef = useRef<typeof allChallenges>([]);
   const isVerifiedRef = useRef(false);
-  const humanRef = useRef<unknown>(null);
+  const humanRef = useRef<HumanDetector | null>(null);
   const challengeStartTimeRef = useRef(0);
   const poseHoldStartRef = useRef(0);
   const streamRef = useRef<MediaStream | null>(null);
@@ -103,7 +108,7 @@ export function CameraLivenessChallenge({ onPass, onFail }: CameraLivenessChalle
       }
 
       try {
-        const human = humanRef.current as { detect: (video: HTMLVideoElement) => Promise<unknown> } | null;
+        const human = humanRef.current;
         if (!human) {
           rafId = requestAnimationFrame(detectionLoop);
           return;
@@ -190,7 +195,9 @@ export function CameraLivenessChallenge({ onPass, onFail }: CameraLivenessChalle
 
     const init = async () => {
       try {
-        const { Human } = await import("@vladmandic/human");
+        const { Human } = await import(
+          /* webpackIgnore: true */ "https://cdn.jsdelivr.net/npm/@vladmandic/human/dist/human.esm.js"
+        );
         if (cancelled) return;
 
         const humanConfig = {
@@ -207,7 +214,7 @@ export function CameraLivenessChallenge({ onPass, onFail }: CameraLivenessChalle
         };
 
         humanRef.current = new Human(humanConfig);
-        await (humanRef.current as { load: () => Promise<void> }).load();
+        await humanRef.current.load();
         if (cancelled) return;
 
         const shuffled = [...allChallenges].sort(() => 0.5 - Math.random());

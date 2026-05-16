@@ -1,0 +1,49 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - navigation "Global navigation" [ref=e4]:
+        - link "HP HumanPass" [ref=e28] [cursor=pointer]:
+          - /url: /
+          - generic [ref=e29]: HP
+          - generic [ref=e30]: HumanPass
+        - generic [ref=e6]:
+          - link "Demo" [ref=e7] [cursor=pointer]:
+            - /url: /demo
+          - link "Doğrula" [ref=e8] [cursor=pointer]:
+            - /url: /verify
+          - link "Durum" [ref=e9] [cursor=pointer]:
+            - /url: /status
+          - link "Developers" [ref=e10] [cursor=pointer]:
+            - /url: /developers
+          - button "Kullanım Alanları" [ref=e12] [cursor=pointer]:
+            - text: Kullanım Alanları
+            - img [ref=e13]
+        - generic [ref=e16]:
+          - generic [ref=e31]: Monad Testnet
+          - generic [ref=e32]: 0x1111...1111
+    - main [ref=e18]:
+      - generic [ref=e19]:
+        - generic [ref=e20]:
+          - generic [ref=e21]:
+            - heading "HumanPass Doğrulama" [level=1] [ref=e22]
+            - paragraph [ref=e23]: İnsan olduğunuzu kanıtlayın.
+          - generic [ref=e24]:
+            - generic [ref=e33]: Monad Testnet
+            - generic [ref=e34]: 0x1111...1111
+        - alert [ref=e35]:
+          - generic [ref=e38]:
+            - paragraph [ref=e39]: RPC Kullanılamıyor
+            - paragraph [ref=e40]: HumanPass kanıtınızı Monad üzerinden okuyamadı. Genel RPC hız sınırına takılmış olabilir.
+        - generic [ref=e41]:
+          - generic [ref=e42]: "HumanPass durumu:"
+          - generic [ref=e45]: Kontrol Ediliyor
+        - generic [ref=e47]:
+          - img [ref=e49]
+          - heading "Doğrulamaya Hazır?" [level=2] [ref=e51]
+          - paragraph [ref=e52]: HumanPass proof almak için rastgele bir insan sinyali görevi başlatın veya kamera canlılık kontrolünü kullanın.
+          - generic [ref=e53]:
+            - button "Görevi Başlat" [ref=e54] [cursor=pointer]
+            - button "Kamera ile Doğrula" [ref=e55] [cursor=pointer]
+  - button "Open Next.js Dev Tools" [ref=e61] [cursor=pointer]:
+    - img [ref=e62]
+  - alert [ref=e65]

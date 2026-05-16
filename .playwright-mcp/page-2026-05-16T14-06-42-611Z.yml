@@ -1,0 +1,32 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - navigation "Global navigation" [ref=e4]:
+        - link "HP HumanPass" [ref=e5] [cursor=pointer]:
+          - /url: /
+          - generic [ref=e6]: HP
+          - generic [ref=e7]: HumanPass
+        - generic [ref=e8]:
+          - link "Demo" [ref=e9] [cursor=pointer]:
+            - /url: /demo
+          - link "Doğrula" [ref=e10] [cursor=pointer]:
+            - /url: /verify
+          - link "Durum" [ref=e11] [cursor=pointer]:
+            - /url: /status
+          - link "Developers" [ref=e12] [cursor=pointer]:
+            - /url: /developers
+          - button "Kullanım Alanları" [ref=e14] [cursor=pointer]:
+            - text: Kullanım Alanları
+            - img [ref=e15]
+        - button "Cüzdan Bağla" [ref=e20] [cursor=pointer]
+    - main [ref=e21]:
+      - generic [ref=e22]:
+        - generic [ref=e23]:
+          - generic [ref=e24]:
+            - heading "HumanPass Doğrulama" [level=1] [ref=e25]
+            - paragraph [ref=e26]: İnsan olduğunuzu kanıtlayın.
+          - button "Cüzdan Bağla" [ref=e29] [cursor=pointer]
+        - generic [ref=e30]:
+          - heading "Cüzdanınızı Bağlayın" [level=2] [ref=e34]
+          - paragraph [ref=e35]: Doğrulamayı başlatmak için bir Monad Testnet cüzdanı bağlayın.
+  - alert [ref=e36]
