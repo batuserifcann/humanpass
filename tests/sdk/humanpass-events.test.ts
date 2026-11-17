@@ -108,7 +108,7 @@ describe("getRecentHumanPassEvents", () => {
     const result = await getRecentHumanPassEvents(100, client);
 
     expect(result.events).toHaveLength(0);
-    expect(result.error).toBeUndefined();
+    expect(result.error).toBe("RPC_UNAVAILABLE");
   });
 
   it("respects the limit parameter", async () => {

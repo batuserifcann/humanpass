@@ -1,5 +1,7 @@
 "use client";
 
+import { getClientEnv } from "@/lib/env";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
@@ -28,8 +30,7 @@ const CameraLivenessChallenge = dynamic(
   { ssr: false, loading: () => <div className="py-12 text-center text-text-secondary">Loading camera…</div> }
 );
 
-const CONTRACT_ADDRESS = process.env.NEXT_PUBLIC_HUMANPASS_CONTRACT_ADDRESS;
-const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE === "true";
+const CONTRACT_ADDRESS = getClientEnv().humanPassContractAddress;
 
 type ChallengeType = "number_sequence" | "reaction" | "typing_phrase" | "funny_question" | "camera_liveness";
 
@@ -56,7 +57,6 @@ type VerifyResult = {
   txHash: string;
   validUntil: number;
   contractAddress?: string;
-  isDemo?: boolean;
 };
 
 type ChallengeAnswer =
@@ -126,10 +126,11 @@ export default function VerifyPage() {
   const isExpired = humanUntil !== undefined && humanUntil > 0 && humanUntil < nowSeconds;
   const proofStatus = useMemo(() => {
     if (!isConnected || !address) return "not_verified" as const;
+    if (!CONTRACT_ADDRESS || isHumanReadError || isHumanUntilReadError) return "not_verified" as const;
     if (isHuman === undefined) return "pending" as const;
     if (!isHuman || isExpired) return "not_verified" as const;
     return "verified" as const;
-  }, [isConnected, address, isHuman, isExpired]);
+  }, [isConnected, address, isHuman, isExpired, isHumanReadError, isHumanUntilReadError]);
   const hasProofReadError = isHumanReadError || isHumanUntilReadError;
 
   // Countdown timer for number_sequence challenge
@@ -167,7 +168,7 @@ export default function VerifyPage() {
   }, [address]);
 
   const handleStartChallenge = useCallback(async (forceType?: ChallengeType) => {
-    if (!address) return;
+    if (!address || !CONTRACT_ADDRESS) return;
     setPhase("starting");
     setError(null);
     setErrorCode(null);
@@ -276,22 +277,6 @@ export default function VerifyPage() {
           setErrorCode(code);
           return;
         }
-        // Demo mode fallback: simulate proof if verifier is not configured / out of funds
-        if (
-          DEMO_MODE &&
-          (code === "VERIFIER_NOT_CONFIGURED" || code === "VERIFIER_INSUFFICIENT_FUNDS")
-        ) {
-          const simulatedUntil = Math.floor(Date.now() / 1000) + 600;
-          setVerifyResult({
-            status: "verified",
-            txHash: "0x0000000000000000000000000000000000000000000000000000000DEMO",
-            validUntil: simulatedUntil,
-            contractAddress: CONTRACT_ADDRESS,
-            isDemo: true,
-          });
-          setPhase("success");
-          return;
-        }
         setPhase("error");
         setError(data.error ?? "VERIFY_FAILED");
         setErrorCode(data.error ?? "VERIFY_FAILED");
@@ -351,6 +336,11 @@ export default function VerifyPage() {
           </div>
 
           <WrongNetworkBanner className="mb-6" />
+        {!CONTRACT_ADDRESS && (
+          <ErrorCallout title="Blockchain doğrulaması yapılandırılmamış"
+            message="Uygulamayı inceleyebilirsiniz. Bu işlem için geçerli bir HumanPass sözleşme adresi ayarlanmalı. Kurulum ayrıntıları README ve Sistem Sağlığı sayfasında bulunuyor."
+            variant="info" className="mb-6" />
+        )}
 
           <HumanPassCard
             status="verified"
@@ -385,6 +375,11 @@ export default function VerifyPage() {
         </div>
 
         <WrongNetworkBanner className="mb-6" />
+        {!CONTRACT_ADDRESS && (
+          <ErrorCallout title="Blockchain doğrulaması yapılandırılmamış"
+            message="Uygulamayı inceleyebilirsiniz. Bu işlem için geçerli bir HumanPass sözleşme adresi ayarlanmalı. Kurulum ayrıntıları README ve Sistem Sağlığı sayfasında bulunuyor."
+            variant="info" className="mb-6" />
+        )}
 
         {isConnected && !isWrongChain && hasProofReadError && (
           <ErrorCallout
@@ -485,6 +480,10 @@ export default function VerifyPage() {
                     errorCode === "CHALLENGE_ALREADY_USED" ? "Görev Zaten Kullanıldı" :
                     errorCode === "NONCE_MISMATCH" ? "Oturum Hatası" :
                     errorCode === "SIGNATURE_REJECTED" ? "İmza Reddedildi" :
+                    errorCode === "CONTRACT_NOT_CONFIGURED" ? "Blockchain Doğrulaması Yapılandırılmamış" :
+                    errorCode === "WRONG_RPC_CHAIN" ? "RPC Yanlış Zincire Bağlı" :
+                    errorCode === "PROOF_RECEIPT_MISMATCH" ? "Zincir İşlemi Doğrulanamadı" :
+                    errorCode === "PROOF_ISSUANCE_UNAVAILABLE" ? "Blockchain Doğrulaması Kullanılamıyor" :
                     errorCode === "VERIFIER_NOT_CONFIGURED" ? "Doğrulayıcı Yapılandırılmamış" :
                     errorCode === "VERIFIER_INSUFFICIENT_FUNDS" ? "Doğrulayıcı Testnet MON'a İhtiyaç Duyuyor" :
                     "Doğrulama Başarısız"
@@ -492,7 +491,11 @@ export default function VerifyPage() {
                   message={
                     errorCode === "VERIFIER_INSUFFICIENT_FUNDS"
                       ? "Doğrulayıcı cüzdanında yeterli MON yok. Monad musluğundan fonlayın."
-                      : error ?? "Bilinmeyen bir hata oluştu."
+                      : errorCode === "VERIFIER_NOT_CONFIGURED" || errorCode === "CONTRACT_NOT_CONFIGURED"
+                        ? "Doğrulama için sunucu ve sözleşme ayarları tamamlanmalı. Sistem Sağlığı sayfasını kontrol edin."
+                        : ["WRONG_RPC_CHAIN", "PROOF_RECEIPT_MISMATCH", "PROOF_ISSUANCE_UNAVAILABLE"].includes(errorCode ?? "")
+                          ? "Proof doğrulanamadı. Başarı kaydedilmedi. Zincir durumunu kontrol edip tekrar deneyin."
+                          : error ?? "Bilinmeyen bir hata oluştu."
                   }
                   variant={
                     ["CHALLENGE_EXPIRED", "TOO_MANY_ATTEMPTS", "TOO_EARLY", "TOO_LATE", "CHALLENGE_ALREADY_USED"].includes(errorCode ?? "")
@@ -520,10 +523,10 @@ export default function VerifyPage() {
                   HumanPass proof almak için rastgele bir insan sinyali görevi başlatın veya kamera canlılık kontrolünü kullanın.
                 </p>
                 <div className="mt-2 flex flex-col gap-3 sm:flex-row">
-                  <button onClick={() => handleStartChallenge()} className="btn-primary">
+                  <button onClick={() => handleStartChallenge()} disabled={!CONTRACT_ADDRESS} className="btn-primary disabled:opacity-50">
                     Görevi Başlat
                   </button>
-                  <button onClick={() => handleStartChallenge("camera_liveness")} className="btn-secondary">
+                  <button onClick={() => handleStartChallenge("camera_liveness")} disabled={!CONTRACT_ADDRESS} className="btn-secondary disabled:opacity-50">
                     Kamera ile Doğrula
                   </button>
                 </div>
@@ -632,13 +635,12 @@ export default function VerifyPage() {
 
                 <HumanPassCard
                   status="verified"
-                  txHash={verifyResult.isDemo ? undefined : verifyResult.txHash}
+                  txHash={verifyResult.txHash}
                   validUntil={verifyResult.validUntil}
                   chainName={monadTestnet.name}
                   walletAddress={address}
                   contractAddress={verifyResult.contractAddress ?? CONTRACT_ADDRESS}
                   showActions
-                  isDemo={verifyResult.isDemo}
                   className="mb-6"
                 />
               </div>

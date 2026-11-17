@@ -3,27 +3,23 @@ import { privateKeyToAccount } from "viem/accounts";
 
 import { monadTestnet } from "@/lib/chains/monad";
 import { getHumanPassAddress, humanPassAbi } from "@/lib/contracts/humanpass";
-
-function getVerifierPrivateKey(): string {
-  const privateKey = process.env.VERIFIER_PRIVATE_KEY;
-
-  if (!privateKey) {
-    throw new Error("VERIFIER_PRIVATE_KEY is not configured");
-  }
-
-  return privateKey;
-}
+import { getServerEnv } from "@/lib/env";
 
 export function getVerifierClient() {
-  const privateKey = getVerifierPrivateKey();
+  const { verifierPrivateKey, monadRpcUrl } = getServerEnv();
   const contractAddress = getHumanPassAddress();
 
-  const account = privateKeyToAccount(privateKey as `0x${string}`);
+  let account;
+  try {
+    account = privateKeyToAccount(verifierPrivateKey);
+  } catch {
+    throw new Error("VERIFIER_PRIVATE_KEY is invalid");
+  }
 
   const walletClient = createWalletClient({
     account,
     chain: monadTestnet,
-    transport: http(monadTestnet.rpcUrls.default.http[0]),
+    transport: http(monadRpcUrl, { timeout: 10_000, retryCount: 1 }),
   });
 
   return { walletClient, contractAddress };

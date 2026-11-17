@@ -156,6 +156,14 @@ describe("POST /api/vote", () => {
     expect(response.status).toBe(400);
     expect(json).toEqual({ error: "EXPIRED_SIGNATURE" });
   });
+  it.each(["CONTRACT_NOT_CONFIGURED", "RPC_UNAVAILABLE"])("reports %s as service unavailability", async (reason) => {
+    vi.mocked(checkIsHuman).mockRejectedValue(new Error(reason));
+    const body = await createSignedVoteBody({});
+    const { response, json } = await postVote(body);
+    expect(response.status).toBe(503);
+    expect(json.error).toBe(reason);
+  });
+
 });
 
 describe("GET /api/vote/results", () => {
@@ -198,4 +206,6 @@ describe("GET /api/vote/results", () => {
     expect(response.status).toBe(200);
     expect(json.results).toEqual({ sdk: 0, votes: 0, events: 0 });
   });
+
+
 });

@@ -12,7 +12,7 @@ type MockWallet = {
 };
 
 function canUseMockWallet() {
-  return process.env.NEXT_PUBLIC_E2E_MOCKS === "1" && typeof window !== "undefined";
+  return process.env.NODE_ENV === "development" && process.env.NEXT_PUBLIC_E2E_MOCKS === "1" && typeof window !== "undefined";
 }
 
 function readMockWallet(): MockWallet | null {

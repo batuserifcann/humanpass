@@ -47,6 +47,11 @@ export async function POST(request: Request) {
   const human = await requireHuman(address);
 
   if (!human.ok) {
+    if (human.reason === "CONTRACT_NOT_CONFIGURED" || human.reason === "RPC_UNAVAILABLE") {
+      return NextResponse.json({ ok: false, error: human.reason,
+        message: human.reason === "CONTRACT_NOT_CONFIGURED" ? "Blockchain doğrulaması yapılandırılmamış." : "Blockchain RPC erişilemiyor. Lütfen tekrar deneyin.",
+      }, { status: 503 });
+    }
     return NextResponse.json(
       {
         ok: false,

@@ -6,12 +6,12 @@ export async function GET() {
   try {
     const health = await getHealthStatus();
     return NextResponse.json(health, {
-      status: health.ok ? 200 : 503,
+      status: 200,
       headers: { "Cache-Control": "no-store" },
     });
   } catch {
     return NextResponse.json(
-      { ok: false, error: "HEALTH_CHECK_FAILED" },
+      { ok: false, app: { ready: false }, blockchain: { ready: false, issues: ["HEALTH_CHECK_FAILED"] }, error: "HEALTH_CHECK_FAILED" },
       { status: 503, headers: { "Cache-Control": "no-store" } }
     );
   }

@@ -1,7 +1,7 @@
 import { defineChain } from "viem";
 
 export const MONAD_TESTNET_RPC_URL =
-  process.env.NEXT_PUBLIC_MONAD_RPC_URL ?? "https://testnet-rpc.monad.xyz";
+  process.env.NEXT_PUBLIC_MONAD_RPC_URL?.trim() || "https://testnet-rpc.monad.xyz";
 
 export const monadTestnet = defineChain({
   id: 10143,

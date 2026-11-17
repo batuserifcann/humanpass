@@ -28,9 +28,10 @@ import {
   rateLimitResponse,
 } from "@/lib/server/rate-limiter";
 import { getHumanPassContract } from "@/lib/server/verifier-client";
+import { getRpcUrl } from "@/lib/env";
+import { getIssuedProofExpiry } from "@/lib/server/proof-receipt";
 
 const PROOF_DURATION_SECONDS = 600n;
-const PROOF_DURATION_MS = 600_000;
 const REACTION_TOLERANCE_MS = 2_000;
 
 type VerifyChallengeRequest = {
@@ -53,6 +54,7 @@ type HumanPassContract = {
   abi: Abi;
   address: Address;
   walletClient: {
+    account: { address: Address };
     writeContract: (parameters: {
       abi: Abi;
       address: Address;
@@ -61,11 +63,6 @@ type HumanPassContract = {
     }) => Promise<Hash>;
   };
 };
-
-const publicClient = createPublicClient({
-  chain: monadTestnet,
-  transport: http(monadTestnet.rpcUrls.default.http[0]),
-});
 
 function sequencesMatch(expected: number[], actual: unknown) {
   return (
@@ -123,14 +120,6 @@ function validateAnswer(
   }
 }
 
-function isVerifierConfigurationError(error: unknown) {
-  return (
-    error instanceof Error &&
-    (error.message.includes("VERIFIER_PRIVATE_KEY") ||
-      error.message.includes("NEXT_PUBLIC_HUMANPASS_CONTRACT_ADDRESS"))
-  );
-}
-
 function isVerifierInsufficientFundsError(error: unknown) {
   return (
     error instanceof Error &&
@@ -144,6 +133,10 @@ export async function POST(request: NextRequest) {
   try {
     body = (await request.json()) as VerifyChallengeRequest;
   } catch {
+    return NextResponse.json({ error: "INVALID_JSON" }, { status: 400 });
+  }
+
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
     return NextResponse.json({ error: "INVALID_JSON" }, { status: 400 });
   }
 
@@ -204,9 +197,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "INVALID_SIGNATURE" }, { status: 400 });
   }
 
-  const contractEnv = process.env.NEXT_PUBLIC_HUMANPASS_CONTRACT_ADDRESS;
+  const contractEnv = process.env.NEXT_PUBLIC_HUMANPASS_CONTRACT_ADDRESS?.trim();
   const verifyingContract =
     contractEnv && isAddress(contractEnv) ? getAddress(contractEnv) : undefined;
+  if (!verifyingContract) {
+    return NextResponse.json({ error: "CONTRACT_NOT_CONFIGURED" }, { status: 503 });
+  }
 
   let recovered: string;
 
@@ -233,40 +229,61 @@ export async function POST(request: NextRequest) {
 
   try {
     contract = getHumanPassContract() as unknown as HumanPassContract;
-  } catch (error) {
-    if (isVerifierConfigurationError(error)) {
-      return NextResponse.json({ error: "VERIFIER_NOT_CONFIGURED" }, { status: 500 });
-    }
-    throw error;
+  } catch {
+    return NextResponse.json({ error: "VERIFIER_NOT_CONFIGURED" }, { status: 503 });
   }
-
-  let txHash: Hash;
-  let receipt: { transactionHash: Hash };
+  let txHash: Hash | undefined;
+  let validUntil: number;
 
   try {
+    const publicClient = createPublicClient({
+      chain: monadTestnet,
+      transport: http(getRpcUrl(), { timeout: 10_000, retryCount: 1 }),
+    });
+    if (await publicClient.getChainId() !== challenge.chainId || challenge.chainId !== monadTestnet.id) {
+      return NextResponse.json({ error: "WRONG_RPC_CHAIN" }, { status: 503 });
+    }
+    if (contract.address.toLowerCase() !== verifyingContract.toLowerCase()) {
+      return NextResponse.json({ error: "CONTRACT_NOT_CONFIGURED" }, { status: 503 });
+    }
     txHash = await contract.walletClient.writeContract({
       abi: contract.abi,
       address: contract.address,
       functionName: "issueHumanProof",
       args: [body.address, PROOF_DURATION_SECONDS],
     });
-    receipt = await waitForTransactionReceipt(publicClient, { hash: txHash });
+    const receipt = await waitForTransactionReceipt(publicClient, {
+      hash: txHash,
+      timeout: 60_000,
+    });
+    const [chainId, transaction, block] = await Promise.all([
+      publicClient.getChainId(),
+      publicClient.getTransaction({ hash: txHash }),
+      publicClient.getBlock({ blockNumber: receipt.blockNumber }),
+    ]);
+    if (chainId !== challenge.chainId) {
+      return NextResponse.json({ error: "WRONG_RPC_CHAIN", txHash }, { status: 503 });
+    }
+    validUntil = getIssuedProofExpiry(receipt, transaction, block, {
+      chainId, txHash, contract: verifyingContract, verifier: contract.walletClient.account.address,
+      user: body.address as Address, duration: PROOF_DURATION_SECONDS,
+    });
   } catch (error) {
     if (isVerifierInsufficientFundsError(error)) {
       return NextResponse.json({ error: "VERIFIER_INSUFFICIENT_FUNDS" }, { status: 503 });
     }
-    throw error;
+    const code = error instanceof Error && error.message === "PROOF_RECEIPT_MISMATCH"
+      ? "PROOF_RECEIPT_MISMATCH" : "PROOF_ISSUANCE_UNAVAILABLE";
+    return NextResponse.json({ error: code, ...(txHash ? { txHash } : {}) }, { status: 503 });
   }
-
-  const validUntil = Date.now() + PROOF_DURATION_MS;
 
   // Mark as used immediately after success — replay protection
   consumeChallenge(challenge.challengeId);
-  cacheProof(body.address, validUntil, receipt.transactionHash);
+  cacheProof(body.address, validUntil * 1000, txHash);
 
   return NextResponse.json({
     status: "verified",
-    txHash: receipt.transactionHash,
+    txHash,
     validUntil,
     contractAddress: contract.address,
   });

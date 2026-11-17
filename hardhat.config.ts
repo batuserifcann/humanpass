@@ -1,7 +1,10 @@
 import { HardhatUserConfig } from "hardhat/config";
 import "@nomicfoundation/hardhat-toolbox";
+import nextEnv from "@next/env";
 
-const privateKey = process.env.VERIFIER_PRIVATE_KEY;
+nextEnv.loadEnvConfig(process.cwd());
+
+const privateKey = process.env.VERIFIER_PRIVATE_KEY?.trim();
 
 const config: HardhatUserConfig = {
   solidity: {
@@ -12,7 +15,7 @@ const config: HardhatUserConfig = {
   },
   networks: {
     monadTestnet: {
-      url: process.env.MONAD_RPC_URL ?? "https://testnet-rpc.monad.xyz",
+      url: process.env.MONAD_RPC_URL?.trim() || process.env.NEXT_PUBLIC_MONAD_RPC_URL?.trim() || "https://testnet-rpc.monad.xyz",
       chainId: 10143,
       accounts: privateKey ? [privateKey] : []
     }

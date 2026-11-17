@@ -9,7 +9,7 @@ export function WalletConnect() {
   const { address, isConnected, chainId } = useDemoAccount();
   const isWrongChain = isConnected && chainId !== monadTestnet.id;
 
-  if (process.env.NEXT_PUBLIC_E2E_MOCKS === "1" && address) {
+  if (process.env.NODE_ENV === "development" && process.env.NEXT_PUBLIC_E2E_MOCKS === "1" && address) {
     return (
       <div data-testid="wallet-connect" className="inline-flex items-center gap-3">
         <span className="btn-secondary">Monad Testnet</span>

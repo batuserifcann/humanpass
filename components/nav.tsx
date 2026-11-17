@@ -104,12 +104,16 @@ function DropdownMenu() {
 export function Nav() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => { setHydrated(true); }, []);
 
   return (
     <header className="sticky top-0 z-40 border-b border-black/10 bg-[#fbf8f1]/82 backdrop-blur-2xl">
       <nav
         className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6"
         aria-label="Global navigation"
+        data-hydrated={hydrated}
       >
         <Link
           href="/"

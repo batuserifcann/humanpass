@@ -18,9 +18,9 @@ export async function GET(request: NextRequest) {
     proofStatus = await getHumanPassStatus(address);
   } catch (error) {
     if (error instanceof Error && error.message === "CONTRACT_NOT_CONFIGURED") {
-      return NextResponse.json({ error: "CONTRACT_NOT_CONFIGURED" }, { status: 500 });
+      return NextResponse.json({ error: "CONTRACT_NOT_CONFIGURED" }, { status: 503 });
     }
-    throw error;
+    return NextResponse.json({ error: "RPC_UNAVAILABLE" }, { status: 503 });
   }
 
   const nowSeconds = Math.floor(Date.now() / 1000);

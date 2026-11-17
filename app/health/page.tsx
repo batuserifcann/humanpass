@@ -7,6 +7,8 @@ import { MONAD_CHAIN_ID, useMonadNetwork } from "@/hooks/use-monad-network";
 
 type HealthResponse = {
   ok: boolean;
+  app: { ready: boolean };
+  blockchain: { ready: boolean; issues: string[] };
   chainId?: number;
   rpc: "ok" | "error" | "not_configured";
   contract: "ok" | "error" | "not_configured";
@@ -64,6 +66,18 @@ function shortAddress(addr: string) {
   return `${addr.slice(0, 6)}…${addr.slice(-4)}`;
 }
 
+const ISSUE_LABELS: Record<string, string> = {
+  CONTRACT_NOT_CONFIGURED: "Geçerli bir HumanPass sözleşme adresi ayarlanmalı.",
+  VERIFIER_NOT_CONFIGURED: "Doğrulayıcı cüzdanın sunucu anahtarı ayarlanmalı.",
+  WRONG_CHAIN: "RPC, Monad Testnet yerine başka bir zincire bağlı.",
+  RPC_UNAVAILABLE: "RPC'ye erişilemiyor.",
+  CONTRACT_UNAVAILABLE: "Sözleşme RPC üzerinden okunamadı.",
+  VERIFIER_MISMATCH: "Sunucu cüzdanı sözleşmenin yetkili doğrulayıcısı değil.",
+  PROOF_DURATION_UNSUPPORTED: "Sözleşmenin izin verdiği süre 600 saniyelik proof için yetersiz.",
+  VERIFIER_INSUFFICIENT_FUNDS: "Doğrulayıcı cüzdana testnet MON eklenmeli.",
+  VERIFIER_BALANCE_UNAVAILABLE: "Doğrulayıcı cüzdanın bakiyesi okunamadı.",
+};
+
 export default function HealthPage() {
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -75,6 +89,7 @@ export default function HealthPage() {
     setFetchError(false);
     try {
       const res = await fetch("/api/health");
+      if (!res.ok) throw new Error("Health request failed");
       const data = (await res.json()) as HealthResponse;
       setHealth(data);
       setCheckedAt(new Date());
@@ -89,7 +104,7 @@ export default function HealthPage() {
     fetchHealth();
   }, [fetchHealth]);
 
-  const overallOk = health?.ok ?? null;
+  const overallOk = health?.blockchain.ready ?? null;
   const { connectedChainId, isConnected, isCorrectNetwork } = useMonadNetwork();
 
   return (
@@ -99,7 +114,7 @@ export default function HealthPage() {
           <div>
             <h1 className="text-3xl font-bold text-text-primary">Sistem Sağlığı</h1>
             <p className="mt-1 text-text-secondary">
-              Operasyonel durum — RPC, kontrat ve doğrulayıcı gas.
+              Uygulama erişimi ve blockchain doğrulama hazırlığı ayrı kontrol edilir.
             </p>
           </div>
           <WalletConnect />
@@ -130,7 +145,7 @@ export default function HealthPage() {
               <span
                 className={`font-bold ${overallOk ? "text-emerald-400" : "text-red-400"}`}
               >
-                {overallOk ? "Tüm sistemler operasyonel" : "Bir veya daha fazla sistem dikkat gerektiriyor"}
+                {overallOk ? "Blockchain doğrulaması hazır" : "Blockchain doğrulaması kullanılamıyor"}
               </span>
             </>
           )}
@@ -138,6 +153,16 @@ export default function HealthPage() {
 
         {health && (
           <div className="card-base bg-card-shine space-y-5">
+            <Row label="Uygulama" value={health.app.ready ? "Çalışıyor" : "Hazır değil"} ok={health.app.ready} />
+            <Row label="Blockchain doğrulaması" value={health.blockchain.ready ? "Hazır" : "Hazır değil"} ok={health.blockchain.ready} />
+            {!health.blockchain.ready && (
+              <div className="text-sm text-text-secondary">
+                <p>Uygulamayı inceleyebilirsiniz. Proof üretimi için aşağıdaki sorunları giderin.</p>
+                <ul className="mt-2 list-disc space-y-1 pl-5">
+                  {health.blockchain.issues.map(issue => <li key={issue}>{ISSUE_LABELS[issue] ?? "Blockchain hazırlık kontrolü tamamlanamadı."}</li>)}
+                </ul>
+              </div>
+            )}
             <section className="space-y-3">
               <h2 className="text-xs font-bold uppercase tracking-wider text-text-muted">
                 Ağ
@@ -148,7 +173,7 @@ export default function HealthPage() {
                 ok={health.rpc === "ok" ? true : health.rpc === "not_configured" ? null : false}
               />
               {health.chainId !== undefined && (
-                <Row label="RPC zincir ID'si" value={String(health.chainId)} />
+                <Row label="RPC zincir ID'si" value={String(health.chainId)} ok={health.chainId === MONAD_CHAIN_ID} />
               )}
               <Row label="Beklenen zincir ID" value={String(MONAD_CHAIN_ID)} />
               {isConnected && (

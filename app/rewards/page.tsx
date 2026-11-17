@@ -1,5 +1,7 @@
 "use client";
 
+import { getClientEnv } from "@/lib/env";
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useReadContract } from "wagmi";
@@ -12,7 +14,7 @@ import { useMonadNetwork } from "@/hooks/use-monad-network";
 import { humanPassAbi } from "@/lib/contracts/HumanPass.abi";
 import { useDemoAccount } from "@/lib/e2e-wallet";
 
-const CONTRACT_ADDRESS = process.env.NEXT_PUBLIC_HUMANPASS_CONTRACT_ADDRESS;
+const CONTRACT_ADDRESS = getClientEnv().humanPassContractAddress;
 const REWARD_NAME = "Hackathon Kahve Kuponu";
 
 type Reward = {
@@ -84,10 +86,11 @@ export default function RewardsPage() {
   const isExpired = humanUntil !== undefined && humanUntil > 0 && humanUntil < nowSeconds;
   const proofStatus = useMemo(() => {
     if (!isConnected || !address) return "not_verified" as const;
+    if (!CONTRACT_ADDRESS || isHumanReadError || isHumanUntilReadError) return "not_verified" as const;
     if (isHuman === undefined) return "pending" as const;
     if (!isHuman || isExpired) return "not_verified" as const;
     return "verified" as const;
-  }, [address, isConnected, isExpired, isHuman]);
+  }, [address, isConnected, isExpired, isHuman, isHumanReadError, isHumanUntilReadError]);
   const hasProofReadError = isHumanReadError || isHumanUntilReadError;
 
   const fetchRewardStatus = useCallback(async () => {
@@ -176,6 +179,11 @@ export default function RewardsPage() {
         </div>
 
         <WrongNetworkBanner className="mb-6" />
+        {!CONTRACT_ADDRESS && (
+          <ErrorCallout title="Blockchain doğrulaması yapılandırılmamış"
+            message="Uygulamayı inceleyebilirsiniz. Bu işlem için geçerli bir HumanPass sözleşme adresi ayarlanmalı. Kurulum ayrıntıları README ve Sistem Sağlığı sayfasında bulunuyor."
+            variant="info" className="mb-6" />
+        )}
 
         {isConnected && !isWrongChain && hasProofReadError && (
           <ErrorCallout

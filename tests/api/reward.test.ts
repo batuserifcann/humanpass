@@ -199,4 +199,11 @@ describe("/api/reward", () => {
     expect(invalid.response.status).toBe(400);
     expect(invalid.json).toEqual({ ok: false, error: "INVALID_ADDRESS", message: "Invalid wallet address." });
   });
+  it.each(["CONTRACT_NOT_CONFIGURED", "RPC_UNAVAILABLE"] as const)("reports %s without claiming a reward", async (reason) => {
+    vi.mocked(requireHuman).mockResolvedValue({ ok: false, reason });
+    const response = await POST(createClaimRequest({ address: VALID_ADDRESS }));
+    expect(response.status).toBe(503);
+    expect(await response.json()).toMatchObject({ ok: false, error: reason });
+  });
+
 });

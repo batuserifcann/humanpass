@@ -175,4 +175,11 @@ describe("requireHuman", () => {
       expect(result.reason).toBe("CONTRACT_NOT_CONFIGURED");
     }
   });
+  it("distinguishes an RPC failure from missing configuration", async () => {
+    const { requireHuman } = await import("@/lib/humanpass-sdk");
+    const client = makeMockClient(false, 0n);
+    vi.mocked(client.readContract).mockRejectedValue(new Error("RPC unavailable"));
+    expect(await requireHuman(VALID_ADDRESS, client)).toEqual({ ok: false, reason: "RPC_UNAVAILABLE" });
+  });
+
 });

@@ -35,7 +35,8 @@ const VALID_PRIVATE_KEY =
 
 function setupHappyPath() {
   mockGetChainId.mockResolvedValue(10143);
-  mockReadContract.mockResolvedValue(false);
+  mockReadContract.mockImplementation(async ({ functionName }: { functionName: string }) =>
+    functionName === "verifier" ? "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266" : functionName === "maxDuration" ? 900n : false);
   mockGetBalance.mockResolvedValue(BigInt("5000000000000000000")); // 5 MON
   process.env.NEXT_PUBLIC_HUMANPASS_CONTRACT_ADDRESS = VALID_CONTRACT;
   process.env.VERIFIER_PRIVATE_KEY = VALID_PRIVATE_KEY;
@@ -46,6 +47,9 @@ function setupHappyPath() {
 describe("getHealthStatus", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockGetChainId.mockReset();
+    mockReadContract.mockReset();
+    mockGetBalance.mockReset();
     delete process.env.VERIFIER_PRIVATE_KEY;
     delete process.env.NEXT_PUBLIC_HUMANPASS_CONTRACT_ADDRESS;
     delete process.env.NEXT_PUBLIC_HUMANPASS_DEPLOY_BLOCK;
@@ -79,6 +83,9 @@ describe("getHealthStatus", () => {
     const result = await getHealthStatus();
 
     expect(result.ok).toBe(true);
+    expect(result.app.ready).toBe(true);
+    expect(result.blockchain.ready).toBe(true);
+    expect(result.blockchain.issues).toEqual([]);
     expect(result.rpc).toBe("ok");
     expect(result.contract).toBe("ok");
     expect(result.chainId).toBe(10143);
@@ -96,7 +103,9 @@ describe("getHealthStatus", () => {
 
     const result = await getHealthStatus();
 
-    expect(result.ok).toBe(false);
+    expect(result.ok).toBe(true);
+    expect(result.app.ready).toBe(true);
+    expect(result.blockchain.ready).toBe(false);
     expect(result.verifier.address).toBeUndefined();
     expect(result.verifier.error).toContain("VERIFIER_PRIVATE_KEY");
     // Private key definitely not in output
@@ -110,7 +119,9 @@ describe("getHealthStatus", () => {
 
     const result = await getHealthStatus();
 
-    expect(result.ok).toBe(false);
+    expect(result.ok).toBe(true);
+    expect(result.app.ready).toBe(true);
+    expect(result.blockchain.ready).toBe(false);
     expect(result.rpc).toBe("error");
     expect(result.chainId).toBeUndefined();
     // Should not throw
@@ -132,7 +143,51 @@ describe("getHealthStatus", () => {
 
     const result = await getHealthStatus();
 
+    expect(result.blockchain.ready).toBe(false);
+    expect(result.blockchain.issues).toContain("CONTRACT_NOT_CONFIGURED");
     expect(result.contract).toBe("not_configured");
     expect(result.config.contractConfigured).toBe(false);
+  });
+});
+
+describe("health readiness boundaries", () => {
+  afterEach(() => { vi.unstubAllEnvs(); });
+  it("returns HTTP 200 for a running app with blockchain configuration missing", async () => {
+    vi.stubEnv("NEXT_PUBLIC_HUMANPASS_CONTRACT_ADDRESS", "");
+    vi.stubEnv("VERIFIER_PRIVATE_KEY", "");
+    mockGetChainId.mockResolvedValue(10143);
+    const { GET } = await import("@/app/api/health/route");
+    const response = await GET();
+    const result = await response.json();
+    expect(response.status).toBe(200);
+    expect(result).toMatchObject({ ok: true, app: { ready: true }, blockchain: { ready: false } });
+    expect(result.blockchain.issues).toContain("VERIFIER_NOT_CONFIGURED");
+  });
+  it("does not report ready on the wrong RPC chain", async () => {
+    setupHappyPath();
+    mockGetChainId.mockResolvedValue(1);
+    const result = await getHealthStatus();
+    expect(result.app.ready).toBe(true);
+    expect(result.blockchain.ready).toBe(false);
+    expect(result.blockchain.issues).toContain("WRONG_CHAIN");
+  });
+  it("does not report ready for an unauthorized verifier", async () => {
+    setupHappyPath();
+    mockReadContract.mockImplementation(async ({ functionName }: { functionName: string }) =>
+      functionName === "verifier" ? VALID_CONTRACT : functionName === "maxDuration" ? 900n : false);
+    const result = await getHealthStatus();
+    expect(result.blockchain.ready).toBe(false);
+    expect(result.blockchain.issues).toContain("VERIFIER_MISMATCH");
+  });
+  it("does not report ready when the proof duration is unsupported", async () => {
+    setupHappyPath();
+    mockReadContract.mockImplementation(async ({ functionName }: { functionName: string }) =>
+      functionName === "verifier" ? "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266" : functionName === "maxDuration" ? 60n : false);
+    expect((await getHealthStatus()).blockchain.issues).toContain("PROOF_DURATION_UNSUPPORTED");
+  });
+  it("does not report ready without gas", async () => {
+    setupHappyPath();
+    mockGetBalance.mockResolvedValue(0n);
+    expect((await getHealthStatus()).blockchain.issues).toContain("VERIFIER_INSUFFICIENT_FUNDS");
   });
 });

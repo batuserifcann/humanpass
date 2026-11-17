@@ -89,4 +89,18 @@ describe("GET /api/proof/status", () => {
     expect(json).toEqual({ error: "INVALID_ADDRESS" });
     expect(readContract).not.toHaveBeenCalled();
   });
+  it("reports missing configuration explicitly", async () => {
+    delete process.env.NEXT_PUBLIC_HUMANPASS_CONTRACT_ADDRESS;
+    const { response, json } = await getStatus(VALID_ADDRESS);
+    expect(response.status).toBe(503);
+    expect(json.error).toBe("CONTRACT_NOT_CONFIGURED");
+  });
+  it("reports RPC failure without a verified status", async () => {
+    readContract.mockRejectedValue(new Error("RPC unavailable"));
+    const { response, json } = await getStatus(VALID_ADDRESS);
+    expect(response.status).toBe(503);
+    expect(json.error).toBe("RPC_UNAVAILABLE");
+    expect(json.status).toBeUndefined();
+  });
+
 });

@@ -9,7 +9,7 @@ export const MAX_DURATION = 900;
 export const humanPassAbi = HumanPassArtifact.abi as Abi;
 
 export function getHumanPassAddress(): Address {
-  const address = process.env.NEXT_PUBLIC_HUMANPASS_CONTRACT_ADDRESS;
+  const address = process.env.NEXT_PUBLIC_HUMANPASS_CONTRACT_ADDRESS?.trim();
 
   if (!address) {
     throw new Error("NEXT_PUBLIC_HUMANPASS_CONTRACT_ADDRESS is not configured");
@@ -23,7 +23,7 @@ export function getHumanPassAddress(): Address {
 }
 
 export function isHumanPassConfigured() {
-  const address = process.env.NEXT_PUBLIC_HUMANPASS_CONTRACT_ADDRESS;
+  const address = process.env.NEXT_PUBLIC_HUMANPASS_CONTRACT_ADDRESS?.trim();
 
   return Boolean(address && isAddress(address));
 }

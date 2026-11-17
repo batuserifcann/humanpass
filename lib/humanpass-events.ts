@@ -8,6 +8,7 @@ import {
 } from "viem";
 
 import { monadTestnet } from "@/lib/chains/monad";
+import { getRpcUrl } from "@/lib/env";
 import { getHumanPassAddress, isHumanPassConfigured } from "@/lib/contracts/humanpass";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -49,7 +50,7 @@ function getClient(): PublicClient {
   if (!_client) {
     _client = createPublicClient({
       chain: monadTestnet,
-      transport: http(monadTestnet.rpcUrls.default.http[0]),
+      transport: http(getRpcUrl(), { timeout: 10_000, retryCount: 1 }),
     });
   }
   return _client;
@@ -106,7 +107,7 @@ async function fetchAllLogs(
         client.getLogs({ ...base, event: REVOKED_EVENT, args, fromBlock: fallbackFrom }),
       ]);
     } catch {
-      return [];
+      throw new Error("RPC_UNAVAILABLE");
     }
   }
 
@@ -160,9 +161,12 @@ export async function getRecentHumanPassEvents(
   const c = client ?? getClient();
   const contractAddress = getHumanPassAddress();
   const fromBlock = await resolveFromBlock(c);
-  const events = await fetchAllLogs(c, contractAddress, fromBlock);
-
-  return { events: events.slice(0, limit), fromBlock };
+  try {
+    const events = await fetchAllLogs(c, contractAddress, fromBlock);
+    return { events: events.slice(0, limit), fromBlock };
+  } catch {
+    return { events: [], fromBlock, error: "RPC_UNAVAILABLE" };
+  }
 }
 
 /**
@@ -186,7 +190,10 @@ export async function getHumanProofEventsForAddress(
   const contractAddress = getHumanPassAddress();
   const userAddress = getAddress(rawAddress) as `0x${string}`;
   const fromBlock = await resolveFromBlock(c);
-  const events = await fetchAllLogs(c, contractAddress, fromBlock, userAddress);
-
-  return { events: events.slice(0, limit), fromBlock };
+  try {
+    const events = await fetchAllLogs(c, contractAddress, fromBlock, userAddress);
+    return { events: events.slice(0, limit), fromBlock };
+  } catch {
+    return { events: [], fromBlock, error: "RPC_UNAVAILABLE" };
+  }
 }

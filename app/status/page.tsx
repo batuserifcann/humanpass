@@ -166,7 +166,9 @@ export default function StatusPage() {
             message={
               error === "INVALID_ADDRESS"
                 ? "Geçerli bir EVM cüzdan adresi girin."
-                : "HumanPass şu anda bu kanıtı Monad üzerinden okuyamadı. Genel RPC geçici olarak kullanılamıyor olabilir."
+                : error === "CONTRACT_NOT_CONFIGURED"
+                  ? "Blockchain doğrulaması yapılandırılmamış. Geçerli bir HumanPass sözleşme adresi ayarlanmalı."
+                  : "HumanPass şu anda bu kanıtı Monad üzerinden okuyamadı. Genel RPC geçici olarak kullanılamıyor olabilir."
             }
             variant={error === "INVALID_ADDRESS" ? "warning" : "error"}
             className="mb-6"

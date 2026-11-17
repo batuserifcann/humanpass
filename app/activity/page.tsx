@@ -68,6 +68,7 @@ export default function ActivityPage() {
       const res = await fetch("/api/activity");
       const json = (await res.json()) as ActivityResponse;
       setData(json);
+      if (json.error === "RPC_UNAVAILABLE") setError("Blockchain RPC erişilemiyor. Aktivite okunamadı; tekrar deneyin.");
       setLastRefreshed(new Date());
     } catch (err) {
       setError(err instanceof Error ? err.message : "ACTIVITY_FETCH_FAILED");

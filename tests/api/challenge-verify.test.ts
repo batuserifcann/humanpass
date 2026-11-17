@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { NextRequest } from "next/server";
 import { privateKeyToAccount } from "viem/accounts";
-import type { Address } from "viem";
+import { encodeAbiParameters, encodeEventTopics, encodeFunctionData, type Address } from "viem";
+import { humanPassAbi } from "@/lib/contracts/HumanPass.abi";
 
 import { POST } from "@/app/api/challenge/verify/route";
 import {
@@ -39,10 +40,33 @@ const CONTRACT_ADDRESS = "0x1234567890abcdef1234567890abcdef12345678";
 const TX_HASH =
   "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 
-const { createPublicClient, waitForTransactionReceipt } = vi.hoisted(() => ({
-  createPublicClient: vi.fn(() => ({})),
-  waitForTransactionReceipt: vi.fn(),
-}));
+const { createPublicClient, waitForTransactionReceipt, getChainId, getTransaction, getBlock } = vi.hoisted(() => {
+  const getChainId = vi.fn();
+  const getTransaction = vi.fn();
+  const getBlock = vi.fn();
+  return { getChainId, getTransaction, getBlock,
+    createPublicClient: vi.fn(() => ({ getChainId, getTransaction, getBlock })),
+    waitForTransactionReceipt: vi.fn(),
+  };
+});
+const VERIFIER_ADDRESS = "0x3333333333333333333333333333333333333333";
+const BLOCK_HASH = `0x${"b".repeat(64)}`;
+const BLOCK_TIME = BigInt(Math.floor(Date.now() / 1000));
+function makeReceipt(user: Address = VALID_ADDRESS) {
+  return { status: "success", transactionHash: TX_HASH, from: VERIFIER_ADDRESS, to: CONTRACT_ADDRESS,
+    blockNumber: 1n, blockHash: BLOCK_HASH,
+    logs: [{ address: CONTRACT_ADDRESS, transactionHash: TX_HASH, blockNumber: 1n, blockHash: BLOCK_HASH, removed: false,
+      topics: encodeEventTopics({ abi: humanPassAbi, eventName: "HumanProofIssued", args: { user } }),
+      data: encodeAbiParameters([{ type: "uint256" }], [BLOCK_TIME + 600n]),
+    }],
+  };
+}
+function makeTransaction() {
+  return { hash: TX_HASH, chainId: VALID_CHAIN_ID, from: VERIFIER_ADDRESS, to: CONTRACT_ADDRESS,
+    blockNumber: 1n, blockHash: BLOCK_HASH,
+    input: encodeFunctionData({ abi: humanPassAbi, functionName: "issueHumanProof", args: [VALID_ADDRESS, 600n] }),
+  };
+}
 
 const writeContract = vi.fn();
 
@@ -57,11 +81,14 @@ vi.mock("viem", async (importOriginal) => {
 
 function mockConfiguredVerifier() {
   writeContract.mockResolvedValue(TX_HASH);
-  waitForTransactionReceipt.mockResolvedValue({ transactionHash: TX_HASH });
+  waitForTransactionReceipt.mockResolvedValue(makeReceipt());
+  getChainId.mockResolvedValue(VALID_CHAIN_ID);
+  getTransaction.mockResolvedValue(makeTransaction());
+  getBlock.mockResolvedValue({ hash: BLOCK_HASH, number: 1n, timestamp: BLOCK_TIME });
   vi.mocked(getHumanPassContract).mockReturnValue({
     abi: [],
     address: CONTRACT_ADDRESS,
-    walletClient: { writeContract },
+    walletClient: { writeContract, account: { address: VERIFIER_ADDRESS } },
   } as unknown as ReturnType<typeof getHumanPassContract>);
 }
 
@@ -106,7 +133,7 @@ async function signChallenge(
 
 async function createSignedBody(
   answerFields: Record<string, unknown>,
-  params: { address?: string; chainId?: number; privateKey?: string; forceType?: "number_sequence" | "reaction" | "typing_phrase" | "funny_question" } = {}
+  params: { address?: string; chainId?: number; privateKey?: string; forceType?: "number_sequence" | "reaction" | "typing_phrase" | "funny_question" | "camera_liveness" } = {}
 ) {
   const privateKey = params.privateKey ?? TEST_PRIVATE_KEY;
   const account = privateKeyToAccount(privateKey as `0x${string}`);
@@ -131,13 +158,85 @@ describe("POST /api/challenge/verify", () => {
     process.env.NEXT_PUBLIC_HUMANPASS_CONTRACT_ADDRESS = CONTRACT_ADDRESS;
   });
 
+  async function validRequest() {
+    const { challenge, body } = await createSignedBody({});
+    return { challenge, body: { ...body, clickedNumbers: challenge.numbers } };
+  }
+
+  it.each([
+    ["reverted receipt", () => waitForTransactionReceipt.mockResolvedValue({ ...makeReceipt(), status: "reverted" })],
+    ["different receipt transaction", () => waitForTransactionReceipt.mockResolvedValue({ ...makeReceipt(), transactionHash: BLOCK_HASH })],
+    ["different event contract", () => { const r = makeReceipt(); r.logs[0].address = VERIFIER_ADDRESS; waitForTransactionReceipt.mockResolvedValue(r); }],
+    ["different event user", () => waitForTransactionReceipt.mockResolvedValue(makeReceipt(VERIFIER_ADDRESS))],
+    ["missing event", () => waitForTransactionReceipt.mockResolvedValue({ ...makeReceipt(), logs: [] })],
+    ["different event expiry", () => { const r = makeReceipt(); r.logs[0].data = encodeAbiParameters([{ type: "uint256" }], [BLOCK_TIME + 900n]); waitForTransactionReceipt.mockResolvedValue(r); }],
+    ["different event transaction", () => { const r = makeReceipt(); r.logs[0].transactionHash = BLOCK_HASH; waitForTransactionReceipt.mockResolvedValue(r); }],
+    ["different event block", () => { const r = makeReceipt(); r.logs[0].blockHash = TX_HASH; waitForTransactionReceipt.mockResolvedValue(r); }],
+    ["removed event", () => { const r = makeReceipt(); r.logs[0].removed = true; waitForTransactionReceipt.mockResolvedValue(r); }],
+    ["duplicate issuance events", () => { const r = makeReceipt(); r.logs.push(r.logs[0]); waitForTransactionReceipt.mockResolvedValue(r); }],
+    ["different transaction chain", () => getTransaction.mockResolvedValue({ ...makeTransaction(), chainId: 1 })],
+    ["different transaction target", () => getTransaction.mockResolvedValue({ ...makeTransaction(), to: VERIFIER_ADDRESS })],
+    ["different transaction sender", () => getTransaction.mockResolvedValue({ ...makeTransaction(), from: VALID_ADDRESS })],
+    ["different transaction input", () => getTransaction.mockResolvedValue({ ...makeTransaction(), input: encodeFunctionData({ abi: humanPassAbi, functionName: "issueHumanProof", args: [VERIFIER_ADDRESS, 600n] }) })],
+    ["different transaction duration", () => getTransaction.mockResolvedValue({ ...makeTransaction(), input: encodeFunctionData({ abi: humanPassAbi, functionName: "issueHumanProof", args: [VALID_ADDRESS, 900n] }) })],
+    ["different confirmed block", () => getBlock.mockResolvedValue({ hash: TX_HASH, number: 1n, timestamp: BLOCK_TIME })],
+  ])("does not cache a proof with %s", async (_name, configure) => {
+    const { challenge, body } = await validRequest();
+    configure();
+    const { response, json } = await postVerify(body);
+    expect(response.status).toBe(503);
+    expect(json.error).toBe("PROOF_RECEIPT_MISMATCH");
+    expect(json.status).not.toBe("verified");
+    expect(getProof(VALID_ADDRESS)).toBeUndefined();
+    expect(getChallenge(challenge.challengeId)?.consumed).toBe(false);
+  });
+
+  it("checks the RPC chain before submitting a transaction", async () => {
+    const { body } = await validRequest();
+    getChainId.mockResolvedValue(1);
+    const { response, json } = await postVerify(body);
+    expect(response.status).toBe(503);
+    expect(json.error).toBe("WRONG_RPC_CHAIN");
+    expect(writeContract).not.toHaveBeenCalled();
+    expect(getProof(VALID_ADDRESS)).toBeUndefined();
+  });
+  it("checks the RPC chain again after confirmation", async () => {
+    const { body } = await validRequest();
+    getChainId.mockResolvedValueOnce(10143).mockResolvedValueOnce(1);
+    const { json } = await postVerify(body);
+    expect(json.error).toBe("WRONG_RPC_CHAIN");
+    expect(getProof(VALID_ADDRESS)).toBeUndefined();
+  });
+  it("reports RPC failure without producing proof", async () => {
+    const { body } = await validRequest();
+    getChainId.mockRejectedValue(new Error("RPC unavailable"));
+    const { response, json } = await postVerify(body);
+    expect(response.status).toBe(503);
+    expect(json.error).toBe("PROOF_ISSUANCE_UNAVAILABLE");
+    expect(writeContract).not.toHaveBeenCalled();
+    expect(getProof(VALID_ADDRESS)).toBeUndefined();
+  });
+  it("reports missing contract configuration before issuing proof", async () => {
+    const { body } = await validRequest();
+    delete process.env.NEXT_PUBLIC_HUMANPASS_CONTRACT_ADDRESS;
+    const { response, json } = await postVerify(body);
+    expect(response.status).toBe(503);
+    expect(json.error).toBe("CONTRACT_NOT_CONFIGURED");
+    expect(writeContract).not.toHaveBeenCalled();
+  });
+  it("keeps the camera demo's signature and receipt checks", async () => {
+    const { body } = await createSignedBody({}, { forceType: "camera_liveness" });
+    const { response, json } = await postVerify(body);
+    expect(response.status).toBe(200);
+    expect(json.validUntil).toBe(Number(BLOCK_TIME + 600n));
+  });
+
   // ── number_sequence ──────────────────────────────────────────────────────────
 
   it("verifies a number_sequence challenge with correct sequence and signature", async () => {
     const challenge = createChallenge(VALID_ADDRESS, VALID_CHAIN_ID, "number_sequence");
     const signature = await signChallenge(challenge, VALID_ADDRESS);
 
-    const before = Date.now();
     const { response, json } = await postVerify({
       challengeId: challenge.challengeId,
       address: VALID_ADDRESS,
@@ -146,14 +245,13 @@ describe("POST /api/challenge/verify", () => {
       signature,
       clickedNumbers: challenge.numbers,
     });
-    const after = Date.now();
 
     expect(response.status).toBe(200);
     expect(json.status).toBe("verified");
     expect(json.txHash).toBe(TX_HASH);
     expect(json.contractAddress).toBe(CONTRACT_ADDRESS);
-    expect(json.validUntil as number).toBeGreaterThanOrEqual(before + 600_000);
-    expect(json.validUntil as number).toBeLessThanOrEqual(after + 600_000);
+    expect(json.validUntil).toBe(Number(BLOCK_TIME + 600n));
+    expect(getProof(VALID_ADDRESS)?.humanUntil).toBe(Number(BLOCK_TIME + 600n) * 1000);
     expect(getChallenge(challenge.challengeId)?.consumed).toBe(true);
     expect(getProof(VALID_ADDRESS)?.txHash).toBe(TX_HASH);
   });
@@ -408,7 +506,7 @@ describe("POST /api/challenge/verify", () => {
       clickedNumbers: challenge.numbers,
     });
 
-    expect(response.status).toBe(500);
+    expect(response.status).toBe(503);
     expect(json).toEqual({ error: "VERIFIER_NOT_CONFIGURED" });
   });
 

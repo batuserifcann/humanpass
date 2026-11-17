@@ -114,8 +114,10 @@ export async function POST(request: Request) {
 
   try {
     isHuman = await checkIsHuman(body.address);
-  } catch {
-    return NextResponse.json({ error: "NOT_HUMAN" }, { status: 403 });
+  } catch (error) {
+    const code = error instanceof Error && error.message === "CONTRACT_NOT_CONFIGURED"
+      ? "CONTRACT_NOT_CONFIGURED" : "RPC_UNAVAILABLE";
+    return NextResponse.json({ error: code }, { status: 503 });
   }
 
   if (!isHuman) {

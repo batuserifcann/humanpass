@@ -1,355 +1,125 @@
 # HumanPass
 
-HumanPass, geleceğin en büyük dijital sorunu olan 'internetteki insanlık kanıtı' problemini çözen blockchain tabanlı bir doğrulama sistemidir.
+HumanPass, hackathonda geliştirilmiş bir proof-of-human demosudur. Mevcut sürüm, bir cüzdanın challenge ve imza akışından sonra Monad Testnet üzerinde kısa süreli proof almasını ve bu proof'un örnek uygulamalarda okunmasını gösterir. Güvenilir bir insan/bot/AI ajanı sınıflandırıcısı veya üretime hazır güvenlik ürünü değildir.
 
-Yapay zeka agent’ları, botlar ve otomasyon sistemleri internet üzerindeki etkileşimleri giderek daha belirsiz hale getiriyor. Oyunlarda, oylamalarda, ödül sistemlerinde, sosyal uygulamalarda ve topluluk platformlarında artık şu sorunun cevabı kritik hale geliyor:
+Bitirme projesinde insan, klasik otomasyon ve AI ajanı etkileşimlerine ilişkin sinyalleri değerlendirerek otomasyon riski üretmek hedefleniyor. Davranış analizi, sunucu sinyalleri, belirsizlik yönetimi, işleme özel doğrulama, koordineli hesap kullanımı ve LLM API'lerinden sistematik veri toplama tespiti **henüz geliştirilmiş özellikler değil**. Blockchain'in yeni sürümdeki rolü ekip kararı olarak açık.
 
-“Bu işlemi gerçekten bir insan mı yapıyor?”
+Bileşenler ve bilinen sınırlar: [Mevcut durum](docs/mevcut-durum.md).
 
-HumanPass, bu soruya Monad üzerinde çalışan kısa süreli, doğrulanabilir ve yeniden kullanılabilir bir proof sistemiyle cevap verir.
+## Hızlı başlangıç
 
-## Kısa Özet
-
-HumanPass, consumer uygulamalar için geliştirilmiş kısa süreli bir proof-of-human session layer’dır.
-
-Kullanıcı bir insan etkileşimi challenge’ı tamamlar, EIP-712 typed signature imzalar ve başarılı doğrulama sonrası Monad üzerinde geçici bir HumanPass proof alır.
-
-Bu proof aktif olduğu sürece farklı uygulamalar sadece `isHuman(address)` çağrısıyla kullanıcının kritik işlemler yapmasına izin verip vermeyeceğini kontrol edebilir.
-
-## Problem
-
-İnternette insan ile yapay zeka arasındaki çizgi giderek bulanıklaşıyor.
-
-AI agent’lar ve botlar:
-
-- Oylamaları manipüle edebilir.
-- Ödül kampanyalarını suistimal edebilir.
-- Oyunlarda sahte kullanıcı gibi davranabilir.
-- Sosyal platformlarda yapay etkileşim oluşturabilir.
-- Airdrop, raffle ve event sistemlerinde sahte katılım yaratabilir.
-- Toplulukların gerçek kullanıcı sinyalini zayıflatabilir.
-
-Geleneksel çözümler ya çok merkezi, ya çok ağır, ya da kullanıcı gizliliği açısından fazla invazivdir.
-
-HumanPass bu problemi daha hafif bir yaklaşımla ele alır: Kullanıcının kim olduğunu kalıcı olarak kanıtlamaz; sadece belirli bir anda belirli bir işlemi yapan kişinin gerçek bir insan olduğuna dair kısa süreli proof üretir.
-
-## Çözüm
-
-HumanPass, uygulamaların kritik işlemlerden önce aktif bir insanlık proof’u istemesini sağlar.
-
-Örnek korunan işlemler:
-
-- Oy verme
-- Ödül claim etme
-- Oyuna katılma
-- Raffle’a giriş
-- Event badge alma
-- Airdrop claim etme
-- Topluluk aksiyonlarına katılma
-- İçerik paylaşma
-
-Uygulama şu soruyu sorar:
-
-“Bu wallet’ın aktif bir HumanPass proof’u var mı?”
-
-Cevap evetse işlem yapılabilir. Cevap hayırsa kullanıcı önce Verify akışına yönlendirilir.
-
-## Neden Monad?
-
-HumanPass’in amacı tek bir uygulama içinde kapalı kalan bir doğrulama sistemi oluşturmak değildir.
-
-Proof Monad üzerinde tutulduğu için:
-
-- Farklı uygulamalar aynı proof’u okuyabilir.
-- Proof public olarak doğrulanabilir.
-- Consumer app’ler tek backend’e güvenmek zorunda kalmaz.
-- EVM uyumluluğu sayesinde Solidity ve mevcut Web3 araçlarıyla kolay entegre edilir.
-- Kısa süreli proof modeli hızlı consumer deneyimleri için uygundur.
-- Monad üzerindeki contract state’i, farklı uygulamalar için ortak bir doğrulama katmanı haline gelir.
-
-## HumanPass Nasıl Çalışır?
-
-1. Kullanıcı wallet bağlar.
-2. Kullanıcı bir insan etkileşimi challenge’ı başlatır.
-3. Backend benzersiz `challengeId` ve `nonce` oluşturur.
-4. Challenge kısa süreli `expiresAt` değeriyle saklanır.
-5. Kullanıcı challenge’ı tamamlar.
-6. Kullanıcı EIP-712 typed signature imzalar.
-7. Backend challenge cevabını, nonce’u, expiry değerini, wallet adresini ve imzayı doğrular.
-8. Doğrulama başarılıysa backend verifier, Monad üzerindeki HumanPass contract’ına proof yazar.
-9. Proof kısa süre için aktif kalır.
-10. Consumer app’ler `isHuman(address)` ile bu proof’u kontrol eder.
-
-## Teknik Mimari
-
-Metin diyagram:
-
-```text
-User
-↓
-Frontend Challenge
-↓
-ChallengeId, Nonce, Expiry
-↓
-EIP-712 Typed Signature
-↓
-Backend Verifier
-↓
-HumanPass Contract on Monad
-↓
-Consumer Apps: Vote, Rewards, Games, Events
-```
-
-Bileşenler:
-
-- Frontend: Kullanıcı deneyimi, challenge akışı ve demo sayfaları
-- Backend API: Challenge doğrulama, signature verification ve verifier transaction
-- HumanPass Contract: On-chain proof state
-- TypeScript SDK: Uygulamaların proof kontrolünü kolaylaştıran helper katmanı
-- Solidity arayüzü: Başka contract’ların HumanPass’i entegre edebilmesi için `IHumanPass`
-- Activity Layer: Contract event’lerinden proof geçmişi
-
-## Akıllı Sözleşme
-
-HumanPass contract’ı şu temel işlevleri sağlar:
-
-- `issueHumanProof(address user, uint256 duration)`
-- `isHuman(address user)`
-- `getHumanUntil(address user)`
-- `revokeHumanProof(address user)`
-
-Proof mantığı: Bir kullanıcının `humanUntil` değeri `block.timestamp` değerinden büyükse, o kullanıcı aktif HumanPass sahibidir.
-
-Örnek:
-
-```solidity
-require(humanPass.isHuman(msg.sender), "HumanPass required");
-```
-
-## Solidity Arayüzü
-
-HumanPass, başka Monad uygulamaları tarafından kolayca entegre edilebilmesi için minimal bir interface sunar:
-
-```solidity
-interface IHumanPass {
-    function isHuman(address user) external view returns (bool);
-    function getHumanUntil(address user) external view returns (uint256);
-}
-```
-
-Bu sayede başka bir uygulama HumanPass doğrulaması yapmak için sadece contract çağrısı yapabilir.
-
-## TypeScript SDK
-
-Frontend veya backend uygulamaları HumanPass proof durumunu TypeScript helper ile kontrol edebilir:
-
-```typescript
-const result = await requireHuman(userAddress);
-
-if (!result.ok) {
-  redirect("/verify");
-}
-
-allowProtectedAction();
-```
-
-SDK şu işlevleri sağlar:
-
-- `getHumanPassStatus(address)`
-- `isHuman(address)`
-- `getHumanUntil(address)`
-- `requireHuman(address)`
-
-## EIP-712 İmza Akışı
-
-HumanPass düz metin imza yerine EIP-712 typed signature kullanır.
-
-İmza şu bilgilere bağlanır:
-
-- wallet address
-- challengeId
-- nonce
-- issuedAt
-- expiresAt
-- chainId
-- verifyingContract
-- purpose
-
-Bu sayede bir kullanıcının imzası başka bir challenge, başka bir chain veya başka bir contract için tekrar kullanılamaz.
-
-## Challenge Güvenliği
-
-HumanPass challenge sistemi MVP seviyesinde ama güvenlik bilinciyle tasarlanmıştır.
-
-Mevcut korumalar:
-
-- Benzersiz challengeId
-- Cryptographic nonce
-- Süreli challenge expiry
-- Attempt limit
-- Replay protection
-- Server-side validation
-- Used challenge kontrolü
-- Wallet ve nonce eşleşmesi
-- EIP-712 signature verification
-
-Bu yapı, eski challenge cevaplarının tekrar kullanılmasını ve farklı wallet’lar adına proof alınmasını engeller.
-
-## On-chain Aktivite ve Denetim İzi
-
-HumanPass proof üretimleri contract event’leriyle izlenebilir.
-
-Activity sayfası şunları gösterir:
-
-- Proof üretim event’leri
-- Revoked proof event’leri
-- Transaction hash
-- Block number
-- Wallet address
-- Valid until bilgisi
-
-Bu sayede HumanPass sadece backend içinde çalışan kapalı bir sistem değil, on-chain olarak takip edilebilir bir doğrulama katmanıdır.
-
-## Demo Sayfaları
-
-### `/demo`
-
-Ana sunum sayfasıdır. Problem, çözüm, teknik akış ve canlı demo adımlarını anlatır.
-
-### `/verify`
-
-Kullanıcının HumanPass proof almak için challenge tamamladığı sayfadır.
-
-### `/vote`
-
-HumanPass ile korunan örnek voting uygulamasıdır. Verified olmayan kullanıcı oy veremez.
-
-### `/rewards`
-
-HumanPass ile korunan örnek reward claim uygulamasıdır. Verified olmayan kullanıcı ödül claim edemez.
-
-### `/simulator`
-
-Botların ve AI agent’ların protected action denemelerinin HumanPass tarafından nasıl engellendiğini gösterir.
-
-### `/status`
-
-Bir wallet’ın aktif HumanPass proof durumunu gösterir.
-
-### `/activity`
-
-Monad üzerindeki HumanPass proof event’lerini gösterir.
-
-### `/developers`
-
-HumanPass’in başka uygulamalar tarafından nasıl entegre edilebileceğini açıklar.
-
-### `/health`
-
-Demo öncesi RPC, contract, verifier wallet ve network durumunu kontrol eder.
-
-## Korumalı Consumer Demo’ları
-
-HumanPass’in kendisi bir voting veya reward uygulaması değildir. Voting ve Rewards sadece örnek consumer app’lerdir.
-
-Bu örneklerin amacı şunu göstermektir:
-
-Aynı HumanPass proof’u farklı uygulamalarda kullanılabilir.
-
-Örneğin:
-
-- Vote app: Oy vermeden önce `isHuman(address)` kontrol eder.
-- Rewards app: Ödül claim etmeden önce `isHuman(address)` kontrol eder.
-
-## Operasyonel Güvenlik
-
-MVP’de şu operasyonel güvenlik katmanları bulunur:
-
-- In-memory rate limiting
-- Wallet bazlı request limitleri
-- IP bazlı request limitleri
-- Expired challenge cleanup
-- Used challenge cleanup
-- Verifier wallet gas kontrolü
-- RPC ve contract health check
-- Wrong network detection
-- Monad Testnet switch UX
-
-Production ortamında in-memory state yerine Redis veya database kullanılmalıdır.
-
-## Kurulum
+Geliştirme ortamı Node **22.20.0** ve npm **11.11.0** ile doğrulanır. Node sürümü `.nvmrc` içinde bulunur. NVM kullanıyorsanız:
 
 ```bash
-npm install
-```
-
-## Ortam Değişkenleri
-
-`.env.example` dosyasını kopyalayın:
-
-```bash
+nvm install
+nvm use
+node --version
+npm --version
+npm ci
 cp .env.example .env.local
-cp .env.example .env
+npm run dev
 ```
 
-Gerekli değerler:
+NVM zorunlu değildir; aynı Node/npm sürümlerini başka bir yöntemle de kurabilirsiniz. Kilit dosyası kullanıldığı için `npm ci` tercih edin. Mevcut alt bağımlılıklarda peer/deprecation uyarıları çıkabilir; bunlar için `--force`, `--legacy-peer-deps` veya toplu yükseltme kullanmayın.
 
-```env
-NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID=
-NEXT_PUBLIC_MONAD_CHAIN_ID=10143
-NEXT_PUBLIC_MONAD_RPC_URL=https://testnet-rpc.monad.xyz
+Uygulama varsayılan olarak [localhost:3000](http://localhost:3000) adresinde açılır. Port doluysa terminaldeki adresi kullanın veya `npm run dev -- -p 3001` çalıştırın.
 
-MONAD_RPC_URL=https://testnet-rpc.monad.xyz
-NEXT_PUBLIC_HUMANPASS_CONTRACT_ADDRESS=
-NEXT_PUBLIC_HUMANPASS_DEPLOY_BLOCK=
+**Blockchain anahtarı, sözleşme adresi, WalletConnect kimliği veya cüzdan olmadan uygulama açılır.** Sayfalar incelenebilir; blockchain gerektiren işlemler yapılandırma eksikliğini gösterir. Eksik yapılandırma veya gas hatası sahte başarılı proof'a dönüştürülmez.
 
-VERIFIER_PRIVATE_KEY=
-HUMANPASS_DEFAULT_DURATION_SECONDS=600
-HUMANPASS_MAX_DURATION_SECONDS=900
-```
+Bu repo için veritabanı, Redis, Docker veya yerel blockchain servisi kurmak gerekmiyor. Sözleşme testleri Hardhat'ın kendi geçici test ağını kullanır; uygulama için yeni bir yerel ağ eklenmemiştir.
 
-Private key asla paylaşılmamalıdır. `VERIFIER_PRIVATE_KEY` sadece testnet verifier wallet için kullanılmalıdır.
+## Ortam değişkenleri
 
-## Sözleşme Deploy
+Tek yerel ayar dosyası `.env.local` kullanın. Next.js ve Hardhat bu dosyayı yükler; ayrıca `.env` kopyası oluşturmayın. Kabukta tanımlanan değişkenler önceliklidir. `.env.local` Git tarafından yok sayılır; anahtarları commit etmeyin veya terminal çıktısıyla paylaşmayın.
+
+| Değişken | Kullanım |
+| --- | --- |
+| `NEXT_PUBLIC_MONAD_RPC_URL` | Tarayıcı RPC'si. Boşsa `https://testnet-rpc.monad.xyz`. Tarayıcıya açık olduğundan gizli token içeren URL kullanmayın. |
+| `NEXT_PUBLIC_HUMANPASS_CONTRACT_ADDRESS` | Monad Testnet'teki HumanPass sözleşme adresi. Blockchain okumaları ve proof üretimi için gerekli; sayfaları açmak için gerekmez. |
+| `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` | İsteğe bağlı WalletConnect proje kimliği. Boşsa Browser Wallet bağlantısı kullanılabilir; tarayıcı cüzdan eklentisi gerekir. |
+| `NEXT_PUBLIC_HUMANPASS_DEPLOY_BLOCK` | İsteğe bağlı deploy blok numarası; aktivite taramasının başlangıcını belirler. |
+| `MONAD_RPC_URL` | Sunucu ve deploy RPC'si. Boşsa tarayıcı RPC'sine, o da boşsa genel testnet RPC'sine döner. Özel RPC kimlik bilgilerini yalnız burada tutun. |
+| `VERIFIER_PRIVATE_KEY` | Yalnız sunucuda kullanılan testnet cüzdan anahtarı. Proof üretimi ve mevcut deploy komutu için gerekli; okuma ve sayfa açılışı için gerekmez. |
+| `RL_*_MAX` | İsteğe bağlı süreç içi rate limit ayarları; isimler ve varsayılanlar `.env.example` içinde. |
+
+Zincir ID **10143**, proof isteği **600 saniye**, mevcut deploy betiğinin sözleşme üst sınırı **900 saniye**. Eski örnekteki chain/duration ortam değişkenleri bu davranışı değiştirmediği için kaldırıldı.
+
+Ayar değişikliklerinden sonra sunucuyu yeniden başlatın. `NEXT_PUBLIC_*` değişiklikleri için üretim build'ini de yeniden alın.
+
+## Gerçek Monad Testnet akışı
+
+Gerçek proof üretmek için şunların tamamı gerekir:
+
+1. Erişilebilir Monad Testnet RPC'si (chain ID 10143).
+2. Bu repodaki `HumanPass` sözleşmesinin testnet'e dağıtılmış adresi.
+3. `VERIFIER_PRIVATE_KEY` adresinin sözleşmenin `verifier()` adresiyle eşleşmesi.
+4. Verifier cüzdanında işlem ücretini karşılayacak testnet MON ve sözleşmede en az 600 saniyelik `maxDuration()`.
+5. Kullanıcının Monad Testnet'e bağlı tarayıcı cüzdanı ve imza onayı.
+
+Mevcut bir sözleşme varsa adresini ve isteğe bağlı deploy bloğunu `.env.local` içine girin. Adresin doğru zincirdeki doğru sözleşmeye ait olduğunu kontrol edin.
+
+Sözleşme henüz yoksa mevcut deploy komutu kullanılabilir:
 
 ```bash
 npm run compile:contracts
 npm run deploy:monad
 ```
 
-Deploy sonucunda çıkan contract address şu değişkene eklenmelidir:
+`deploy:monad` **gerçek testnet işlemi gönderir ve gas harcar**. Anahtarın ait olduğu hesap deploy'u yapar, owner olur ve başlangıç verifier'ı olarak atanır. Çıktıdaki `contractAddress` ve `deploymentBlock` değerlerini ilgili `NEXT_PUBLIC_*` alanlarına girip uygulamayı yeniden başlatın. Bu çalışma sırasında gerçek testnet deploy'u yapılmadı.
 
-```env
-NEXT_PUBLIC_HUMANPASS_CONTRACT_ADDRESS=0x...
-```
+[Testnet RPC](https://testnet-rpc.monad.xyz) ve [explorer](https://testnet.monadexplorer.com) harici servislerdir. Testnet MON temini ve cüzdan kurulumu repoda otomatikleştirilmez.
 
-Deploy block değeri varsa şuraya eklenebilir:
+Ardından `/health` sayfasını açın. Hazırlık kontrolü olumluysa `/verify` üzerinden challenge ve EIP-712 imzasını tamamlayın; `/status` veya `/activity` üzerinden sonucu kontrol edin. Aynı proof `/vote` ve `/rewards` demolarında okunur. Kamera yolu kamera izni, localhost/HTTPS ve jsDelivr üzerinden model indirmesi gerektirir; normal challenge seçenekleri de korunur.
 
-```env
-NEXT_PUBLIC_HUMANPASS_DEPLOY_BLOCK=...
-```
+## Health: uygulama ve blockchain hazırlığı
 
-## Lokal Çalıştırma
+`GET /api/health`, health değerlendirmesi tamamlandığında HTTP **200** döndürür:
 
-```bash
-npm run dev
-```
+- `ok` ve `app.ready`: uygulamanın health API'si çalışıyor.
+- `blockchain.ready`: RPC doğru zincirde, sözleşme okunabiliyor, verifier yetkili, süre sınırı uygun ve bakiye eşiği yeterli.
+- `blockchain.issues`: eksik yapılandırma veya erişim sorunlarının güvenli hata kodları.
 
-Uygulama açıldıktan sonra:
+Blockchain hazırlığı başarısızken uygulama sağlıklı biçimde açık kalabilir. **HTTP 200 veya `ok: true`, proof üretiminin hazır olduğu anlamına gelmez.** Blockchain'e bağlı bir kontrol `blockchain.ready` alanını değerlendirmeli. Beklenmeyen health değerlendirme hatası HTTP 503 döndürür. Gas için 0.01 MON eşiği bir hazırlık göstergesidir; bir sonraki işlemin ücret veya başarı garantisi değildir.
 
-```text
-http://localhost:3000
-```
-
-veya port doluysa Next.js’in verdiği alternatif port kullanılabilir.
-
-## Testler
+## Çalıştırma ve kontroller
 
 ```bash
+npm run dev                    # Geliştirme
+npm run build                  # Sözleşme derlemesi + Next.js üretim build'i
+npm start                      # Hazır üretim build'ini çalıştır
+npm run demo                   # Build + start
+
 npm run lint
-npm run typecheck
-npm run test
-npm run test:api
-npm run test:contracts
-npm run build
+npm run typecheck              # Önce TypeChain tiplerini otomatik üretir
+npm test                       # Birim, API, SDK ve yapılandırma testleri
+npm run test:api                # Yalnız API testleri
+npm run test:contracts          # Geçici Hardhat ağında sözleşme testleri
 ```
+
+İlk sözleşme derlemesi Solidity 0.8.28 derleyicisini indirir. Paket kurulumu, ilk derleyici indirmesi ve Chromium kurulumu için ağ erişimi gerekir. Üretilen `artifacts/`, `cache/` ve `typechain-types/` klasörleri Git'e eklenmez. `typecheck` öncesinde elle dosya üretmek gerekmez.
+
+Tarayıcı kontrolleri:
+
+```bash
+npx playwright install chromium
+npm run test:e2e
+npm run test:e2e:unconfigured
+```
+
+İki komut masaüstü ve mobil Chromium'da çalışır; test sunucusu için **3100 portu boş olmalı**. Aynı checkout'ta build, dev ve E2E sunucularını aynı anda çalıştırmayın; hepsi `.next` dizinini kullanır.
+
+- `test:e2e`: API/RPC yanıtları ve imzalar test verileriyle kontrol edilir; ekranları, örnek oylama akışını ve hata durumlarını sınar. Gerçek zincire işlem göndermez.
+- `test:e2e:unconfigured`: blockchain ayarları boş, RPC erişilemez ve E2E cüzdan kısayolu kapalıyken gerçek uygulama/API davranışını sınar. Bağlantı testinde yalnız test dosyasındaki EIP-1193 sağlayıcısı kullanılır.
+
+Testler kendi ortam değişkenlerini belirler. `NEXT_PUBLIC_E2E_MOCKS` normal kurulum ayarı değildir; üretimde cüzdan kısayolu etkinleşmez. Ekran görüntüleri ve hata izleri `.sisyphus/evidence/` altında, Git dışında tutulur.
+
+## Sorun giderme
+
+- **Blockchain doğrulaması yapılandırılmamış:** sözleşme adresini ve `/health` çıktısını kontrol edin. Sadece sayfaları incelemek için bunları doldurmanız gerekmez.
+- **Cüzdan seçeneği var ama bağlanmıyor:** bir EIP-1193 tarayıcı cüzdanı kurulu/etkin olmalı. WalletConnect için ayrıca proje kimliği gerekir.
+- **Yanlış ağ veya RPC:** cüzdan ve sunucu RPC'si Monad Testnet (10143) üzerinde olmalı.
+- **Verifier kullanılamıyor:** sunucu anahtarını, sözleşmedeki verifier adresini ve gas bakiyesini kontrol edin. Anahtarı tarayıcı değişkenine taşımayın.
+- **Receipt eşleşmedi / işlem doğrulanamadı:** başarı kaydedilmez. API bir `txHash` döndürmüşse önce explorer ve `/status` üzerinden işlemi kontrol edin; zaman aşımı, zincirde işlemin kesinlikle başarısız olduğu anlamına gelmez.
+- **Solidity indirilemiyor:** Hardhat'ın derleyici indirme erişimini kontrol edin. Bu, testnet cüzdanı gerektiren bir işlem değildir.
+
+Güncel doğrulama sonuçları ve geliştirmeden önce gereken kararlar [mevcut durum notunda](docs/mevcut-durum.md) tutulur.

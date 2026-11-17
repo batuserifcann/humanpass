@@ -1,6 +1,7 @@
 import { createPublicClient, getAddress, http, isAddress, type PublicClient } from "viem";
 
 import { monadTestnet } from "@/lib/chains/monad";
+import { getRpcUrl } from "@/lib/env";
 import { getHumanPassAddress, humanPassAbi, isHumanPassConfigured } from "@/lib/contracts/humanpass";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -18,6 +19,7 @@ export type HumanPassErrorReason =
   | "HUMANPASS_REQUIRED"
   | "PROOF_EXPIRED"
   | "INVALID_ADDRESS"
+  | "RPC_UNAVAILABLE"
   | "CONTRACT_NOT_CONFIGURED";
 
 export type RequireHumanResult =
@@ -32,7 +34,7 @@ function getClient(): PublicClient {
   if (!_client) {
     _client = createPublicClient({
       chain: monadTestnet,
-      transport: http(monadTestnet.rpcUrls.default.http[0]),
+      transport: http(getRpcUrl(), { timeout: 10_000, retryCount: 1 }),
     });
   }
   return _client;
@@ -131,7 +133,7 @@ export async function requireHuman(
   try {
     status = await getHumanPassStatus(rawAddress, client);
   } catch {
-    return { ok: false, reason: "CONTRACT_NOT_CONFIGURED" };
+    return { ok: false, reason: "RPC_UNAVAILABLE" };
   }
 
   if (status.isHuman) {

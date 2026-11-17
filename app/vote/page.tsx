@@ -1,5 +1,7 @@
 "use client";
 
+import { getClientEnv } from "@/lib/env";
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useReadContract } from "wagmi";
@@ -13,7 +15,7 @@ import { useMonadNetwork } from "@/hooks/use-monad-network";
 import { VOTE_OPTIONS, type VoteOptionId } from "@/lib/server/vote-store";
 import { monadTestnet } from "@/lib/wagmi/config";
 
-const CONTRACT_ADDRESS = process.env.NEXT_PUBLIC_HUMANPASS_CONTRACT_ADDRESS;
+const CONTRACT_ADDRESS = getClientEnv().humanPassContractAddress;
 
 const VOTE_OPTION_LABELS: Record<VoteOptionId, string> = {
   sdk: "HumanPass SDK Yayınla",
@@ -85,10 +87,11 @@ export default function VotePage() {
   const isExpired = humanUntil !== undefined && humanUntil > 0 && humanUntil < nowSeconds;
   const proofStatus = useMemo(() => {
     if (!isConnected || !address) return "not_verified" as const;
+    if (!CONTRACT_ADDRESS || isHumanReadError || isHumanUntilReadError) return "not_verified" as const;
     if (isHuman === undefined) return "pending" as const;
     if (!isHuman || isExpired) return "not_verified" as const;
     return "verified" as const;
-  }, [isConnected, address, isHuman, isExpired]);
+  }, [isConnected, address, isHuman, isExpired, isHumanReadError, isHumanUntilReadError]);
   const hasProofReadError = isHumanReadError || isHumanUntilReadError;
 
   const fetchResults = useCallback(async () => {
@@ -194,6 +197,11 @@ export default function VotePage() {
         </div>
 
         <WrongNetworkBanner className="mb-6" />
+        {!CONTRACT_ADDRESS && (
+          <ErrorCallout title="Blockchain doğrulaması yapılandırılmamış"
+            message="Uygulamayı inceleyebilirsiniz. Bu işlem için geçerli bir HumanPass sözleşme adresi ayarlanmalı. Kurulum ayrıntıları README ve Sistem Sağlığı sayfasında bulunuyor."
+            variant="info" className="mb-6" />
+        )}
 
         {isConnected && !isWrongChain && hasProofReadError && (
           <ErrorCallout
@@ -213,7 +221,9 @@ export default function VotePage() {
                   ? "Zaten Oy Kullanıldı"
                   : error === "INVALID_SIGNATURE"
                     ? "Geçersiz İmza"
-                    : error === "RPC_UNAVAILABLE"
+                    : error === "CONTRACT_NOT_CONFIGURED"
+                      ? "Blockchain Doğrulaması Yapılandırılmamış"
+                      : error === "RPC_UNAVAILABLE"
                       ? "RPC Kullanılamıyor"
                       : "Oylama Başarısız"
             }
@@ -224,6 +234,8 @@ export default function VotePage() {
                   ? "Bu cüzdan zaten oy kullandı."
                   : error === "INVALID_SIGNATURE"
                     ? "Oy imzası doğrulanamadı."
+                    : error === "CONTRACT_NOT_CONFIGURED"
+                      ? "Geçerli bir HumanPass sözleşme adresi ayarlanmalı."
                     : error === "RPC_UNAVAILABLE"
                       ? "HumanPass kanıtınızı Monad üzerinden doğrulayamadı. Genel RPC geçici olarak kullanılamıyor olabilir."
                       : error

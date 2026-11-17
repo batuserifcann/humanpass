@@ -44,6 +44,9 @@ async function openMobileNavIfNeeded(page: Page) {
 
 async function expectNavStructure(page: Page) {
   const nav = page.getByRole("navigation", { name: "Global navigation" });
+  // Wait for handlers, including on mobile pages where the wallet is inside
+  // the collapsed menu. SSR visibility alone does not establish interactivity.
+  await expect(nav).toHaveAttribute("data-hydrated", "true");
   await expect(nav).toBeVisible();
   await expect(nav.getByRole("link", { name: "HumanPass" })).toBeVisible();
 
@@ -157,7 +160,7 @@ async function installDemoMocks(page: Page) {
                 address: "0x1111...1111",
                 fullAddress: DEMO_WALLET,
                 status: "verified",
-                humanUntil: HUMAN_UNTIL,
+                humanUntil: HUMAN_UNTIL * 1000,
                 secondsRemaining: 600,
                 txHash: DEMO_TX,
               },
@@ -167,13 +170,16 @@ async function installDemoMocks(page: Page) {
     });
   });
 
-  await page.route("**/api/activity?**", async (route) => {
+  await page.route(url => url.pathname === "/api/activity", async (route) => {
     await route.fulfill({
       json: {
+        fromBlock: "0",
         events: state.verified
           ? [
               {
                 type: "ISSUED",
+                user: DEMO_WALLET,
+                logIndex: 0,
                 txHash: DEMO_TX,
                 blockNumber: "12345",
                 validUntil: HUMAN_UNTIL,
@@ -183,6 +189,12 @@ async function installDemoMocks(page: Page) {
       },
     });
   });
+
+  await page.route("**/api/health", route => route.fulfill({ json: {
+    ok: true, app: { ready: true }, blockchain: { ready: true, issues: [] }, chainId: 10143,
+    rpc: "ok", contract: "ok", verifier: { address: DEMO_WALLET, hasGas: true, balanceMON: "1.0000" },
+    config: { contractConfigured: true, deployBlockConfigured: false },
+  } }));
 
   await page.route("**/api/vote/results", async (route) => {
     await route.fulfill({ json: { results: state.results } });
@@ -196,7 +208,7 @@ async function installDemoMocks(page: Page) {
 
     state.voted = true;
     state.results.votes += 1;
-    await route.fulfill({ json: { vote: { address: DEMO_WALLET, optionId: "votes" }, results: state.results } });
+    await route.fulfill({ json: { success: true, results: state.results } });
   });
 }
 
@@ -288,30 +300,42 @@ test("voting twice shows Already voted", async ({ page }) => {
   await expect(page.getByText("Zaten Oy Kullanıldı")).toBeVisible();
 });
 
-test("route sweep loads Turkish UI without app console errors", async ({ page }) => {
-  for (const route of ROUTES) {
-    await test.step(`route ${route.path}`, async () => {
-      const consoleErrors: string[] = [];
-      const onConsole = (message: { type(): string; text(): string; location(): { url: string } }) => {
-        const url = message.location().url;
-        if (message.type() === "error" && (url.includes("127.0.0.1:3100") || url.includes("/_next/"))) {
-          consoleErrors.push(message.text());
-        }
-      };
-
-      page.on("console", onConsole);
-      await page.goto(route.path);
-      await expect(page.getByRole("heading", { name: route.heading }).first()).toBeVisible();
-      await expectNavStructure(page);
-
-      const content = await page.content();
-      expect(content).not.toMatch(EMOJI_REGEX);
-      expect(consoleErrors).toEqual([]);
-
-      if (route.evidence) {
-        await saveEvidence(page, route.evidence);
+for (const route of ROUTES) {
+  test(`route ${route.path} loads Turkish UI without app console errors`, async ({ page }) => {
+    const consoleErrors: string[] = [];
+    const onConsole = (message: { type(): string; text(): string; location(): { url: string } }) => {
+      const url = message.location().url;
+      if (message.type() === "error" && (url.includes("127.0.0.1:3100") || url.includes("/_next/"))) {
+        consoleErrors.push(message.text());
       }
-      page.off("console", onConsole);
-    });
-  }
+    };
+    const pageErrors: string[] = [];
+    page.on("console", onConsole);
+    page.on("pageerror", error => pageErrors.push(error.message));
+    await page.goto(route.path);
+    await expect(page.getByRole("heading", { name: route.heading }).first()).toBeVisible();
+    await expectNavStructure(page);
+    expect(await page.content()).not.toMatch(EMOJI_REGEX);
+    expect(consoleErrors).toEqual([]);
+    expect(pageErrors).toEqual([]);
+    if (route.evidence) await saveEvidence(page, route.evidence);
+  });
+}
+
+test("wallet connection offers a browser wallet without a WalletConnect ID", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Cüzdan Bağla", exact: true }).first().click();
+  await expect(page.getByRole("dialog")).toContainText("Browser Wallet");
 });
+
+for (const code of ["VERIFIER_NOT_CONFIGURED", "VERIFIER_INSUFFICIENT_FUNDS", "PROOF_RECEIPT_MISMATCH", "PROOF_ISSUANCE_UNAVAILABLE", "WRONG_RPC_CHAIN"]) {
+  test(`verification failure ${code} never displays success`, async ({ page }) => {
+    await connectMockWallet(page);
+    await page.route("**/api/challenge/verify", route => route.fulfill({ status: 503, json: { error: code } }));
+    await page.goto("/verify");
+    await page.getByRole("button", { name: "Görevi Başlat" }).click();
+    for (const number of [4, 2, 9, 1, 7]) await page.getByRole("button", { name: String(number), exact: true }).click();
+    await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
+    await expect(page.getByText("Doğrulama Başarılı", { exact: true })).toHaveCount(0);
+  });
+}
