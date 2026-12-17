@@ -65,8 +65,15 @@ export function inspectVisit({ session, batches, observations }: Visit) {
   let next = 1, elapsed = 0, lastReceived = 0, retries = 0, failures = 0;
   // A duplicate receipt is expected on retry. Only the first accepted copy advances seq.
   for (const [index, row] of observations.entries()) {
-    if (!belongs(row) || row.schemaVersion !== STUDY_SCHEMA_VERSION || row.serverSeq !== index + 1
-      || !ms(row.receivedAtMs) || row.receivedAtMs < lastReceived) errors.add("server_order");
+    if (!belongs(row)) {
+      errors.add("wrong_session_or_operation");
+      continue;
+    }
+    if (row.schemaVersion !== STUDY_SCHEMA_VERSION || row.serverSeq !== index + 1
+      || !ms(row.receivedAtMs) || row.receivedAtMs < lastReceived) {
+      errors.add("server_order");
+      continue;
+    }
     lastReceived = row.receivedAtMs;
     if (row.outcome === "failed") { failures++; continue; }
     if (row.outcome === "duplicate") {

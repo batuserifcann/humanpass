@@ -20,6 +20,10 @@ describe("P07A / P08A · label-free integrity counters", () => {
   it("detects mixed sessions and independently checks both clocks", () => {
     const mixed = [{ ...batches[0], studySessionId: "other" }, batches[1], batches[2]];
     expect(inspectVisit({ ...visit, batches: mixed }).errors).toContain("wrong_session_or_operation");
+    const crossed = [...observations.slice(0, 5), { ...observations[5], studySessionId: "other" }];
+    expect(inspectVisit({ ...visit, observations: crossed })).toMatchObject({
+      ordered: false, receivedBatches: 2, completedTasks: 2, expectedTasks: 3,
+    });
     const shifted = [...observations.slice(0, 5), { ...observations[5], receivedAtMs: 1 }];
     expect(inspectVisit({ ...visit, observations: shifted }).errors).toContain("server_order");
     const old = { ...batches[2].events[0], elapsedMs: 1 };
