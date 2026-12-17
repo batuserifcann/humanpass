@@ -39,3 +39,6 @@ tsconfig.tsbuildinfo
 *.png
 *.jpg
 .sisyphus/
+
+# Local research records and SQLite journal files
+/data/
