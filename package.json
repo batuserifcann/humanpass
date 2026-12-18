@@ -20,7 +20,9 @@
     "test:e2e": "playwright test",
     "compile:contracts": "hardhat compile",
     "deploy:monad": "hardhat run scripts/deploy-humanpass.ts --network monadTestnet",
-    "test:e2e:unconfigured": "HUMANPASS_E2E_UNCONFIGURED=1 playwright test"
+    "test:e2e:unconfigured": "HUMANPASS_E2E_UNCONFIGURED=1 playwright test",
+    "test:research": "HUMANPASS_RESEARCH_RUN=$(node -p 'crypto.randomUUID()') playwright test --config playwright.research.config.ts",
+    "check:can": "node scripts/check-research.mjs"
   },
   "dependencies": {
     "@next/env": "15.5.18",
