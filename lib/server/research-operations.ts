@@ -153,9 +153,11 @@ export function commitVote(db: DatabaseSync, sessionHash: string, request: Actio
     const decision = readDecision(row, binding, now);
     if (decision.state !== "low_risk") {
       if (!grant) throw new StudyError(403, "STEP_UP_REQUIRED");
+      // A non-STRICT SQLite column can store text, which sorts above numeric timestamps.
       const result = db.prepare(`UPDATE study_grants SET consumed_at_ms = ?
-        WHERE grant_hash = ? AND binding_hash = ? AND consumed_at_ms IS NULL AND expires_at_ms > ?`)
-        .run(now, digest(grant), bindingHash(binding), now);
+        WHERE grant_hash = ? AND binding_hash = ? AND consumed_at_ms IS NULL
+          AND typeof(expires_at_ms) = 'integer' AND expires_at_ms > ? AND expires_at_ms <= ?`)
+        .run(now, digest(grant), bindingHash(binding), now, Number.MAX_SAFE_INTEGER);
       if (result.changes !== 1) throw new StudyError(403, "INVALID_GRANT");
     }
     db.prepare(`INSERT INTO study_vote_commits_v1 (assessment_id, option_id, committed_at_ms)
