@@ -1,6 +1,6 @@
 # HumanPass deney protokolü v1 · P01
 
-Bu belge [ekip planındaki](ekip-gelistirme-plani.md) P01 için ortak kayıt ve yorumlama kurallarını tanımlar. Dört kişilik inceleme bekliyor. Buradaki kayıtlar sentetik örneklerdir. Henüz bir araştırma ekranı, çalışan veri alım servisi, model veya karar servisi yok.
+Bu belge [ekip planındaki](ekip-gelistirme-plani.md) P01 için ortak kayıt ve yorumlama kurallarını tanımlar. Dört kişilik inceleme bekliyor. Buradaki kayıtlar sentetik örneklerdir. Risk ve örnek oy API’leri [sunucu sözleşmesini](arastirma-entegrasyonu.md) uygular. Sentetik prova, gerçek toplayıcı, öğrenilmiş model veya katılımcı akışının doğrulandığı anlamına gelmez.
 
 ## 1. Araştırma sorusu ve kontrollü görevler
 
