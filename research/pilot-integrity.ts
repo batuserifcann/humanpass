@@ -3,7 +3,7 @@ import { STUDY_SCHEMA_VERSION, STUDY_TASKS, STUDY_TASK_VERSION,
   type BrowserEvent, type BrowserEventBatch, type ServerObservation, type StudySession } from "@/lib/study/contracts";
 
 // P07A: inspect an exported visit without reading participant codes or ground truth.
-type Visit = {
+export type Visit = {
   session: StudySession;
   batches: readonly BrowserEventBatch[];
   observations: readonly ServerObservation[];
@@ -33,12 +33,20 @@ function validBatch(batch: BrowserEventBatch) {
     && batch.events.every(validEvent) && Buffer.byteLength(JSON.stringify(batch)) <= 64 * 1024;
 }
 
+function validObservation(row: ServerObservation) {
+  const fields = ["schemaVersion", "studySessionId", "operationId", "serverSeq", "receivedAtMs", "outcome", "request"];
+  if (!row || !["accepted", "duplicate", "failed"].includes(row.outcome)) return false;
+  return row.request === "task_start" ? hasKeys(row, fields)
+    : row.request === "event_batch" && hasKeys(row, [...fields, "batchId"]) && id(row.batchId);
+}
+
 export function inspectVisit({ session, batches, observations }: Visit) {
   const operations = session.operations.map(op => op.operationId);
-  const validSession = session.schemaVersion === STUDY_SCHEMA_VERSION && session.taskVersion === STUDY_TASK_VERSION
+  const validSession = hasKeys(session, ["schemaVersion", "taskVersion", "studySessionId", "operations"])
+    && session.schemaVersion === STUDY_SCHEMA_VERSION && session.taskVersion === STUDY_TASK_VERSION
     && id(session.studySessionId) && operations.length <= STUDY_TASKS.length
     && new Set(operations).size === operations.length && operations.every(id)
-    && session.operations.every((op, i) => op.taskId === STUDY_TASKS[i]);
+    && session.operations.every((op, i) => hasKeys(op, ["taskId", "operationId"]) && op.taskId === STUDY_TASKS[i]);
   const belongs = (record: BrowserEventBatch | ServerObservation) =>
     record.studySessionId === session.studySessionId && operations.includes(record.operationId);
   const stored = new Map<string, BrowserEventBatch>();
@@ -62,9 +70,14 @@ export function inspectVisit({ session, batches, observations }: Visit) {
     }
   }
   if (bytes > 1024 * 1024) errors.add("visit_too_large");
+  const lastSample = { pointer: -Infinity, scroll: -Infinity };
   let next = 1, elapsed = 0, lastReceived = 0, retries = 0, failures = 0;
   // A duplicate receipt is expected on retry. Only the first accepted copy advances seq.
   for (const [index, row] of observations.entries()) {
+    if (!validObservation(row)) {
+      errors.add("bad_observation");
+      continue;
+    }
     if (!belongs(row)) {
       errors.add("wrong_session_or_operation");
       continue;
@@ -100,17 +113,22 @@ export function inspectVisit({ session, batches, observations }: Visit) {
     for (const event of batch.events) {
       if (event.seq !== next++ || event.elapsedMs < elapsed) errors.add("browser_order");
       elapsed = event.elapsedMs;
+      if (event.type === "pointer" || event.type === "scroll") {
+        if (elapsed - lastSample[event.type] < 100) errors.add("sample_rate");
+        lastSample[event.type] = elapsed;
+      }
       if (event.type === "task_complete") {
         if (complete.has(row.operationId)) errors.add("duplicate_completion");
         complete.add(row.operationId);
       }
     }
   }
+  if (started.size !== operations.length || started.size === 0) errors.add("missing_start");
   if (accepted.size !== stored.size) errors.add("unmatched_batch");
   return {
     batches: batches.length, validBatches, receivedBatches: accepted.size, retries, failures,
     expectedTasks: STUDY_TASKS.length, startedTasks: started.size, completedTasks: complete.size,
-    ordered: errors.size === 0 && started.size === operations.length && started.size > 0,
+    ordered: errors.size === 0,
     errors: [...errors],
   };
 }
@@ -127,7 +145,12 @@ export function summarizeSlice(visits: readonly Visit[]) {
   });
   const sum = (key: "batches" | "validBatches" | "completedTasks" | "expectedTasks" | "retries" | "failures") =>
     rows.reduce((n, row) => n + row[key], 0);
+  const errorVisits: Record<string, number> = {};
+  for (const row of rows) {
+    for (const code of row.errors) errorVisits[code] = (errorVisits[code] ?? 0) + 1;
+  }
   return {
+    errorVisits, fullyCompletedVisits: rows.filter(row => row.ordered && row.completedTasks === row.expectedTasks).length,
     visits: rows.length, orderedVisits: rows.filter(row => row.ordered).length,
     batches: sum("batches"), validBatches: sum("validBatches"),
     completedTasks: sum("completedTasks"), expectedTasks: sum("expectedTasks"),

@@ -22,6 +22,7 @@
     "deploy:monad": "hardhat run scripts/deploy-humanpass.ts --network monadTestnet",
     "test:e2e:unconfigured": "HUMANPASS_E2E_UNCONFIGURED=1 playwright test",
     "test:research": "HUMANPASS_RESEARCH_RUN=$(node -p 'crypto.randomUUID()') playwright test --config playwright.research.config.ts",
+    "report:pilot": "ts-node -P scripts/tsconfig.research.json scripts/report-pilot.ts",
     "check:can": "node scripts/check-research.mjs"
   },
   "dependencies": {
@@ -54,6 +55,7 @@
     "postcss": "^8.5.14",
     "tailwindcss": "^3.4.19",
     "ts-node": "^10.9.2",
+    "tsconfig-paths": "3.15.0",
     "typescript": "^5.9.3",
     "vitest": "^4.1.6"
   }
