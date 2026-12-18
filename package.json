@@ -24,7 +24,8 @@
     "test:research": "HUMANPASS_RESEARCH_RUN=$(node -p 'crypto.randomUUID()') playwright test --config playwright.research.config.ts",
     "report:pilot": "ts-node -P scripts/tsconfig.research.json scripts/report-pilot.ts",
     "check:can": "node scripts/check-research.mjs",
-    "measure:risk": "ts-node -P scripts/tsconfig.research.json scripts/measure-research.ts"
+    "measure:risk": "ts-node -P scripts/tsconfig.research.json scripts/measure-research.ts",
+    "package:can": "node scripts/package-research.mjs"
   },
   "dependencies": {
     "@next/env": "15.5.18",

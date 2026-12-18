@@ -1,12 +1,15 @@
 // P28: local, synthetic verification of Can's code. No publishing or participant data.
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
-const revision = () => git("rev-parse", "HEAD");
-const clean = () => !git("status", "--porcelain");
+const archive = !existsSync(".git") && existsSync("SOURCE_REVISION");
+const revision = () => archive ? readFileSync("SOURCE_REVISION", "utf8").trim() : git("rev-parse", "HEAD");
+if (!/^[0-9a-f]{40}$/.test(revision())) throw new Error("Geçersiz kaynak sürümü");
+const clean = () => archive ? null : !git("status", "--porcelain");
+const full = process.argv.includes("--full");
 const report = {
-  commit: revision(), node: process.version, cleanAtStart: clean(),
+  commit: revision(), archive, full, node: process.version, cleanAtStart: clean(),
   startedAt: new Date().toISOString(), synthetic: true, checks: [],
 };
 
@@ -17,6 +20,10 @@ const checks = [
   ["run", "test:contracts"],
   ["run", "test:research"],
 ];
+if (full) checks.push(
+  ["run", "report:pilot"], ["run", "measure:risk"], ["run", "test:e2e"],
+  ["run", "test:e2e:unconfigured"], ["run", "build"],
+);
 for (const args of checks) {
   const start = performance.now();
   const result = spawnSync("npm", args, {
@@ -30,7 +37,7 @@ for (const args of checks) {
 }
 report.cleanAtEnd = clean();
 report.sameRevision = revision() === report.commit;
-report.passed = report.checks.length === checks.length && report.checks.every(check => check.passed);
+report.passed = report.sameRevision && report.checks.length === checks.length && report.checks.every(check => check.passed);
 const dir = ".sisyphus/evidence";
 mkdirSync(dir, { recursive: true });
 const output = dir + "/research-check.json";
