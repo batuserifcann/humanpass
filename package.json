@@ -23,7 +23,8 @@
     "test:e2e:unconfigured": "HUMANPASS_E2E_UNCONFIGURED=1 playwright test",
     "test:research": "HUMANPASS_RESEARCH_RUN=$(node -p 'crypto.randomUUID()') playwright test --config playwright.research.config.ts",
     "report:pilot": "ts-node -P scripts/tsconfig.research.json scripts/report-pilot.ts",
-    "check:can": "node scripts/check-research.mjs"
+    "check:can": "node scripts/check-research.mjs",
+    "measure:risk": "ts-node -P scripts/tsconfig.research.json scripts/measure-research.ts"
   },
   "dependencies": {
     "@next/env": "15.5.18",
