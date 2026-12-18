@@ -96,6 +96,15 @@ describe("P13 / P14 / P20 / P21 · server-side research flow", () => {
     expect(db.prepare("SELECT consumed_at_ms FROM study_grants").get()?.consumed_at_ms).toBeNull();
   });
 
+  it.each(["invalid", 1e20, Date.now() + 60_000.5])("rejects a malformed grant expiry %s", async expires => {
+    const action = { ...await start(), grant };
+    issueFixtureGrant(db);
+    db.prepare("UPDATE study_grants SET expires_at_ms=?").run(expires);
+    expect((await commit(request(action))).status).toBe(403);
+    expect(db.prepare("SELECT consumed_at_ms FROM study_grants").get()?.consumed_at_ms).toBeNull();
+    expect(db.prepare("SELECT * FROM study_vote_commits_v1").all()).toHaveLength(0);
+  });
+
   it("rejects expired grants and expired decisions even on retry", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     const action = { ...await start(), grant };

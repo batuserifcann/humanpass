@@ -2,9 +2,19 @@
 
 HumanPass, hackathonda geliştirilmiş bir proof-of-human demosudur. Mevcut sürüm, bir cüzdanın challenge ve imza akışından sonra Monad Testnet üzerinde kısa süreli proof almasını ve bu proof'un örnek uygulamalarda okunmasını gösterir. Güvenilir bir insan/bot/AI ajanı sınıflandırıcısı veya üretime hazır güvenlik ürünü değildir.
 
-Bitirme projesinde insan, klasik otomasyon ve AI ajanı etkileşimlerine ilişkin sinyalleri değerlendirerek otomasyon riski üretmek hedefleniyor. Davranış analizi, sunucu sinyalleri, belirsizlik yönetimi, işleme özel doğrulama, koordineli hesap kullanımı ve LLM API'lerinden sistematik veri toplama tespiti **henüz geliştirilmiş özellikler değil**. Blockchain'in yeni sürümdeki rolü ekip kararı olarak açık.
+Bitirme projesinin [deney protokolü](docs/study-protocol.md), risk değerlendirmesi ve örnek oyu işleme bağlayan araştırma API’leri ayrı bir yolda çalışır. Sunucu testleri sentetik oturum, özellik, model ve ek doğrulama kayıtları kullanır. Gerçek katılımcı ve ajan sonuçları henüz doğrulanmadı. [Başlangıç durumu](docs/mevcut-durum.md) hackathon sürümünü anlatır.
 
-Bileşenler ve bilinen sınırlar: [Mevcut durum](docs/mevcut-durum.md).
+## Araştırma çalışmasını sınama
+
+Aşağıdaki komutları bağımlılıkları kurduktan sonra sırayla çalıştırın. Araştırma provası Node 22.20.0, Python 3 ve boş 3114 portu gerektirir. Tam prova ayrıca Chromium ve boş 3100 portunu kullanır. Kişisel veri veya blockchain anahtarı gerekmez.
+
+```sh
+npm run -s report:pilot
+npm run -s measure:risk
+npm run check:can
+```
+
+[Entegrasyon ve inceleme](docs/arastirma-entegrasyonu.md) · [Pilot raporu](research/pilot-integrity-report.md) · [Teknik rapor](docs/bitirme-raporu.md) · [Teslim provası](docs/teslim-kontrol-listesi.md) · [Paket manifesti](docs/teslim-manifesti.md)
 
 ## Hızlı başlangıç
 
