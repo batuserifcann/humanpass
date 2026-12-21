@@ -31,7 +31,7 @@ Yeni teknik çalışma [araştırma durumu](arastirma-durumu.md) üzerinden izle
 | Deney sözleşmesi | Şema 1, görev 1, `study-v1`, sentetik `rules-v1` ve örnek lojistik katsayılar |
 | Otomatik kontrol | [Kontrol listesi](teslim-kontrol-listesi.md) ve `npm run check:can -- --full`. GitHub CI ve ikinci makine ayrıca doğrulanır. |
 | Gerçek veri, split ve model | G1, G2 ve P19 kararları ile onaylı sürüm özetleri bekleniyor. Veri pakete girmez. |
-| Akademik dosyalar | P26 teknik metni mevcut. Üye 3 birleşik rapor, ekip slaytları ve Üye 4 P27 demo sürümü için dosya, SHA-256 ve onay kaydı bekleniyor. |
+| Akademik dosyalar | P26 teknik metni mevcut. Güncel planda Enes model sonuçlarını, Can Batu birleşik raporu, slaytları ve P27 demosunu hazırlar. Final dosyaları, SHA-256 ve onay kaydı bekleniyor. |
 
 ## Teknik prova sonucu
 

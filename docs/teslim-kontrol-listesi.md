@@ -40,13 +40,13 @@ Ek olarak [laboratuvar senaryosunu](demo-senaryosu.md) ağsız üretim provasın
 
 | Kontrol | Kiminle | Kapatma kanıtı |
 | --- | --- | --- |
-| P01 ve P06 | Dört üye, Üye 2 ve danışman | Ortak örnek yorumu, izin ve geri çekme yolu, saklama tarihleri |
-| P07A/B, P08A | Üye 2, 3 ve 4 | G1 kararı, gerçek ziyaret sayımı, ret ve eksikler, çapraz kontrol |
-| P13, P14, P20 | Üye 2, 3 ve 4 | Gerçek P04, P09/P11, P12/P19 ve P15 bağlantıları, P16/P17 kullanıcı akışı, iki makinede aynı sonuç, gecikme farkı |
-| P21 | Üye 4 | Birleşik sürümde CI, temiz kurulum ve kritik hata listesi |
-| P24–P26 | Üye 2, 3 ve 4 | Kör ölçümler, sınırlılıklar, her iddia için komut ve manifest, teknik bölüm incelemesi |
-| P27–P28 | Dört üye | Demo, slayt, rapor, dosya özetleri, ikinci makine provası ve teslim kaydı |
+| P01 ve P06 | Can Batu, Enes ve danışman | Ortak örnek yorumu, izin ve geri çekme yolu, saklama tarihleri |
+| P07A/B, P08A | Can Batu ve Enes | G1 kararı, gerçek ziyaret sayımı, ret ve eksikler, çapraz kontrol |
+| P13, P14, P20 | Can Batu ve Enes | Gerçek P04, P09/P11, P12/P19 ve P15 bağlantıları, P16/P17 kullanıcı akışı, iki makinede aynı sonuç, gecikme farkı |
+| P21 | Can Batu | Birleşik sürümde CI, temiz kurulum ve kritik hata listesi |
+| P24–P26 | Can Batu ve Enes | Kör ölçümler, sınırlılıklar, her iddia için komut ve manifest, teknik bölüm incelemesi |
+| P27–P28 | Can Batu ve Enes | Demo, slayt, rapor, dosya özetleri, ikinci makine provası ve teslim kaydı |
 
 Prova soruları için herkes birer örnekle cevap vermeli. Geç batch neden skoru değiştirmiyor? Yetersiz kanıtta işlem hangi koşulla yapılabiliyor? Test grubunu eğitimden nasıl ayırdık? On-chain proof niçin belirli bir oyu kanıtlamıyor? Gerçek katılımcı ve otomasyonlar hakkında hangi sonucu henüz söyleyemiyoruz?
 
-İzin ve silme planında Üye 2 eşlemeyi, Üye 4 sunucu ve arşiv kopyalarını, Üye 3 türetilmiş veri ve model sürümlerini, Can kontrol kaydını gözden geçirsin. Bu dağılım ekip onayına sunulan öneridir. Sorumlular ve tarihler yazılı kesinleşmeden insan verisi toplamayın. Teslim tarihi, hedef kurum, sürüm ve doğrulayan kişi ancak teslim gerçekten yapıldığında kaydedilir.
+Can Batu izin eşlemesini, sunucu ve arşiv kopyalarını ve silme kaydını kontrol eder. Enes etkilenen geliştirme verilerini ve model sürümlerini belirler. İki kişi silme sonucunu çapraz kontrol eder. Sorumlular ve tarihler yazılı kesinleşmeden insan verisi toplamayın. Teslim tarihi, hedef kurum, sürüm ve doğrulayan kişi ancak teslim gerçekten yapıldığında kaydedilir.

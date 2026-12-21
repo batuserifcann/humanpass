@@ -1,6 +1,6 @@
 # Yerel veri ve kabul işlemleri
 
-Aşağıdaki özel yollar örnektir. Gerçek kayıtları paylaşma. Model geliştiricisine yalnız development klasörünü ver. Kör klasör ve ilk SQLite kopyası ayrı kullanıcı veya makinede kalmalı. Dizinlerin ayrı olması aynı işletim sistemi hesabında bağımsız körlük sağlamaz.
+[Enes’in model rehberi](../README.md) ilk kurulumu ve geliştirme görevlerini açıklar. Can Batu gerçek kayıtları, özel ayırma işlemini ve kör veri arşivini yönetir. Aşağıdaki özel yollar örnektir. Gerçek kayıtları paylaşma. Model geliştiricisine yalnız development klasörünü ver. Kör klasör ve ilk SQLite kopyası ayrı kullanıcı veya makinede kalmalı. Dizinlerin ayrı olması aynı işletim sistemi hesabında bağımsız körlük sağlamaz.
 
 ## Prova
 
