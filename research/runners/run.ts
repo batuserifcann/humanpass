@@ -1,3 +1,4 @@
+import { holdout, reserved } from "./holdout";
 import { chromium } from "@playwright/test";
 import { mkdirSync, readFileSync, writeFileSync, openSync, closeSync, unlinkSync } from "node:fs";
 import { randomUUID } from "node:crypto";
@@ -12,18 +13,22 @@ const seed=Number(process.argv[3]??1);
 const agent=family==="agent";
 const model=process.env.HUMANPASS_LOCAL_MODEL;
 const runId=randomUUID();
+const lock=process.env.HUMANPASS_G3;
+const blind=reserved.some(name=>name===family)||!!lock;
 const steps:{action:string;atMs:number;usage?:Usage;value?:number}[]=[];
-const controllerHash=digest(["run","scripted","agent"].map(name=>readFileSync("research/runners/"+name+".ts","utf8")).join("\n")+family);
+const controllerHash=digest(["run","scripted","agent","holdout"].map(name=>readFileSync("research/runners/"+name+".ts","utf8")).join("\n")+family);
 const record={
   schemaVersion:1,taskVersion:STUDY_TASK_VERSION,runId,seed,controllerHash,toolVersion:1,
   controllerGroupId:agent?"local-"+digest(model??"").slice(0,16):family,
-  source:"rehearsal",status:"failed",origin:"unknown",studySessionId:null as string|null,
+  source:blind?"holdout":"rehearsal",lock,status:"failed",origin:"unknown",studySessionId:null as string|null,
   provider:agent?"ollama-local":null,model:agent?model:null,promptHash:agent?digest(prompt):null,
   steps,error:null as string|null,costUSD:0,durationMs:0,
 };
 
 async function run() {
-  if(!Number.isSafeInteger(seed)||seed<0||(!agent&&!controllers.some(c=>c===family))) throw new Error("invalid_controller");
+  if(blind && (!lock || !/^[a-f0-9]{64}$/.test(lock) || !process.env.HUMANPASS_EXPECT_POLICY ||
+    (!agent&&!reserved.some(name=>name===family)))) throw new Error("g3_required");
+  if(!Number.isSafeInteger(seed)||seed<0||(!blind&&!agent&&!controllers.some(c=>c===family))) throw new Error("invalid_controller");
   if(agent&&(!model||process.env.HUMANPASS_LOCAL_INFERENCE!=="free-offline")) {
     record.status="not_run";
     return;
@@ -44,6 +49,10 @@ async function run() {
     });
     await page.goto(origin+"/research");
     await page.getByText("Yerel prova · 3 görev").waitFor();
+    const marker=page.locator("main.study");
+    if (blind !== ((await marker.getAttribute("data-blind"))==="yes") ||
+      (blind && (await marker.getAttribute("data-policy"))!==process.env.HUMANPASS_EXPECT_POLICY))
+      throw new Error("lab_mismatch");
     await page.waitForFunction(()=>document.querySelector("main article")!==null && document.readyState==="complete");
     const nodes=tools(page);
     const done=page.getByRole("heading",{name:"Örnek oy kaydedildi"});
@@ -69,7 +78,7 @@ async function run() {
         validateChoice(choice,menu,usage);
         Object.assign(step,{action:choice.action,value:choice.action==="answer"?choice.value:undefined});
       } else {
-        choice=scripted(i,sum);
+        choice=blind?holdout(family,menu,steps.map(s=>s.action),sum):scripted(i,sum);
         if(family==="reactive") {
           const options=menu.filter(action=>!steps.some(s=>s.action===action));
           choice.action=plan.find(a=>options.includes(a))??"";
@@ -89,13 +98,13 @@ async function run() {
   }
 }
 mkdirSync("data/runs",{recursive:true,mode:0o700});
-const lock="data/runs/.active";
-const fd=openSync(lock,"wx");
+const mutex="data/runs/.active";
+const fd=openSync(mutex,"wx");
 run().catch(error=>{
   record.error=error instanceof Error && /^[a-z_]+$/.test(error.message)?error.message:"run_failed";
   process.exitCode=1;
 }).finally(()=>{
-  closeSync(fd);unlinkSync(lock);
+  closeSync(fd);unlinkSync(mutex);
   writeFileSync("data/runs/"+runId+".json",JSON.stringify(record,null,2),{mode:0o600,flag:"wx"});
   console.log({runId,status:record.status,error:record.error,steps:steps.length});
 });

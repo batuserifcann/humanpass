@@ -15,3 +15,14 @@ it("rejects unsupported tools, missing token records and any paid inference",()=
   for(const change of [{input:0},{costUSD:.01},{output:NaN}])
     expect(()=>validateChoice({action:"answer",value:4},["answer"],{...usage,...change})).toThrow();
 });
+
+import { holdout,reserved } from "@/research/runners/holdout";
+import { controllers } from "@/research/runners/scripted";
+it("reserves two different planners without training-family overlap",()=>{
+  for(const name of reserved) expect(controllers).not.toContain(name);
+  const history=["consent","begin","code_M42","search","select_M42"];
+  const menu=["color_Mavi","quantity_2","submit"];
+  expect(holdout("goal-stack",menu,history,"").action).toBe("quantity_2");
+  expect(holdout("screen-state",menu,history,"").action).toBe("color_Mavi");
+  expect(()=>holdout("semantic",menu,history,"")).toThrow();
+});

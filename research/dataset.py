@@ -123,6 +123,10 @@ def assign(groups, seed=SEED):
             train, val = (14,5) if n == 24 else (round(n*.6), round(n*.2))
         elif origin == "scripted_bot":
             require(n >= 6, "controller count")
+            reserved = {"goal-stack", "screen-state"}
+            if reserved.intersection(ids):
+                require(reserved.issubset(ids), "both holdout families required")
+                ids.sort(key=lambda g: g in reserved)
             train,val = n-3,1
         else:
             require(n >= 3, "agent count")
