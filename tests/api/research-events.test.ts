@@ -124,3 +124,20 @@ it("rejects expired challenges and other sessions", async () => {
   withStudy(false, db => db.exec("UPDATE study_decisions_v1 SET expires_at_ms=1"));
   expect((await stepUp(request(proof, first), "verify")).status).toBe(410);
 });
+
+import { GET } from "@/app/api/research/decisions/route";
+it("limits review to the active non-blind session, validates filters and hashes", async () => {
+  await challenge();
+  const get = (query = "") => GET(new Request("http://localhost/api/research/decisions"+query, { headers: {cookie} }));
+  expect((await get()).status).toBe(403);
+  vi.stubEnv("HUMANPASS_REVIEW","local");
+  expect((await (await get("?state=insufficient_evidence")).json()).total).toBe(1);
+  expect((await get("?page=-1")).status).toBe(400);
+  vi.stubEnv("HUMANPASS_BLIND","1");
+  expect((await get()).status).toBe(403);
+  vi.stubEnv("HUMANPASS_BLIND","0");
+  withStudy(false, db => db.exec("UPDATE study_decisions_v1 SET decision_hash='broken'"));
+  expect((await get()).status).toBe(503);
+  await open();
+  expect((await (await get()).json()).total).toBe(0);
+});
