@@ -36,3 +36,21 @@ class Pipeline(unittest.TestCase):
             save(root / "development" / "validation-results.json", {})
             with self.assertRaisesRegex(ValueError, "G3"):
                 evaluate(root, {}, None, None, None)
+
+    def test_validation_sensitivity_and_controller_limits(self):
+        parts = split(samples(), assign(groups()), set())
+        val = [r for r in parts["validation"] if r["origin"] != "ai_agent"]
+        table = validate(parts["train"], val, False)
+        for row in table.values():
+            decision = row["validation"]
+            curve = decision["sensitivity"]["curve"]
+            self.assertEqual(len(curve), 99)
+            self.assertGreaterEqual(curve[0]["humanAlerts"], curve[-1]["humanAlerts"])
+            point = next(x for x in curve if x["lowBelow"] == decision["lowBelow"])
+            self.assertEqual(point["outsideBand"], row["coverage"][0] - row["ambiguous"])
+            audit = row["controllerAudit"]
+            self.assertEqual(audit["ai_agent"]["status"], "not_run")
+            self.assertIsNone(audit["scripted_bot"]["familyRateRange"])
+            self.assertNotIn("scripted_bot1", str(audit))
+        with self.assertRaisesRegex(ValueError, "both classes"):
+            validate(parts["train"], [r for r in val if r["origin"] == "human"], False)

@@ -83,8 +83,18 @@ def fit(x, y, groups, view):
 
 
 def threshold(y, s):
-    candidates = []
+    candidates, curve = [], []
     for low in np.arange(1, 100) / 100:
+        alarms = s >= low
+        decided = (s < low) | (s >= min(1.0, low + 0.1))
+        curve.append(
+            dict(
+                lowBelow=float(low),
+                humanAlerts=int(alarms[y == 0].sum()),
+                automationAlerts=int(alarms[y == 1].sum()),
+                outsideBand=int(decided.sum()),
+            )
+        )
         alarm = float(np.mean(s[y == 0] >= low))
         recall = float(np.mean(s[y == 1] >= low))
         candidates.append((alarm > 0.05, max(alarm - 0.05, 0), -recall, alarm, float(low)))
@@ -96,7 +106,30 @@ def threshold(y, s):
         targetMet=not bool(missed),
         humanAlarm=alarm,
         recall=-negative_recall,
+        sensitivity=dict(humans=int(sum(y == 0)), automations=int(sum(y == 1)), curve=curve),
     )
+
+
+def controller_audit(rows, groups, scores, cutoff):
+    """Aggregate dispersion only. Controller IDs never enter the estimator or the output."""
+    audit = {}
+    for origin in ("scripted_bot", "ai_agent"):
+        visits = [r for r in rows if r["origin"] == origin]
+        if not visits:
+            audit[origin] = {"status": "not_run"}
+            continue
+        ids = {r["group"] for r in visits}
+        parts = [scores[groups == g] for g in sorted(ids)]
+        rates = [float(np.mean(v >= cutoff)) for v in parts if len(v)]
+        audit[origin] = dict(
+            groups=len(ids),
+            scoredGroups=len(rates),
+            coverage=[sum(map(len, parts)), len(visits) * 3],
+            alerts=sum(int((v >= cutoff).sum()) for v in parts),
+            familyRateRange=[min(rates), max(rates)] if len(rates) > 1 else None,
+            status="limited" if len(rates) < 2 else "descriptive",
+        )
+    return audit
 
 
 def parity(policy, data, expected):
@@ -116,7 +149,9 @@ def parity(policy, data, expected):
         env={**__import__("os").environ, "TS_NODE_PROJECT": "scripts/tsconfig.research.json"},
     )
     observed = json.loads(result.stdout)
-    require(len(expected) == len(observed) and np.max(np.abs(expected - observed)) <= 1e-6, "P13 parity")
+    require(
+        len(expected) == len(observed) and np.max(np.abs(expected - observed)) <= 1e-6, "P13 parity"
+    )
 
 
 def validate(train, validation, check=True):
@@ -144,6 +179,7 @@ def validate(train, validation, check=True):
             table[kind + "-" + view] = dict(
                 policy=policy,
                 validation=decision,
+                controllerAudit=controller_audit(validation, vg, s, policy["lowBelow"]),
                 averagePrecision=float(average_precision_score(vy, s)),
                 cv=cv if m else None,
                 groups=len(set(vg)),
