@@ -25,3 +25,12 @@ it("distinguishes absent pointer from zero, retains keyboard timing without labe
     failedCount: 0,
   });
 });
+
+it("does not use a future task's invalid timing to change a prior decision", () => {
+  const corrupt = {
+    ...visit,
+    observations: [...observations.slice(0, 5), { ...observations[5], receivedAtMs: 0 }],
+  };
+  expect(summarizeOperation(corrupt, "op-001", 2)).toEqual(summarizeOperation(visit, "op-001", 2));
+  expect(summarizeOperation(corrupt, "op-003", 6).evidence.integrity).toBe("invalid");
+});

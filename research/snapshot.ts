@@ -49,7 +49,7 @@ export function snapshot(db: DatabaseSync) {
           : null;
         const window = summary.evidence.evidenceWindow;
         const eligible =
-          quality.ordered &&
+          summary.evidence.integrity === "ok" &&
           !!window.browserSeq &&
           window.browserSeq.last > window.browserSeq.first &&
           summary.browser.durationMs !== null &&
