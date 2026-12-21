@@ -20,7 +20,7 @@ const controllerHash=digest(["run","scripted","agent","holdout"].map(name=>readF
 const record={
   schemaVersion:1,taskVersion:STUDY_TASK_VERSION,runId,seed,controllerHash,toolVersion:1,
   controllerGroupId:agent?"local-"+digest(model??"").slice(0,16):family,
-  source:blind?"holdout":"rehearsal",lock,status:"failed",origin:"unknown",studySessionId:null as string|null,
+  source:blind?"holdout":process.env.HUMANPASS_STUDY_PHASE??"rehearsal",lock,status:"failed",origin:"unknown",studySessionId:null as string|null,
   provider:agent?"ollama-local":null,model:agent?model:null,promptHash:agent?digest(prompt):null,
   steps,error:null as string|null,costUSD:0,durationMs:0,
 };
@@ -50,7 +50,9 @@ async function run() {
     await page.goto(origin+"/research");
     await page.getByText("Yerel prova · 3 görev").waitFor();
     const marker=page.locator("main.study");
-    if (blind !== ((await marker.getAttribute("data-blind"))==="yes") ||
+    if ((await marker.getAttribute("data-phase"))!==record.source ||
+      (blind && (await marker.getAttribute("data-lock"))!==process.env.HUMANPASS_POLICY_HASH) ||
+      blind !== ((await marker.getAttribute("data-blind"))==="yes") ||
       (blind && (await marker.getAttribute("data-policy"))!==process.env.HUMANPASS_EXPECT_POLICY))
       throw new Error("lab_mismatch");
     await page.waitForFunction(()=>document.querySelector("main article")!==null && document.readyState==="complete");

@@ -1,5 +1,6 @@
 """Private operator CLI. Do not share the registry, QC inputs or blind directory."""
 import sys
+import json
 from collections import Counter
 from pathlib import Path
 from dataset import SEED, assign, digest, disjoint, join, load, qc, require, save, split
@@ -8,6 +9,12 @@ from dataset import SEED, assign, digest, disjoint, join, load, qc, require, sav
 def prepare(snapshot, links, registry, pilot_groups, approval, folder):
     require(approval.get("G1") is True and approval.get("record") and approval.get("source") == "observed",
             "approved G1 record required")
+    quality=approval["quality"]
+    require(all(quality[o]["status"]=="candidate" for o in ["human","scripted_bot"])
+            and quality["unknown"]["status"]=="not_run"
+            and quality["ai_agent"]["status"] in ("candidate","not_run")
+            and all(approval.get(k) is True for k in ("replay","withdrawal","restart")),
+            "G1 quality or integrity checks incomplete")
     require(snapshot.get("source")=="main","rehearsal not allowed")
     rows = join(snapshot, links)
     mapping = assign(registry)
@@ -37,7 +44,7 @@ if __name__ == "__main__":
         require(raw.get("source")=="pilot","pilot source required")
         rows = join(raw, load(manifest))
         require(all(r["phase"] == "pilot" for r in rows), "pilot only")
-        print(qc(rows))
+        print(json.dumps(qc(rows),sort_keys=True))
     elif command == "split":
         registry, pilot, approval, folder = args
         require(not Path(folder).exists(), "use a new version directory")

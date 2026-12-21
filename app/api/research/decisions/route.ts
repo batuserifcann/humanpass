@@ -18,6 +18,9 @@ export function GET(request: Request) {
       || !["","low_risk","needs_verification","insufficient_evidence"].includes(state) || !/^[1-9]\d{0,3}$/.test(page))
       throw new StudyError(400, "INVALID_FILTER");
     return withStudy(false, db => {
+      // Main visits are unpartitioned at collection time. Never expose a future holdout.
+      const source = db.prepare("SELECT source FROM study_source").get()?.source;
+      if (source !== "rehearsal" && source !== "pilot") throw new StudyError(403, "REVIEW_CLOSED");
       const session = db.prepare("SELECT study_session_id FROM study_sessions WHERE session_hash=? AND consent_active=1 AND expires_at_ms>?")
         .get(hash, Date.now());
       if (!session) throw new StudyError(403, "SESSION_CLOSED");

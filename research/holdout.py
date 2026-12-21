@@ -27,6 +27,8 @@ if __name__=="__main__":
     group="local-"+hashlib.sha256(model.encode()).hexdigest()[:16] if family=="agent" else family
     policy=authorize(Path(folder),approval,group)
     require(family in ("screen-state","goal-stack","agent"), "invalid controller")
-    env=dict(os.environ,HUMANPASS_G3=approval["G3"],HUMANPASS_EXPECT_POLICY=policy["version"])
+    serialized=json.dumps(policy,sort_keys=True)
+    env=dict(os.environ,HUMANPASS_G3=digest(approval),HUMANPASS_EXPECT_POLICY=policy["version"],
+             HUMANPASS_POLICY_HASH=hashlib.sha256(serialized.encode()).hexdigest())
     print(json.dumps(policy,sort_keys=True),flush=True)
     subprocess.run(["npm","run","study:run","--",family,str(int(seed))],env=env,check=True)

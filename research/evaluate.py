@@ -85,11 +85,18 @@ def evaluate(folder, approval, runs, snapshot, links):
                 for r in automated), "out of scope holdout")
     log=load(runs)
     require(len(set(r["runId"] for r in log))==len(log),"duplicate run")
-    require(all(r["status"]=="not_run" or
-                (r["lock"]==approval["G3"] and mapping[r["controllerGroupId"]][1]=="test")
+    require(all(r["status"] in ("completed","failed","timeout","not_run") and
+                r["source"]=="holdout" and r["lock"]==digest(approval) and
+                mapping[r["controllerGroupId"]][1]=="test"
                 for r in log), "wrong run lock")
     require({r["session"] for r in automated}=={r["studySessionId"] for r in log if r["studySessionId"]},
             "missing run records")
+    linked={r["studySessionId"]:r for r in log if r["studySessionId"]}
+    require(len(linked)==sum(bool(r["studySessionId"]) for r in log),"duplicate visit")
+    require(all(linked[r["session"]]["controllerGroupId"]==r["group"] for r in automated),
+            "controller mismatch")
+    require({r["controllerGroupId"] for r in log if r["status"]!="not_run"} >=
+            {g for g,v in mapping.items() if v==["scripted_bot","test"]}, "missing holdout family")
     disjoint(*training,held+automated)
     return dict(lock=digest(approval),manifest=digest(manifest),inputs=digest([held,automated,log]),
                 statusCounts=dict(Counter(r["status"] for r in log)),
