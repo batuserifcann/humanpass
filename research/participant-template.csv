@@ -1,0 +1,3 @@
+studySessionId,participantCode,visitDay,consentActive,evidenceRef
+synthetic-01,sample-x,1,true,example-a
+synthetic-02,sample-x,2,true,example-b
