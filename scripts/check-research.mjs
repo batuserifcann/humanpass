@@ -21,7 +21,7 @@ const checks = [
   ["run", "test:research"],
 ];
 if (full) checks.push(
-  ["run", "report:pilot"], ["run", "measure:risk"], ["run", "test:e2e"],
+  ["run", "test:lab"], ["run", "report:pilot"], ["run", "measure:risk"], ["run", "test:e2e"],
   ["run", "test:e2e:unconfigured"], ["run", "build"],
 );
 for (const args of checks) {
