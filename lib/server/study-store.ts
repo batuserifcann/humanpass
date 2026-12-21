@@ -1,3 +1,4 @@
+import { summarizeOperation } from "@/lib/study/server-features";
 import { randomBytes, randomUUID } from "node:crypto";
 import { existsSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
@@ -108,6 +109,9 @@ function record(db: DatabaseSync, hash: string, task: boolean, body: Record<stri
   }
   db.prepare("UPDATE study_sessions SET visit_json=?, rejected=rejected+? WHERE session_hash=?")
     .run(JSON.stringify(next), Number(outcome === "failed"), hash);
+  const { evidence } = summarizeOperation(next, observation.operationId, observation.serverSeq);
+  db.prepare("UPDATE study_operation_evidence_v1 SET evidence_json=? WHERE operation_id=?")
+    .run(JSON.stringify(evidence), observation.operationId);
   if (outcome === "failed") return reply({ error: "INVALID_BATCH" }, 400);
   return reply({ outcome, operation: next.session.operations.at(-1) });
 }
