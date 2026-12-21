@@ -2,16 +2,25 @@
 
 HumanPass, hackathonda geliştirilmiş bir proof-of-human demosudur. Mevcut sürüm, bir cüzdanın challenge ve imza akışından sonra Monad Testnet üzerinde kısa süreli proof almasını ve bu proof'un örnek uygulamalarda okunmasını gösterir. Güvenilir bir insan/bot/AI ajanı sınıflandırıcısı veya üretime hazır güvenlik ürünü değildir.
 
-Bitirme projesinin [deney protokolü](docs/study-protocol.md), risk değerlendirmesi ve örnek oyu işleme bağlayan araştırma API’leri ayrı bir yolda çalışır. Sunucu testleri sentetik oturum, özellik, model ve ek doğrulama kayıtları kullanır. Gerçek katılımcı ve ajan sonuçları henüz doğrulanmadı. [Başlangıç durumu](docs/mevcut-durum.md) hackathon sürümünü anlatır.
+Bitirme projesinin [araştırma laboratuvarı](docs/demo-senaryosu.md), izinli bir ziyaretin üç görevini tarayıcı, SQLite ve risk API’si üzerinden işler. Gerçek katılımcı pilotu ve bilimsel sonuçlar bekliyor. [Başlangıç durumu](docs/mevcut-durum.md) hackathon sürümünü anlatır.
+
+## Laboratuvarı aç
+
+Node 22.20.0 ve npm 11.11.0 ile kurulumdan sonra `npm run lab` çalıştır ve [araştırma ekranını](http://127.0.0.1:3115/research) aç. Prova için cüzdan, blockchain anahtarı ve AI servisi gerekmez. Veriler Git dışında `data/rehearsal.sqlite` dosyasında tutulur. Yalnızca yerel deneme yap. İnsan pilotu için kurum ve danışman koşulları ayrıca sağlanmalıdır.
+
+[Protokol](docs/study-protocol.md) · [Kullanıcı yöntemi](docs/study-methods.md) · [Veri ve ML komutları](research/manifests/README.md) · [Deney durumu](docs/deney-sonuclari.md)
 
 ## Araştırma çalışmasını sınama
 
-Aşağıdaki komutları bağımlılıkları kurduktan sonra sırayla çalıştırın. Araştırma provası Node 22.20.0, Python 3 ve boş 3114 portu gerektirir. Tam prova ayrıca Chromium ve boş 3100 portunu kullanır. Kişisel veri veya blockchain anahtarı gerekmez.
+Aşağıdaki komutları bağımlılıkları kurduktan sonra sırayla çalıştırın. Araştırma provası Node 22.20.0, Python 3 ve boş 3114 portu gerektirir. Tam prova ayrıca Chromium ile boş 3100 ve 3116 portlarını kullanır. Python analiz testleri için [ayrı ortamı](research/manifests/README.md) kurup etkinleştir. Kişisel veri veya blockchain anahtarı gerekmez.
 
 ```sh
 npm run -s report:pilot
 npm run -s measure:risk
 npm run check:can
+npm run test:lab
+npm run test:ml
+npm run check:can -- --full
 ```
 
 [Entegrasyon ve inceleme](docs/arastirma-entegrasyonu.md) · [Pilot raporu](research/pilot-integrity-report.md) · [Teknik rapor](docs/bitirme-raporu.md) · [Teslim provası](docs/teslim-kontrol-listesi.md) · [Paket manifesti](docs/teslim-manifesti.md)
@@ -36,7 +45,7 @@ Uygulama varsayılan olarak [localhost:3000](http://localhost:3000) adresinde a�
 
 **Blockchain anahtarı, sözleşme adresi, WalletConnect kimliği veya cüzdan olmadan uygulama açılır.** Sayfalar incelenebilir; blockchain gerektiren işlemler yapılandırma eksikliğini gösterir. Eksik yapılandırma veya gas hatası sahte başarılı proof'a dönüştürülmez.
 
-Bu repo için veritabanı, Redis, Docker veya yerel blockchain servisi kurmak gerekmiyor. Sözleşme testleri Hardhat'ın kendi geçici test ağını kullanır; uygulama için yeni bir yerel ağ eklenmemiştir.
+Araştırmada yerel SQLite dosyasını Node oluşturur. Ayrı veritabanı sunucusu, Redis, Docker veya yerel blockchain servisi gerekmez. Sözleşme testleri Hardhat'ın kendi geçici test ağını kullanır; uygulama için yeni bir yerel ağ eklenmemiştir.
 
 ## Ortam değişkenleri
 
