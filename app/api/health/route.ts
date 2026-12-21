@@ -1,18 +1,14 @@
-import { NextResponse } from "next/server";
+import { loadPolicy } from "@/lib/risk/model";
 
-import { getHealthStatus } from "@/lib/server/health";
-
-export async function GET() {
-  try {
-    const health = await getHealthStatus();
-    return NextResponse.json(health, {
-      status: 200,
-      headers: { "Cache-Control": "no-store" },
-    });
-  } catch {
-    return NextResponse.json(
-      { ok: false, app: { ready: false }, blockchain: { ready: false, issues: ["HEALTH_CHECK_FAILED"] }, error: "HEALTH_CHECK_FAILED" },
-      { status: 503, headers: { "Cache-Control": "no-store" } }
-    );
-  }
+// Process liveness only. A probe must never create a study database or session.
+export function GET() {
+  const configured = Boolean(
+    process.env.HUMANPASS_STUDY_DB &&
+    (process.env.HUMANPASS_STUDY_PHASE ?? "rehearsal") === "rehearsal" &&
+    loadPolicy(process.env.HUMANPASS_RISK_POLICY)
+  );
+  return Response.json(
+    { ok: true, app: { ready: true }, study: { configured } },
+    { headers: { "Cache-Control": "no-store" } }
+  );
 }

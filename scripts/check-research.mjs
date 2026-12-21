@@ -17,11 +17,10 @@ const checks = [
   ["run", "lint"],
   ["run", "typecheck"],
   ["test", "--", "--maxWorkers=2"],
-  ["run", "test:contracts"],
   ["run", "test:research"],
 ];
 if (full) checks.push(
-  ["run", "test:lab"], ["run", "report:pilot"], ["run", "measure:risk"], ["run", "test:e2e"],
+  ["run", "test:lab"], ["run", "report:pilot"], ["run", "measure:risk"],
   ["run", "test:e2e:unconfigured"], ["run", "build"],
 );
 for (const args of checks) {

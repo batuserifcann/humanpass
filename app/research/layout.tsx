@@ -4,6 +4,9 @@ import { VisitProvider } from "./visit";
 import "./study.css";
 import type { ReactNode } from "react";
 
+// The running lab supplies the policy and phase after the production build.
+export const dynamic = "force-dynamic";
+
 export default function ResearchLayout({ children }: { children: ReactNode }) {
   return (
     <main

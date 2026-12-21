@@ -25,11 +25,6 @@ const child = spawn(
         lowBelow: 0.2,
         verifyAt: 0.5,
       }),
-      NEXT_PUBLIC_HUMANPASS_CONTRACT_ADDRESS: "",
-      VERIFIER_PRIVATE_KEY: "",
-      MONAD_RPC_URL: "http://127.0.0.1:9",
-      NEXT_PUBLIC_MONAD_RPC_URL: "http://127.0.0.1:9",
-      NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID: "",
     },
   }
 );
