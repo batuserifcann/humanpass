@@ -141,3 +141,13 @@ it("limits review to the active non-blind session, validates filters and hashes"
   await open();
   expect((await (await get()).json()).total).toBe(0);
 });
+
+it("recognizes the original loopback Host but rejects a different port", async () => {
+  for (const port of [3116,3117]) {
+    const req = new Request("http://localhost:3116/api/research/sessions",{
+      method:"POST",body:JSON.stringify(consent),
+      headers:{origin:"http://127.0.0.1:"+port,host:"127.0.0.1:3116","content-type":"application/json"},
+    });
+    expect((await studyRequest(req,"sessions")).status).toBe(port===3116?201:403);
+  }
+});

@@ -11,7 +11,13 @@ const option = (value: unknown): value is VoteOption => VOTE_OPTIONS.some(item =
 
 export function checkOrigin(request: Request) {
   const origin = request.headers.get("origin");
-  if ((origin && origin !== new URL(request.url).origin) || request.headers.get("sec-fetch-site") === "cross-site") {
+  const url = new URL(request.url);
+  // Next normalizes loopback request URLs to localhost. Check the original Host and port too.
+  const host = request.headers.get("host");
+  const local = ["localhost", "127.0.0.1"].includes(url.hostname)
+    && host === "127.0.0.1" + (url.port ? ":" + url.port : "")
+    && origin === url.protocol + "//" + host;
+  if ((origin && origin !== url.origin && !local) || request.headers.get("sec-fetch-site") === "cross-site") {
     throw new StudyError(403, "INVALID_ORIGIN");
   }
 }
