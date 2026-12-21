@@ -72,3 +72,55 @@ describe("P04 visit store", () => {
     expect((await send("events", input)).status).toBe(403);
   });
 });
+
+import { stepUp } from "@/lib/server/step-up-store";
+
+async function challenge() {
+  const sid = await open();
+  let operationId = "", assessmentId = "";
+  for (const index of [0,1,2]) {
+    operationId = await task(index);
+    if (index < 2) {
+      const input = batch(sid, operationId);
+      input.batchId += index;
+      input.events.forEach(e => { e.seq += index*2; e.elapsedMs += index*500; });
+      expect((await send("events", input)).status).toBe(200);
+    }
+    const data = index < 2 ? { operationId } : { operationId, optionId: "a" };
+    const { assessment } = await (await researchRequest(request(data), "assess")).json();
+    expect(assessment.state).toBe(index < 2 ? "needs_verification" : "insufficient_evidence");
+    assessmentId = assessment.assessmentId;
+  }
+  const action = { operationId, assessmentId, optionId: "a" };
+  const { left,right,nonce } = await (await stepUp(request(action), "start")).json();
+  return { action, proof: { ...action, nonce, answer: String(left+right) } };
+}
+
+it("binds the grant to one operation and consumes it exactly once", async () => {
+  const { action, proof } = await challenge();
+  const verify = (data: unknown) => stepUp(request(data), "verify");
+  expect((await verify({ ...proof, optionId: "b" })).status).toBe(409);
+  expect((await verify({ ...proof, nonce: "bad" })).status).toBe(403);
+  const { grant } = await (await verify(proof)).json();
+  expect((await verify(proof)).status).toBe(403);
+  expect(withStudy(false, db => db.prepare("SELECT grant_hash FROM study_grants").get()?.grant_hash)).not.toBe(grant);
+  const vote = () => researchRequest(request({ ...action, grant }), "actions");
+  expect((await Promise.all([vote(),vote()])).map(r => r.status).sort()).toEqual([201,409]);
+  await send("withdraw");
+  expect(withStudy(false, db => db.prepare("SELECT * FROM study_grants").all())).toEqual([]);
+});
+it("persists the attempt limit and prevents challenge resets", async () => {
+  const { action, proof } = await challenge();
+  for (const remaining of [2,1,0])
+    expect(await (await stepUp(request({ ...proof, answer: "0" }), "verify")).json()).toMatchObject({ remaining });
+  expect((await stepUp(request(proof), "verify")).status).toBe(403);
+  expect((await stepUp(request(action), "start")).status).toBe(409);
+});
+it("rejects expired challenges and other sessions", async () => {
+  const { proof } = await challenge();
+  const first = cookie;
+  await open();
+  expect((await stepUp(request(proof), "verify")).status).toBe(403);
+  withStudy(false, db => db.exec("UPDATE study_decisions_v1 SET expires_at_ms=1"));
+  expect((await stepUp(request(proof, first), "verify")).status).toBe(410);
+});
