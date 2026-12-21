@@ -21,6 +21,22 @@ export function withStudy<T>(init: boolean, run: (db: DatabaseSync) => T) {
   const file = process.env.HUMANPASS_STUDY_DB;
   if (!file || (!init && !existsSync(file))) throw new StudyError(503, "STUDY_UNAVAILABLE");
   const fresh = !existsSync(file);
+  const source = process.env.HUMANPASS_STUDY_PHASE ?? "rehearsal";
+  // Archived protocol references cannot enable field collection. Keep the
+  // mismatch diagnostic for an existing database without modifying it.
+  if (init && source !== "rehearsal") {
+    if (!fresh && process.env.HUMANPASS_PROTOCOL_RECORD) {
+      const existing = new (process.getBuiltinModule("node:sqlite").DatabaseSync)(file, { readOnly: true });
+      try {
+        if (existing.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='study_source'").get()
+          && existing.prepare("SELECT source FROM study_source").get()?.source !== source)
+          throw new StudyError(409, "SOURCE_MISMATCH");
+      } finally {
+        existing.close();
+      }
+    }
+    throw new StudyError(403, "FIELD_STUDY_CLOSED");
+  }
   if (init) mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
   const db = new (process.getBuiltinModule("node:sqlite").DatabaseSync)(file);
   try {
@@ -43,15 +59,8 @@ export function withStudy<T>(init: boolean, run: (db: DatabaseSync) => T) {
           schema_version INTEGER NOT NULL, task_version INTEGER NOT NULL,
           evidence_json TEXT, UNIQUE(study_session_id,task_id)
         ) STRICT;`);
-      const source = process.env.HUMANPASS_STUDY_PHASE ?? "rehearsal";
-      if (
-        !["rehearsal", "pilot", "main", "holdout"].includes(source) ||
-        (source !== "rehearsal" && !process.env.HUMANPASS_PROTOCOL_RECORD) ||
-        (source === "holdout" && process.env.HUMANPASS_BLIND !== "1")
-      )
-        throw new StudyError(403, "PROTOCOL_REQUIRED");
       // Legacy databases without provenance may be replayed but never promoted.
-      db.prepare("INSERT OR IGNORE INTO study_source VALUES (1,?)").run(fresh ? source : "rehearsal");
+      db.prepare("INSERT OR IGNORE INTO study_source VALUES (1,?)").run("rehearsal");
       if (db.prepare("SELECT source FROM study_source").get()?.source !== source)
         throw new StudyError(409, "SOURCE_MISMATCH");
       prepareDecisions(db);
@@ -201,6 +210,12 @@ export function studyRequest(request: Request, path: "sessions" | "tasks" | "eve
   return handleStudy(async () => {
     checkOrigin(request);
     if (path === "sessions") {
+      const url = new URL(request.url);
+      const host = request.headers.get("host") ?? url.host;
+      const local = ["localhost", "127.0.0.1", "[::1]"];
+      if (!local.includes(url.hostname) ||
+          !local.some((name) => host === name + (url.port ? ":" + url.port : "")))
+        throw new StudyError(403, "LOCAL_LAB_ONLY");
       const body = await readBody(request);
       if (!hasKeys(body, ["consent", "version"]) || body.consent !== true || body.version !== 1)
         throw new StudyError(400, "CONSENT_REQUIRED");

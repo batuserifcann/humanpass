@@ -235,3 +235,25 @@ it("does not promote rehearsal data or withdraw another tab's newer visit", asyn
   expect((await send("sessions", consent)).status).toBe(409);
   expect(records()).toHaveLength(2);
 });
+
+it.each(["pilot", "main", "holdout"])("keeps %s closed even with archived protocol settings", async (phase) => {
+  vi.stubEnv("HUMANPASS_STUDY_PHASE", phase);
+  vi.stubEnv("HUMANPASS_PROTOCOL_RECORD", "archived");
+  vi.stubEnv("HUMANPASS_BLIND", "1");
+  const response = await send("sessions", consent);
+  expect(response.status).toBe(403);
+  expect(await response.json()).toEqual({ error: "FIELD_STUDY_CLOSED" });
+  expect(response.headers.get("set-cookie")).toBeNull();
+  expect(existsSync(process.env.HUMANPASS_STUDY_DB!)).toBe(false);
+});
+
+it("allows a local rehearsal but refuses public hosts before storing a visit", async () => {
+  for (const host of ["study.example", "localhost.example", "127.0.0.1:3115"]) {
+    const req = request(consent);
+    req.headers.set("host", host);
+    expect((await studyRequest(req, "sessions")).status).toBe(403);
+  }
+  expect(existsSync(process.env.HUMANPASS_STUDY_DB!)).toBe(false);
+  await open();
+  expect(records()).toHaveLength(1);
+});
