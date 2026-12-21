@@ -8,7 +8,7 @@ Her üye [örnekteki üçüncü işlem](study-protocol.md#ortak-okuma-provası) 
 
 ## Sunucu sınırları
 
-`POST /api/research/assess` ve `POST /api/research/actions` çalışıyor. İkisi de Node üzerinde aynı SQLite dosyasını kullanır. Test dışındaki veri üreticileri ayrıca entegre edilecek. [Test veritabanı](../tests/fixtures/research-db.ts) yalnız uyumluluk örneğidir. İçindeki sabit çerez ve grant gerçek akışta kullanılamaz.
+`POST /api/research/assess` ve `POST /api/research/actions` çalışıyor. İkisi de Node üzerinde aynı SQLite dosyasını kullanır. Yerel laboratuvarda oturum, olay, özellik ve grant sağlayıcıları gerçek sunucu yolunu kullanır. [Test veritabanı](../tests/fixtures/research-db.ts) yalnız uyumluluk örneğidir. İçindeki sabit çerez ve grant gerçek akışta kullanılamaz.
 
 | Sağlayıcı | Karar yolunun beklediği sözleşme |
 | --- | --- |
@@ -20,12 +20,18 @@ Her üye [örnekteki üçüncü işlem](study-protocol.md#ortak-okuma-provası) 
 
 `evidence_json` için [Evidence tipini](../lib/risk/types.ts) izleyin. `featureVersion=study-v1`, `integrity=ok`, `lastReceivedAtMs`, `evidenceWindow` ve `features` alanları gerekir. Özellik sırası `durationMs, requestCount, duplicateCount, failedCount`. Ölçülmeyen alan `null` olmalı. Girişte etiket veya ilave alan varsa değerlendirme yetersiz kanıta düşer. Bu sürümde tarayıcıdan yalnız tamamlanma süresi skorlanır. Protokoldeki diğer olay türleri otomatik olarak model girdisi olmaz.
 
+## Yerel oturum ve onay
+
+`npm run lab` özel prova dosyasını ve ilk keşif politikasını seçer. İzin sonrası POST sessions gövdesi `{"consent":true,"version":1}` olur. Sunucu oturum referansı ile ayrı bir HttpOnly çerez üretir. POST tasks yalnız taskId alır ve sunucu işlem kimliği döndürür. POST events protokolün BrowserEventBatch kaydını en fazla 64 KiB olarak alır. Oturum başına 1 MiB ve 512 gözlem sınırı uygulanır. DELETE sessions bağlı kayıtları siler. İstemci, eski sekmeden silmeye karşı X-Study-Visit başlığını gönderir.
+
+Ek doğrulama başlangıcında operationId, assessmentId ve optionId gönderilir. Doğrulama buna nonce ve ondalık sayı dizgesi olan answer ekler. İptal için nonce yeterlidir, aynı üç işlem alanı korunur. GET decisions isteği state ile filtrelenir, page sayfasında en fazla üç karar döner. İnceleme aynı ziyaret ve izinli prova veya pilot kaynağıyla sınırlıdır.
+
 ## İstemci akışı
 
 Aynı origin üzerinden `application/json` kullanın. Gövde sınırı 2048 bayt. Kimlikler 1–128 karakterlik harf, rakam, alt çizgi veya tire dizisidir. Çerez ve grant en az 32 karakter gerektirir. Oturum kimliği, köken, istemci skoru ve kanıt gövdeden alınmaz. Aşağıdaki kimlikler temsilidir.
 
 1. Arama veya formda `{"operationId":"op-001"}` gönderin. Örnek oyda `{"operationId":"op-003","optionId":"a"}` kullanın. Seçenekler `a` ve `b`. Sunucu `assessment` ve `expiresAtMs` döndürür. Süre geçtiğinde aynı işlemi yeniden değerlendirerek süreyi uzatmayın.
-2. `low_risk` dışındaki iki durumda ek doğrulama gerekir. Eksik kanıtı kullanıcıya ayrı gösterin. Başarılı doğrulama ilk risk kararını değiştirmez. P15 hazır değilse onay göstermeyin.
+2. `low_risk` dışındaki iki durumda ek doğrulama gerekir. Eksik kanıtı kullanıcıya ayrı gösterin. Başarılı doğrulama ilk risk kararını değiştirmez. Yalnız oy için step-up/start ve step-up/verify çalıştırın. İptalde step-up/cancel kullanın.
 3. Yalnız örnek oyda `actions` gövdesi `{"operationId":"op-003","assessmentId":"karar-kimligi","optionId":"a"}` biçimindedir. Gerekiyorsa aynı işleme verilmiş `grant` ekleyin. Yalnız HTTP 201 işlem kaydıdır. Karar için HTTP 200 tek başına oy kaydı oluşturmaz.
 4. 400/413/415 durumunda gövdeyi, 401/403 durumunda oturum, izin ve doğrulama koşullarını denetleyin. 409 için hata kodunu okuyun. `ALREADY_COMMITTED` ve `OPERATION_MISMATCH` farklıdır. 410 süresi geçmiş karar, 503 kullanılamayan hizmet veya bozuk kayıt demektir. İletişim kesilirse sonucu varsaymayın.
 

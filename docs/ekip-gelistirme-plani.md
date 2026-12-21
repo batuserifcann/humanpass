@@ -1,5 +1,7 @@
 # HumanPass — ekip geliştirme planı
 
+Güncel teknik durum ve açık kabul koşulları [ayrı tabloda](arastirma-durumu.md) izlenir. Aşağıdaki takvim başlangıç planıdır.
+
 **Dönem:** 17 Kasım 2026–7 Ocak 2027 · **Ekip:** Can, Üye 2, Üye 3, Üye 4.
 
 Bu belge yalnızca inceleme ve plandır. Aşağıdaki geliştirme görevleri henüz başlatılmamıştır. Plan hazırlanırken uygulama kodu, sözleşmeler, CODEOWNERS ve GitHub ayarları değiştirilmedi. Saatler ve veri adetleri planlama varsayımıdır; deney sonucu veya verilmiş müsaitlik taahhüdü değildir.

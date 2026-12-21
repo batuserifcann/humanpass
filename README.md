@@ -8,7 +8,7 @@ Bitirme projesinin [araştırma laboratuvarı](docs/demo-senaryosu.md), izinli b
 
 Node 22.20.0 ve npm 11.11.0 ile kurulumdan sonra `npm run lab` çalıştır ve [araştırma ekranını](http://127.0.0.1:3115/research) aç. Prova için cüzdan, blockchain anahtarı ve AI servisi gerekmez. Veriler Git dışında `data/rehearsal.sqlite` dosyasında tutulur. Yalnızca yerel deneme yap. İnsan pilotu için kurum ve danışman koşulları ayrıca sağlanmalıdır.
 
-[Protokol](docs/study-protocol.md) · [Kullanıcı yöntemi](docs/study-methods.md) · [Veri ve ML komutları](research/manifests/README.md) · [Deney durumu](docs/deney-sonuclari.md)
+[Görev tablosu ve açık kabuller](docs/arastirma-durumu.md) · [Protokol](docs/study-protocol.md) · [Kullanıcı yöntemi](docs/study-methods.md) · [Veri ve ML komutları](research/manifests/README.md) · [Deney durumu](docs/deney-sonuclari.md)
 
 ## Araştırma çalışmasını sınama
 

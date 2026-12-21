@@ -10,7 +10,7 @@ Bu listeyi her aday sürüm için yeniden uygulayın. Kaynak paketini, çalışa
 
 ## 2. Temiz kurulum ve otomatik prova
 
-Node 22.20.0, npm 11.11.0, Python 3 ve Playwright Chromium gerekir. Aynı dizindeki geliştirme sunucusunu kapatın. 3100 ve 3114 portları boş olmalı. İlk kurulumda npm paketleri, Solidity 0.8.28 ve eksikse Chromium için ağ gerekebilir.
+Node 22.20.0, npm 11.11.0, Python 3.12 ve Playwright Chromium gerekir. Aynı dizindeki geliştirme sunucusunu kapatın. 3100, 3114 ve 3116 portları boş olmalı. İlk kurulumda npm paketleri, Solidity 0.8.28 ve eksikse Chromium için ağ gerekebilir.
 
 ```sh
 node --version
@@ -18,16 +18,23 @@ npm --version
 python3 --version
 npm ci
 npx playwright install chromium
+python3.12 -m venv data/.venv
+source data/.venv/bin/activate
+python -m pip install -r research/requirements.txt
+npm run test:ml
 npm run check:can -- --full
+npm run -s measure:collection
 ```
 
-`check:can` kısa modda lint, tip denetimi, Vitest, Hardhat ve araştırma HTTP testlerini çalıştırır. Tam mod bunların ardından sentetik pilot sayımını, gecikme ölçümünü, iki legacy tarayıcı modunu ve üretim derlemesini çalıştırır. İlk başarısızlıkta durur. `.sisyphus/evidence/research-check.json` içinde doğru commit, `full=true`, `passed=true` ve 10 başarılı komut aranır. Arşivde Git temizlik alanları `null` olur. Bunlar temiz çalışma alanı beyanı sayılmaz.
+`check:can` kısa modda lint, tip denetimi, Vitest, Hardhat ve araştırma HTTP testlerini çalıştırır. Tam mod bunların ardından laboratuvar tarayıcı testlerini, sentetik pilot sayımını, gecikme ölçümünü, iki legacy tarayıcı modunu ve üretim derlemesini çalıştırır. İlk başarısızlıkta durur. `.sisyphus/evidence/research-check.json` içinde doğru commit, `full=true`, `passed=true` ve 11 başarılı komut aranır. Arşivde Git temizlik alanları `null` olur. Bunlar temiz çalışma alanı beyanı sayılmaz.
 
 - [ ] Pilot örneğinde 1 ziyaret ve 3 görev, boş girdide tanımsız oranlar var.
 - [ ] Grant olmadan korunan oy reddediliyor. Eşzamanlı tekrar sonucunda bir kayıt var. Süreç yeniden başlayınca işlem tekrarlanmıyor.
 - [ ] Yetki geri çekme ve veri silme sonrası aynı oturumla işlem yapılamıyor.
 - [ ] Blockchain ayarsızken uygulama açılıyor, sahte proof oluşmuyor. Mock modu ayrı sonuç olarak kayıtlı.
 - [ ] Üretim derlemesi başarılı. Süre ve başarısızlıklar saklandı. Hata varsa kart, sürüm, tekrarlama komutu, sorumlu ve tekrar test sonucu yazıldı.
+
+Ek olarak [laboratuvar senaryosunu](demo-senaryosu.md) ağsız üretim provasında uygula. İzin öncesi araştırma isteği çıkmadığını, üç kararın ve tek oyun yazıldığını, panel filtresi ile geri çekmeyi doğrula. Python çıktılarını ve çiftli ölçümü ayrıca sakla. GitHub Actions iş akışı yerel çalıştırmayla doğrulanmış sayılmaz.
 
 ## 3. Gerçek entegrasyon ve akademik teslim
 

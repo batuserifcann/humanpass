@@ -63,6 +63,19 @@ Kaynak `57b500fd4ac50a6fcdbd0af9229a761f8aea6ede`. [Ölçüm betiği](../scripts
 
 İlk istek karar kaydı yazar. Tekrar, donmuş kararı okur. Bu farkı yalnız model hesaplama süresine bağlayamayız. Ağ, kullanıcı etkileşimi ve toplayıcı bu ölçümün dışında kalır. Planın 100 ms p95 ek gecikme hedefi, aynı yükte toplama açık ve kapalı karşılaştırması gerektirir. Bu hedefin geçtiği sonucuna varılamaz.
 
+### Olay alımı açık ve kapalı prova
+
+`5a4b746` sürümündeki `npm run -s measure:collection` komutu Apple M2, 16 GiB, macOS ve Node 22.20.0 üzerinde çalıştırıldı. Tek eşzamanlı istekle 20 ısınma çifti ve 100 ölçüm çifti kullanıldı. Sıra dönüşümlüydü. Bir kolda iki sentetik olay alındı, diğerinde tarayıcı olayı yoktu. İki kol da gerçek alım ve karar işleyicilerini geçici SQLite dosyasıyla kullandı.
+
+| Ölçüm | p50 (ms) | p95 (ms) |
+| --- | ---: | ---: |
+| İlk karar, olaylı | 1,681 | 3,912 |
+| İlk karar, olaysız | 1,628 | 3,800 |
+| Eşlenmiş karar süresi farkı | 0,048 | 1,000 |
+| Alım dahil eşlenmiş fark | 1,501 | 6,387 |
+
+Farklar her çift içinde alındı, ardından yüzdelikler hesaplandı. Olaysız kol yetersiz kanıt, olaylı kol ek doğrulama üretti. Bu nedenle fark, karar dalı ve alım maliyetini birlikte yansıtır. Ölçüm başka tarayıcı testlerinin de çalıştığı yerel makinede yapıldı. Ağ, DOM, yüksek eşzamanlılık ve gerçek saha yükü ölçülmedi. 100 ms hedefi için yalnız bu sentetik yükte gözlem vardır.
+
 ## Deney tasarımı ve tekrar üretim
 
 G1 öncesi yalnız yazılım provası yürütülür. Köken kanıtını gözetmen veya koşucu sağlar. Sunucu olay gövdesinden etiket almaz. G1 kalite sayımında retler şema paydasında, eksik görevler ziyaret başına üç görev paydasında kalır. Pilot hataları sınıflandırma sonuçlarıyla gizlenmez.
