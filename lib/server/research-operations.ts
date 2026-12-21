@@ -35,7 +35,7 @@ export function prepareDecisions(db: DatabaseSync) {
   `);
 }
 
-function transaction<T>(db: DatabaseSync, work: () => T): T {
+export function transaction<T>(db: DatabaseSync, work: () => T): T {
   db.exec("BEGIN IMMEDIATE");
   try {
     const result = work();
@@ -47,7 +47,7 @@ function transaction<T>(db: DatabaseSync, work: () => T): T {
   }
 }
 
-function activeOperation(db: DatabaseSync, sessionHash: string, operationId: string, now: number) {
+export function activeOperation(db: DatabaseSync, sessionHash: string, operationId: string, now: number) {
   const row = db.prepare(`
     SELECT s.study_session_id, s.expires_at_ms, o.task_id, o.evidence_json
     FROM study_sessions s JOIN study_operation_evidence_v1 o USING(study_session_id)
@@ -65,7 +65,7 @@ function activeOperation(db: DatabaseSync, sessionHash: string, operationId: str
   return { studySessionId, taskId, expiresAtMs, evidence: evidence_json };
 }
 
-function findDecision(db: DatabaseSync, session: string, operation: string) {
+export function findDecision(db: DatabaseSync, session: string, operation: string) {
   return db.prepare(`
     SELECT d.*, v.committed_at_ms
     FROM study_decisions_v1 d LEFT JOIN study_vote_commits_v1 v USING(assessment_id)
@@ -84,7 +84,7 @@ function readEvidence(json: unknown): unknown {
 
 type StoredDecision = NonNullable<ReturnType<typeof findDecision>>;
 
-function readDecision(row: StoredDecision, op: OperationBinding, now: number): RiskAssessment {
+export function readDecision(row: StoredDecision, op: OperationBinding, now: number): RiskAssessment {
   if (row.committed_at_ms !== null) throw new StudyError(409, "ALREADY_COMMITTED");
   if (!Number.isSafeInteger(op.expiresAtMs) || op.expiresAtMs <= now) {
     throw new StudyError(410, "ASSESSMENT_EXPIRED");
