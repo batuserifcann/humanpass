@@ -82,3 +82,17 @@ class Dataset(unittest.TestCase):
         record["tasks"][0]["features"]["participantCode"] = 1
         with self.assertRaises(ValueError):
             join(data, [link])
+
+    def test_opt_in_and_repeat_visits(self):
+        from collection import summarize
+
+        row = samples()[0]
+        visits = [row, dict(row, session="next", day=2), dict(row, session="retry")]
+        group = {"session": "next", "optIn": True, "browser": "webkit", "interaction": "keyboard"}
+        result = summarize(visits, [group])
+        self.assertEqual(
+            (result["twoDays"], result["duplicateDays"], result["completedDayTasks"]), (1, 1, 6)
+        )
+        for change in ({"optIn": False}, {"name": "private"}, {"session": "unknown"}):
+            with self.assertRaises(ValueError):
+                summarize(visits, [dict(group, **change)])
