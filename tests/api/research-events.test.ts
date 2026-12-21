@@ -151,3 +151,17 @@ it("recognizes the original loopback Host but rejects a different port", async (
     expect((await studyRequest(req,"sessions")).status).toBe(port===3116?201:403);
   }
 });
+
+import { snapshot } from "@/research/snapshot";
+import { DatabaseSync } from "node:sqlite";
+it("exports a consistent P07A slice without auth, grant or raw interaction data", async () => {
+  await challenge();
+  const db = new DatabaseSync(process.env.HUMANPASS_STUDY_DB!,{readOnly:true});
+  try {
+    const data=snapshot(db);
+    expect(data.records[0].tasks.map(t=>t?.eligible)).toEqual([true,true,false]);
+    expect(JSON.stringify(data)).not.toMatch(/grant_hash|session_hash|nonce|elapsedMs|cookie/);
+    await send("withdraw");
+    expect(snapshot(db).records).toHaveLength(0);
+  } finally {db.close()}
+});
