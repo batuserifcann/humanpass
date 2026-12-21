@@ -4,7 +4,7 @@
 
 ## İlk gün
 
-**Önceliğin P05.** Ücretsiz yerel bir dil modeli HumanPass ekranında katalog araması, kurmaca form ve örnek oy için her adımı kendisi seçsin. Can’ın [20 scripted ziyareti](../docs/deney-sonuclari.md) ayrı bir ölçümdür. Ajan sonuçlarını bu sayılara ekleme. Monad, cüzdan ve API anahtarı gerekmiyor.
+**Önceliğin P05.** Ücretsiz yerel bir dil modeli HumanPass ekranında katalog araması, kurmaca form ve örnek oy için her adımı kendisi seçsin. Can’ın [20 scripted ziyareti](../docs/deney-sonuclari.md) ayrı bir ölçümdür. Ajan sonuçlarını bu sayılara ekleme. Yerel çalışma için API anahtarı gerekmiyor.
 
 **P10, P12 ve P19 yalnız sentetik testler.** İnsan verisi toplanmayacak. İnsan–bot sınıflandırıcısı eğitme, gerçek eşik seçme veya kör test açma. Modelin tarayıcıyı yönetmesi ile uygulamanın risk skoru üretmesi iki ayrı iştir.
 

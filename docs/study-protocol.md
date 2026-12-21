@@ -95,8 +95,6 @@ Her iki otomasyon kökeni `controllerGroupId` ile gruplanır. AI erişimi veya b
 
 Can Batu olay sırasını, sunucu alımlarını ve kararları kontrol eder. Enes köken kaydını ve modele giren alanları inceler. Her üye şu soruyu bağımsız yanıtlar. **Üçüncü işlemde 10–11 numaralı olaylar ve bilinen scripted köken neden skor üretmiyor?** Olayların batch'i 6. sunucu kaydında, karar kesiminden sonra ulaştı. Köken model girdisi olamaz. Karar yetersiz kanıt olarak kalır. İki bağımsız yorum karşılaştırılıp kaydedilmelidir.
 
-## 6. Bağımsız blockchain demosu ve inceleme
-
-[Mevcut demoda](mevcut-durum.md) EIP-712 mesajı challenge ve nonce içerir. Sözleşmenin `issueHumanProof(user, duration)` çağrısı ve `HumanProofIssued(user, validUntil)` olayı ise `operationId`, `challengeId`, nonce veya istek özeti taşımaz. Sunucu imzalı oturum ile gönderdiği işlem hash'ini zincir dışında eşler. Zincir olayı tek başına belirli bir araştırma işlemini doğrulayamaz. Proof karar veya köken yerine geçmez. Legacy `validUntil` Unix saniyesi, önbellek ve challenge zamanları milisaniye olarak korunur.
+## 6. İnceleme
 
 Yeni kapsamın akademik kabulü henüz kaydedilmedi. Bu belge toplama, işlem yetkilendirme, ek doğrulama veya dağıtım başlatmaz.

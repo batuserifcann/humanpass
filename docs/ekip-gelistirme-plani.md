@@ -24,7 +24,7 @@
 2. Enes’in ajan denemeleri scripted koşulardan bağımsızdır. Aynı görevler, girdiler ve yerel araçlar kullanılır. Ajan kararı sabit bir betikle tamamlanamaz. Model adı, controller, oturum, köken ve mutlak zamanlar skora girmez.
 3. Başka makinede tekrarlandığında süreler ve kararlar değişebilir. Aynı kapalı kayıtta yeniden hesaplanan karar, işlem bağı ve rapor eşleşmelidir. Uyuşmazlıklar kayda alınır.
 4. Eski G1 insan pilotu, G2 gerçek veri kilidi ve G3 model seçimi **geçilmedi**. Bu çalışmanın başarı ölçütü olarak kullanılamazlar. Eski tasarım ve kart ayrıntıları Git geçmişinde `5c252db:docs/ekip-gelistirme-plani.md` altında korunur.
-5. Her üye kendi kimliğiyle çalışır. GitHub incelemesi ve akademik kabul ayrı kaydedilir. Masraf üst sınırı 0 USD. Blockchain kodu ve testleri bağımsız kalır.
+5. Her üye kendi kimliğiyle çalışır. GitHub incelemesi ve akademik kabul ayrı kaydedilir. Masraf üst sınırı 0 USD.
 
 ## Danışmana sunulacak kapsam
 

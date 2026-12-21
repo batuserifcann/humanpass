@@ -1,6 +1,6 @@
 # HumanPass yerel laboratuvar provası
 
-Bir defa Node 22.20.0 ve npm 11.11.0 ile `npm ci`, `npx playwright install chromium` ve `npm run build` çalıştır. İlk kurulumda ağ gerekir. Laboratuvarı aynı anda başka bir Next sunucusu veya E2E ile çalıştırma. Üretim derlemesini boş blockchain ayarlarıyla al.
+Bir defa Node 22.20.0 ve npm 11.11.0 ile `npm ci`, `npx playwright install chromium` ve `npm run build` çalıştır. İlk kurulumda ağ gerekir. Laboratuvarı aynı anda başka bir Next sunucusu veya E2E ile çalıştırma.
 
 ## Canlı yerel işlem
 
@@ -14,7 +14,7 @@ Bir defa Node 22.20.0 ve npm 11.11.0 ile `npm ci`, `npx playwright install chrom
 
 - Sunucu açıkken ayrı terminalde `npm run study:run -- semantic 11` komutu aynı ekranda bir yerel scripted ziyaret gerçekleştirir. `keyboard`, `pointer` ve `reactive` diğer geliştirme tarifleridir. Koşu günlüğü `data/runs/` içindedir. Bunlar gerçek AI ajanı değildir.
 - Sunucuyu kapat. `npm run -s report:pilot` kayıtlı sentetik örneği yeniden sayar. `npm run test:lab -- -g missing` son tamamlama olayını düşürüp gerçek sunucuda eksik kanıt, ek doğrulama ve kayıt akışını gösterir. `--headed` eklenebilir. 3116 portu boş olmalı. Bu hata enjeksiyonunu gerçek deney olarak raporlama.
-- `npm run test:research` önceki fixture tabanlı HTTP testidir. Yeni tarayıcı akışı için `npm run test:lab` kullan. Anahtarsız demo için Monad, harici model, cüzdan ve RPC gerekmez. Zincir yapılandırması yokken blockchain demosunu atla.
+- `npm run test:research` önceki fixture tabanlı HTTP testidir. Yeni tarayıcı akışı için `npm run test:lab` kullan. Yerel prova için harici model gerekmez.
 
 ## Ölçüm ve sunum
 
