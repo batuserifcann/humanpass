@@ -30,7 +30,8 @@
     "test:lab": "HUMANPASS_RESEARCH_RUN=$(node -p \"crypto.randomUUID()\") playwright test --config playwright.lab.config.ts",
     "study:run": "ts-node -P scripts/tsconfig.research.json research/runners/run.ts",
     "study:snapshot": "ts-node -P scripts/tsconfig.research.json research/snapshot.ts",
-    "study:withdraw": "ts-node -P scripts/tsconfig.research.json research/withdraw.ts"
+    "study:withdraw": "ts-node -P scripts/tsconfig.research.json research/withdraw.ts",
+    "test:ml": "PYTHONPATH=research python3 -m unittest discover -s research/tests -v"
   },
   "dependencies": {
     "@next/env": "15.5.18",
