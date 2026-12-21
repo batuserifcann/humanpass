@@ -257,3 +257,50 @@ it("allows a local rehearsal but refuses public hosts before storing a visit", a
   await open();
   expect(records()).toHaveLength(1);
 });
+
+import { audit, policy, schedule, summarize, type Result } from "@/research/automation";
+import { plan } from "@/research/runners/scripted";
+
+it("isolates benchmark sessions from manual rehearsals in both directions", async () => {
+  const req = () => {
+    const r = request(consent);
+    r.headers.set("x-hp-benchmark", "local-only");
+    return r;
+  };
+  expect((await studyRequest(req(), "sessions")).status).toBe(403);
+  vi.stubEnv("HUMANPASS_BENCH_ID", "local-only");
+  expect((await send("sessions", consent)).status).toBe(403);
+  expect((await studyRequest(req(), "sessions")).status).toBe(201);
+  expect(records()).toHaveLength(1);
+});
+
+it("replays stored decisions and checks the consumed grant even for missing evidence", async () => {
+  vi.stubEnv("HUMANPASS_RISK_POLICY", JSON.stringify(policy));
+  const { action, proof } = await challenge();
+  const { grant } = await (await stepUp(request(proof), "verify")).json();
+  expect((await researchRequest(request({ ...action, grant }), "actions")).status).toBe(201);
+  const c = schedule[0];
+  const run = { source: "rehearsal", controllerGroupId: c.family, seed: c.seed, origin: "scripted_bot",
+    status: "completed", studySessionId: visit, taskVersion: 1, costUSD: 0, steps: plan.map(action => ({ action })) };
+  withStudy(false, db => {
+    const seen = new Set<string>();
+    const result = audit(db, c, run, seen);
+    expect(result.tasks.map(t => t.state)).toEqual(["needs_verification", "needs_verification", "insufficient_evidence"]);
+    expect(result).toMatchObject({ vote: true, stepUp: true });
+    expect(() => audit(db, c, run, seen)).toThrow("SESSION_MISMATCH");
+    for (const change of [{ origin: "human" }, { origin: "ai_agent" }, { source: "main" }, { seed: -1 }])
+      expect(() => audit(db, c, { ...run, ...change }, new Set())).toThrow("RUN_MISMATCH");
+    db.exec("DELETE FROM study_grants");
+    expect(() => audit(db, c, run, new Set())).toThrow("MISSING_GRANT");
+    db.exec("UPDATE study_decisions_v1 SET decision_hash='changed'");
+    expect(() => audit(db, c, run, new Set())).toThrow("DECISION_MISMATCH");
+  });
+});
+
+it("keeps failed runs in the fixed denominator without assigning scores to missing decisions", () => {
+  const results: Result[] = schedule.map(c => ({ ...c, completed: false, tasks: [], vote: false, stepUp: false }));
+  expect(summarize(results).total).toMatchObject({ visits: 20, completed: 0, expected: 60, decisions: 0,
+    low_risk: 0, insufficient_evidence: 0, medianDurationMs: null });
+  expect(() => summarize(results.slice(1))).toThrow("INCOMPLETE_SCHEDULE");
+  expect(() => summarize(results.map(() => results[0]))).toThrow("INCOMPLETE_SCHEDULE");
+});

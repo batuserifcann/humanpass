@@ -210,6 +210,9 @@ export function studyRequest(request: Request, path: "sessions" | "tasks" | "eve
   return handleStudy(async () => {
     checkOrigin(request);
     if (path === "sessions") {
+      const benchmark = process.env.HUMANPASS_BENCH_ID;
+      if ((request.headers.get("x-hp-benchmark") ?? "") !== (benchmark ?? ""))
+        throw new StudyError(403, "WRONG_LAB");
       const url = new URL(request.url);
       const host = request.headers.get("host") ?? url.host;
       const local = ["localhost", "127.0.0.1", "[::1]"];
