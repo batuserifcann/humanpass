@@ -7,9 +7,9 @@ import { STUDY_TASKS, type StudyAssessment } from "@/lib/study/contracts";
 import type { ActionRequest } from "@/lib/study/operation";
 
 type Challenge = { left:number; right:number; nonce:string; expiresAtMs:number };
-async function api(path:string, body?:unknown) {
+async function api(path:string, body?:unknown, expected?:string) {
   const res = await fetch("/api/research/"+path, {
-    method:body ? "POST":"DELETE", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body),
+    method:body ? "POST":"DELETE", headers:{"Content-Type":"application/json",...(expected?{"X-Study-Visit":expected}:{})}, body:JSON.stringify(body),
   });
   const data = await res.json();
   if (res.status===422) return data;
@@ -63,6 +63,7 @@ export default function Research() {
   async function start(index:number) {
     const data = await api("tasks",{taskId:STUDY_TASKS[index]});
     operation.current = data.operation.operationId;
+    if (!root.current) return;
     setStep(index);
     collector.current!.start(root.current!);
   }
@@ -152,7 +153,7 @@ export default function Research() {
       {session && !done && <button className="plain" disabled={busy} onClick={()=>run(stop)}>{step===3?"İptal et":"Durdur"}</button>}
       {done && session && <Link href="/research/review">Kararları incele</Link>}
       {session && <button className="plain" disabled={busy} onClick={()=>run(async()=>{
-        collector.current?.stop(); await api("sessions");setSession("");setStep(6);
+        collector.current?.stop(); await api("sessions",undefined,session);setSession("");setStep(6);
       })}>İzni geri çek ve sil</button>}
       {(done||step===6) && <button className="plain" onClick={()=>location.reload()}>Yeni ziyaret</button>}
     </footer>

@@ -1,6 +1,6 @@
 import { summarizeOperation } from "@/lib/study/server-features";
 import { randomBytes, randomUUID } from "node:crypto";
-import { existsSync, mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, chmodSync } from "node:fs";
 import { dirname } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { STUDY_SCHEMA_VERSION, STUDY_TASK_VERSION, STUDY_TASKS, type ServerObservation } from "@/lib/study/contracts";
@@ -15,12 +15,17 @@ export const secret = () => randomBytes(32).toString("base64url");
 export function withStudy<T>(init: boolean, run: (db: DatabaseSync) => T) {
   const file = process.env.HUMANPASS_STUDY_DB;
   if (!file || (!init && !existsSync(file))) throw new StudyError(503, "STUDY_UNAVAILABLE");
+  const fresh = !existsSync(file);
   if (init) mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
   const db = new (process.getBuiltinModule("node:sqlite").DatabaseSync)(file);
   try {
+    if (fresh) chmodSync(file,0o600);
     db.exec("PRAGMA busy_timeout=1500; PRAGMA foreign_keys=ON; PRAGMA secure_delete=ON");
     if (init) {
       db.exec(`
+        CREATE TABLE IF NOT EXISTS study_source (
+          singleton INTEGER PRIMARY KEY CHECK(singleton=1), source TEXT NOT NULL
+        ) STRICT;
         CREATE TABLE IF NOT EXISTS study_sessions (
           study_session_id TEXT PRIMARY KEY, session_hash TEXT UNIQUE NOT NULL,
           consent_active INTEGER NOT NULL, expires_at_ms INTEGER NOT NULL,
@@ -33,6 +38,16 @@ export function withStudy<T>(init: boolean, run: (db: DatabaseSync) => T) {
           schema_version INTEGER NOT NULL, task_version INTEGER NOT NULL,
           evidence_json TEXT, UNIQUE(study_session_id,task_id)
         ) STRICT;`);
+      const source = process.env.HUMANPASS_STUDY_PHASE ?? "rehearsal";
+      if (!["rehearsal","pilot","main","holdout"].includes(source) ||
+        (source !== "rehearsal" && !process.env.HUMANPASS_PROTOCOL_RECORD) ||
+        (source === "holdout" && process.env.HUMANPASS_BLIND !== "1"))
+        throw new StudyError(403,"PROTOCOL_REQUIRED");
+      // Legacy databases without provenance may be replayed but never promoted.
+      db.prepare("INSERT OR IGNORE INTO study_source VALUES (1,?)")
+        .run(fresh ? source : "rehearsal");
+      if (db.prepare("SELECT source FROM study_source").get()?.source !== source)
+        throw new StudyError(409,"SOURCE_MISMATCH");
       prepareDecisions(db);
     }
     return transaction(db, () => run(db));
@@ -135,13 +150,24 @@ export function studyRequest(request: Request, path: "sessions" | "tasks" | "eve
     }
     const hash = cookieHash(request);
     if (path === "withdraw") return withStudy(false, db => {
-      if (!db.prepare("DELETE FROM study_sessions WHERE session_hash=?").run(hash).changes)
+      const expected = request.headers.get("x-study-visit");
+      if (!db.prepare("DELETE FROM study_sessions WHERE session_hash=? AND (? IS NULL OR study_session_id=?)")
+        .run(hash,expected,expected).changes)
         throw new StudyError(403, "SESSION_CLOSED");
       const response = reply({ deleted: true });
       response.headers.set("Set-Cookie", cookie(request, ""));
       return response;
     });
-    const body = await readBody(request, path === "events" ? 65536 : 2048);
+    let body;
+    try {
+      body = await readBody(request, path === "events" ? 65536 : 2048);
+    } catch (error) {
+      // Include malformed and oversized submissions in QC without persisting the rejected body.
+      if (path === "events" && error instanceof StudyError)
+        withStudy(false, db => db.prepare("UPDATE study_sessions SET rejected=rejected+1 WHERE session_hash=? AND consent_active=1 AND expires_at_ms>?")
+          .run(hash, Date.now()));
+      throw error;
+    }
     return withStudy(false, db => record(db, hash, path === "tasks", body));
   });
 }

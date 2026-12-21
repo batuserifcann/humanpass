@@ -17,7 +17,7 @@ export default defineConfig({
     command: "npm run dev -- --hostname 127.0.0.1 -p 3116",
     url: baseURL + "/research", reuseExistingServer: false, timeout: 120_000,
     env: {
-      HUMANPASS_STUDY_DB: file, HUMANPASS_REVIEW:"local", HUMANPASS_BLIND:"0",
+      HUMANPASS_STUDY_PHASE:"rehearsal", HUMANPASS_STUDY_DB: file, HUMANPASS_REVIEW:"local", HUMANPASS_BLIND:"0",
       HUMANPASS_RISK_POLICY: JSON.stringify({ mode:"rules-v1",version:"lab-test",lowBelow:0.2,verifyAt:0.5 }),
       NEXT_PUBLIC_HUMANPASS_CONTRACT_ADDRESS:"", NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID:"",
       NEXT_PUBLIC_MONAD_RPC_URL:"http://127.0.0.1:9", MONAD_RPC_URL:"http://127.0.0.1:9", VERIFIER_PRIVATE_KEY:"",

@@ -8,6 +8,8 @@ import { summarizeOperation } from "@/lib/study/server-features";
 export function snapshot(db:DatabaseSync) {
   db.exec("BEGIN");
   try {
+    const source=db.prepare("SELECT source FROM study_source").get()?.source;
+    if(!source) throw new Error("MISSING_SOURCE");
     const sessions=db.prepare("SELECT study_session_id,visit_json,rejected FROM study_sessions WHERE consent_active=1 ORDER BY study_session_id").all();
     const challenges=db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='study_challenges'").get();
     const records=sessions.map(row=>{
@@ -34,7 +36,7 @@ export function snapshot(db:DatabaseSync) {
       });
       return {session:row.study_session_id,quality,rejected:row.rejected,tasks};
     });
-    return { schemaVersion:1,featureVersion:FEATURE_VERSION,featureNames:FEATURE_NAMES,records };
+    return { source,schemaVersion:1,featureVersion:FEATURE_VERSION,featureNames:FEATURE_NAMES,records };
   } finally {db.exec("ROLLBACK");}
 }
 

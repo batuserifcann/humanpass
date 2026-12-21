@@ -55,7 +55,7 @@ describe("P04 visit store", () => {
       { ...input, events: [1,2].map(seq => ({ type: "scroll", delta: 1, seq, elapsedMs: seq })) }])
       expect((await send("events", data)).status).toBe(400);
     expect((await send("events", "x".repeat(65536))).status).toBe(413);
-    expect(records()[0].rejected).toBe(6);
+    expect(records()[0].rejected).toBe(7);
     expect(records()[0].visit_json).not.toContain("sensitive");
     expect((await send("events", input)).status).toBe(200);
   });
@@ -159,9 +159,23 @@ it("exports a consistent P07A slice without auth, grant or raw interaction data"
   const db = new DatabaseSync(process.env.HUMANPASS_STUDY_DB!,{readOnly:true});
   try {
     const data=snapshot(db);
+    expect(data.source).toBe("rehearsal");
     expect(data.records[0].tasks.map(t=>t?.eligible)).toEqual([true,true,false]);
     expect(JSON.stringify(data)).not.toMatch(/grant_hash|session_hash|nonce|elapsedMs|cookie/);
     await send("withdraw");
     expect(snapshot(db).records).toHaveLength(0);
   } finally {db.close()}
+});
+
+it("does not promote rehearsal data or withdraw another tab's newer visit", async () => {
+  const sid=await open();
+  await open();
+  const old=request({});
+  old.headers.set("X-Study-Visit",sid);
+  expect((await studyRequest(old,"withdraw")).status).toBe(403);
+  vi.stubEnv("HUMANPASS_STUDY_PHASE","main");
+  expect((await send("sessions",consent)).status).toBe(403);
+  vi.stubEnv("HUMANPASS_PROTOCOL_RECORD","unit-test");
+  expect((await send("sessions",consent)).status).toBe(409);
+  expect(records()).toHaveLength(2);
 });

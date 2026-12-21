@@ -8,6 +8,7 @@ from dataset import SEED, assign, digest, disjoint, join, load, qc, require, sav
 def prepare(snapshot, links, registry, pilot_groups, approval, folder):
     require(approval.get("G1") is True and approval.get("record") and approval.get("source") == "observed",
             "approved G1 record required")
+    require(snapshot.get("source")=="main","rehearsal not allowed")
     rows = join(snapshot, links)
     mapping = assign(registry)
     parts = split(rows, mapping, set(pilot_groups))
@@ -32,7 +33,9 @@ def prepare(snapshot, links, registry, pilot_groups, approval, folder):
 if __name__ == "__main__":
     command, snapshot, manifest, *args = sys.argv[1:]
     if command == "qc":
-        rows = join(load(snapshot), load(manifest))
+        raw = load(snapshot)
+        require(raw.get("source")=="pilot","pilot source required")
+        rows = join(raw, load(manifest))
         require(all(r["phase"] == "pilot" for r in rows), "pilot only")
         print(qc(rows))
     elif command == "split":

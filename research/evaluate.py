@@ -78,7 +78,9 @@ def evaluate(folder, approval, runs, snapshot, links):
         rows=load(dev/(name+".json"))
         require(digest(rows)==manifest["hashes"][name],"development changed")
         training.append(rows)
-    automated=join(load(snapshot),load(links))
+    raw=load(snapshot)
+    require(raw.get("source")=="holdout","holdout source required")
+    automated=join(raw,load(links))
     require(all(r["origin"]!="human" and mapping[r["group"]]==[r["origin"],"test"]
                 for r in automated), "out of scope holdout")
     log=load(runs)
