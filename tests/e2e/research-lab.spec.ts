@@ -153,3 +153,40 @@ test("P18 · keyboard navigation with delayed requests and an interrupted commit
     db.close();
   }
 });
+
+test("P22 · an older decision panel cannot delete a newer tab's visit", async ({ page, context }, info) => {
+  await begin(page);
+  await page.getByText("Durdur").click();
+  await page.getByText("Kararları incele").click();
+  await expect(page.getByText("Bu filtreyle kayıt yok.")).toBeVisible();
+  const other = await context.newPage();
+  await begin(other);
+  const result = page.waitForResponse((r) => r.request().method() === "DELETE");
+  await page.getByText("İzni geri çek ve sil").click();
+  expect((await result).status()).toBe(403);
+  await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
+  const db = new DatabaseSync(info.config.metadata.file, { readOnly: true });
+  try {
+    expect(db.prepare("SELECT count(*) AS n FROM study_sessions").get()?.n).toBe(2);
+    await other.getByText("İzni geri çek ve sil").click();
+    await expect(other.getByText("Ziyaret verileri silindi")).toBeVisible();
+    expect(db.prepare("SELECT count(*) AS n FROM study_sessions").get()?.n).toBe(1);
+  } finally {
+    db.close();
+  }
+});
+
+test("P22 · a replaced session cannot open another visit from the previous task tab", async ({
+  page,
+  context,
+}) => {
+  await begin(page);
+  await page.getByText("Durdur").click();
+  const other = await context.newPage();
+  await begin(other);
+  const result = page.waitForResponse((r) => r.url().includes("/api/research/decisions?"));
+  await page.getByText("Kararları incele").click();
+  expect((await result).status()).toBe(403);
+  await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
+  await expect(page.getByText("İzni geri çek ve sil")).toHaveCount(0);
+});

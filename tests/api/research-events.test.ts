@@ -6,7 +6,7 @@ import { studyRequest, withStudy } from "@/lib/server/study-store";
 import { researchRequest } from "@/lib/server/research-http";
 import { STUDY_TASKS } from "@/lib/study/contracts";
 
-let directory: string, cookie: string;
+let directory: string, cookie: string, visit: string;
 const request = (data: unknown, auth = cookie) =>
   new Request("http://localhost/api/research", {
     method: "POST",
@@ -15,6 +15,11 @@ const request = (data: unknown, auth = cookie) =>
   });
 const send = (path: Parameters<typeof studyRequest>[1], data = {} as unknown) =>
   studyRequest(request(data), path);
+const withdraw = () => {
+  const req = request({});
+  req.headers.set("X-Study-Visit", visit);
+  return studyRequest(req, "withdraw");
+};
 const consent = { consent: true, version: 1 };
 const records = () => withStudy(false, (db) => db.prepare("SELECT * FROM study_sessions").all());
 async function open() {
@@ -22,7 +27,8 @@ async function open() {
   expect(result.status).toBe(201);
   cookie = result.headers.get("set-cookie")!.split(";")[0];
   expect(result.headers.get("set-cookie")).toContain("HttpOnly");
-  return (await result.json()).studySessionId;
+  visit = (await result.json()).studySessionId;
+  return visit;
 }
 async function task(index: number) {
   const response = await send("tasks", { taskId: STUDY_TASKS[index] });
@@ -91,7 +97,7 @@ describe("P04 visit store", () => {
     expect(JSON.parse(String(records()[0].visit_json)).batches).toEqual([input]);
     expect((await researchRequest(request({ operationId: input.operationId }), "assess")).status).toBe(200);
     expect((await send("events", input)).status).toBe(409);
-    expect((await send("withdraw")).status).toBe(200);
+    expect((await withdraw()).status).toBe(200);
     expect(records()).toHaveLength(0);
     expect((await send("events", input)).status).toBe(403);
   });
@@ -136,7 +142,7 @@ it("binds the grant to one operation and consumes it exactly once", async () => 
   ).not.toBe(grant);
   const vote = () => researchRequest(request({ ...action, grant }), "actions");
   expect((await Promise.all([vote(), vote()])).map((r) => r.status).sort()).toEqual([201, 409]);
-  await send("withdraw");
+  await withdraw();
   expect(withStudy(false, (db) => db.prepare("SELECT * FROM study_grants").all())).toEqual([]);
 });
 it("persists the attempt limit and prevents challenge resets", async () => {
@@ -200,7 +206,7 @@ it("exports a consistent P07A slice without auth, grant or raw interaction data"
     expect(data.source).toBe("rehearsal");
     expect(data.records[0].tasks.map((t) => t?.eligible)).toEqual([true, true, false]);
     expect(JSON.stringify(data)).not.toMatch(/grant_hash|session_hash|nonce|elapsedMs|cookie/);
-    await send("withdraw");
+    await withdraw();
     expect(snapshot(db).records).toHaveLength(0);
   } finally {
     db.close();
@@ -210,6 +216,16 @@ it("exports a consistent P07A slice without auth, grant or raw interaction data"
 it("does not promote rehearsal data or withdraw another tab's newer visit", async () => {
   const sid = await open();
   await open();
+  expect((await send("withdraw")).status).toBe(400);
+  vi.stubEnv("HUMANPASS_REVIEW", "local");
+  const get = (id: string) =>
+    GET(
+      new Request("http://localhost/api/research/decisions", {
+        headers: { cookie, "X-Study-Visit": id },
+      })
+    );
+  expect((await get(sid)).status).toBe(403);
+  expect(await (await get(visit)).json()).toMatchObject({ studySessionId: visit, total: 0 });
   const old = request({});
   old.headers.set("X-Study-Visit", sid);
   expect((await studyRequest(old, "withdraw")).status).toBe(403);

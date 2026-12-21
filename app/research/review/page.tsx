@@ -1,5 +1,6 @@
 "use client";
 
+import { useVisit } from "../visit";
 import { useEffect, useState } from "react";
 import type { RiskAssessment } from "@/lib/risk/types";
 import type { StudyTaskId } from "@/lib/study/contracts";
@@ -27,6 +28,7 @@ const signals = (list: RiskAssessment["usedSignals"]) =>
     .join(", ") || "Yok";
 
 export default function Review() {
+  const visit = useVisit();
   const [filter, setFilter] = useState("");
   const [rows, setRows] = useState<Entry[]>();
   const [error, setError] = useState(false);
@@ -34,14 +36,22 @@ export default function Review() {
     const ctrl = new AbortController();
     setRows(undefined);
     setError(false);
-    fetch("/api/research/decisions?state=" + filter, { signal: ctrl.signal, cache: "no-store" })
+    fetch("/api/research/decisions?state=" + filter, {
+      signal: ctrl.signal,
+      cache: "no-store",
+      headers: visit.current ? { "X-Study-Visit": visit.current } : {},
+    })
       .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((data) => setRows(data.items))
+      .then((data) => {
+        if (ctrl.signal.aborted) return;
+        visit.current = data.studySessionId;
+        setRows(data.items);
+      })
       .catch(() => {
         if (!ctrl.signal.aborted) setError(true);
       });
     return () => ctrl.abort();
-  }, [filter]);
+  }, [filter, visit]);
   return (
     <article>
       <span className="label">Geçerli ziyaret</span>
@@ -106,7 +116,11 @@ export default function Review() {
             disabled={error}
             onClick={async () => {
               try {
-                const res = await fetch("/api/research/sessions", { method: "DELETE" });
+                if (!visit.current) throw new Error();
+                const res = await fetch("/api/research/sessions", {
+                  method: "DELETE",
+                  headers: { "X-Study-Visit": visit.current },
+                });
                 if (!res.ok) throw new Error();
                 location.replace("/research");
               } catch {

@@ -1,5 +1,6 @@
 import { digest } from "@/lib/study/operation";
 import { loadPolicy } from "@/lib/risk/model";
+import { VisitProvider } from "./visit";
 import "./study.css";
 import type { ReactNode } from "react";
 
@@ -18,7 +19,7 @@ export default function ResearchLayout({ children }: { children: ReactNode }) {
         </span>
         <span>Protokol 01</span>
       </header>
-      {children}
+      <VisitProvider>{children}</VisitProvider>
     </main>
   );
 }

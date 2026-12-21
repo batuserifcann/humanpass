@@ -1,5 +1,6 @@
 "use client";
 
+import { useVisit } from "./visit";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Collector } from "@/lib/study/browser-collector";
@@ -25,6 +26,7 @@ async function api(path: string, body?: unknown, expected?: string) {
 }
 
 export default function Research() {
+  const pinned = useVisit();
   const [step, setStep] = useState(-1);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -81,6 +83,7 @@ export default function Research() {
   }
   async function begin() {
     const visit = await api("sessions", { consent: true, version: 1 });
+    pinned.current = visit.studySessionId;
     setSession(visit.studySessionId);
     collector.current = new Collector(visit.studySessionId);
     await start(0);
@@ -338,6 +341,7 @@ export default function Research() {
               run(async () => {
                 collector.current?.stop();
                 await api("sessions", undefined, session);
+                pinned.current = null;
                 setSession("");
                 setStep(6);
               })

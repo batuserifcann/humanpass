@@ -22,7 +22,7 @@ Her üye [örnekteki üçüncü işlem](study-protocol.md#ortak-okuma-provası) 
 
 ## Yerel oturum ve onay
 
-`npm run lab` özel prova dosyasını ve ilk keşif politikasını seçer. İzin sonrası POST sessions gövdesi `{"consent":true,"version":1}` olur. Sunucu oturum referansı ile ayrı bir HttpOnly çerez üretir. POST tasks yalnız taskId alır ve sunucu işlem kimliği döndürür. POST events protokolün BrowserEventBatch kaydını en fazla 64 KiB olarak alır. Oturum başına 1 MiB ve 512 gözlem sınırı uygulanır. DELETE sessions bağlı kayıtları siler. İstemci, eski sekmeden silmeye karşı X-Study-Visit başlığını gönderir.
+`npm run lab` özel prova dosyasını ve ilk keşif politikasını seçer. İzin sonrası POST sessions gövdesi `{"consent":true,"version":1}` olur. Sunucu oturum referansı ile ayrı bir HttpOnly çerez üretir. POST tasks yalnız taskId alır ve sunucu işlem kimliği döndürür. POST events protokolün BrowserEventBatch kaydını en fazla 64 KiB olarak alır. Oturum başına 1 MiB ve 512 gözlem sınırı uygulanır. DELETE sessions bağlı kayıtları siler. Silme isteğinde X-Study-Visit zorunludur. Sunucu ziyaret kodu ile HttpOnly çerezini aynı kayıt üzerinde doğrular. Başlık eksikse 400, sekmelerdeki ziyaretler uyuşmuyorsa 403 döner. Açık görev sekmesi panele geçerken ve panelde filtre değiştirirken aynı ziyaret kodunu gönderir. Bu kod yalnızca geçerli sayfanın belleğinde tutulur.
 
 Ek doğrulama başlangıcında operationId, assessmentId ve optionId gönderilir. Doğrulama buna nonce ve ondalık sayı dizgesi olan answer ekler. İptal için nonce yeterlidir, aynı üç işlem alanı korunur. GET decisions isteği state ile filtrelenir, page sayfasında en fazla üç karar döner. İnceleme aynı ziyaret ve izinli prova veya pilot kaynağıyla sınırlıdır.
 

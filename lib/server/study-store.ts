@@ -210,10 +210,11 @@ export function studyRequest(request: Request, path: "sessions" | "tasks" | "eve
     if (path === "withdraw")
       return withStudy(false, (db) => {
         const expected = request.headers.get("x-study-visit");
+        if (!id(expected)) throw new StudyError(400, "VISIT_REQUIRED");
         if (
           !db
-            .prepare("DELETE FROM study_sessions WHERE session_hash=? AND (? IS NULL OR study_session_id=?)")
-            .run(hash, expected, expected).changes
+            .prepare("DELETE FROM study_sessions WHERE session_hash=? AND study_session_id=?")
+            .run(hash, expected).changes
         )
           throw new StudyError(403, "SESSION_CLOSED");
         const response = reply({ deleted: true });

@@ -29,7 +29,9 @@ export function GET(request: Request) {
           "SELECT study_session_id FROM study_sessions WHERE session_hash=? AND consent_active=1 AND expires_at_ms>?"
         )
         .get(hash, Date.now());
-      if (!session) throw new StudyError(403, "SESSION_CLOSED");
+      const expected = request.headers.get("x-study-visit");
+      if (!session || (expected !== null && expected !== session.study_session_id))
+        throw new StudyError(403, "SESSION_CLOSED");
       const rows = db
         .prepare(
           `SELECT d.*,v.committed_at_ms FROM study_decisions_v1 d
@@ -51,7 +53,11 @@ export function GET(request: Request) {
         })
         .filter((r) => !state || r.assessment.state === state);
       const offset = (Number(page) - 1) * 3;
-      return reply({ total: decisions.length, items: decisions.slice(offset, offset + 3) });
+      return reply({
+        studySessionId: session.study_session_id,
+        total: decisions.length,
+        items: decisions.slice(offset, offset + 3),
+      });
     });
   });
 }
