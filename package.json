@@ -26,7 +26,8 @@
     "check:can": "node scripts/check-research.mjs",
     "measure:risk": "ts-node -P scripts/tsconfig.research.json scripts/measure-research.ts",
     "package:can": "node scripts/package-research.mjs",
-    "lab": "node scripts/lab.mjs"
+    "lab": "node scripts/lab.mjs",
+    "test:lab": "HUMANPASS_RESEARCH_RUN=$(node -p \"crypto.randomUUID()\") playwright test --config playwright.lab.config.ts"
   },
   "dependencies": {
     "@next/env": "15.5.18",
