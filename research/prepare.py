@@ -4,10 +4,11 @@ import sys
 import json
 from collections import Counter
 from pathlib import Path
+from collection import summarize
 from dataset import SEED, assign, digest, disjoint, join, load, qc, require, save, split
 
 
-def prepare(snapshot, links, registry, pilot_groups, approval, folder):
+def prepare(snapshot, links, registry, pilot_groups, approval, folder, metadata=()):
     require(
         approval.get("G1") is True and approval.get("record") and approval.get("source") == "observed",
         "approved G1 record required",
@@ -32,7 +33,11 @@ def prepare(snapshot, links, registry, pilot_groups, approval, folder):
         == {g for g, (o, p) in mapping.items() if p != "test" or o == "human"},
         "registry and recorded visits differ",
     )
+    summarize(rows, metadata)
+    held_sessions = {r["session"] for r in parts["test"]}
+    private_quality = [m for m in metadata if m["session"] in held_sessions]
     meta = dict(
+        quality=digest(private_quality),
         seed=SEED,
         version=1,
         source="observed",
@@ -45,6 +50,7 @@ def prepare(snapshot, links, registry, pilot_groups, approval, folder):
     )
     # No test session, group ID or outcomes in development inputs.
     save(folder / "blind" / "test.json", parts["test"])
+    save(folder / "blind" / "quality.json", private_quality)
     save(folder / "blind" / "mapping.json", mapping)
     for name in ("train", "validation"):
         save(folder / "development" / (name + ".json"), parts[name])
@@ -61,11 +67,18 @@ if __name__ == "__main__":
         require(all(r["phase"] == "pilot" for r in rows), "pilot only")
         print(json.dumps(qc(rows), sort_keys=True))
     elif command == "split":
-        registry, pilot, approval, folder = args
+        registry, pilot, approval, folder, *extra = args
+        require(len(extra) <= 1, "optional opt-in table only")
         require(not Path(folder).exists(), "use a new version directory")
         print(
             prepare(
-                load(snapshot), load(manifest), load(registry), load(pilot), load(approval), Path(folder)
+                load(snapshot),
+                load(manifest),
+                load(registry),
+                load(pilot),
+                load(approval),
+                Path(folder),
+                load(extra[0]) if extra else [],
             )
         )
     else:

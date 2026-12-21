@@ -34,14 +34,14 @@ Yazılı onaydan önce aşağıdaki gerçek aşamaları çalıştırma. Kurumun 
 ```sh
 python research/prepare.py qc data/pilot.json data/pilot-links.json
 python research/collection.py data/main.json data/main-links.json data/opt-in.json
-python research/prepare.py split data/main.json data/main-links.json data/groups.json data/pilot-people.json data/g1.json data/v1
+python research/prepare.py split data/main.json data/main-links.json data/groups.json data/pilot-people.json data/g1.json data/v1 data/opt-in.json
 python research/train.py data/v1/development data/g2.json
 ```
 
-1. Özel opt-in dizisi boş olabilir. Katılmışsa her satır yalnız session, optIn, browser (chromium, firefox, webkit, other) ve interaction (keyboard, pointer, touch, mixed) içerir. Bunlar eğitim girdisi olmaz.
+1. Özel opt-in dizisi boş olabilir. Katılmışsa her satır yalnız session, optIn, browser (chromium, firefox, webkit, other) ve interaction (keyboard, pointer, touch, mixed) içerir. Bunlar eğitim girdisi olmaz. Son argüman isteğe bağlıdır. Sadece açıkça izin veren kör insan grubunun satırları özel quality.json dosyasında kilitlenir. Finalde tarayıcı ve etkileşim türü ayrı incelenir. Küçük hücreleri paylaşma.
 2. G1 belgesinde quality alanına QC çıktısı, record alanına inceleme referansı yazılır. G1, restart, replay ve withdrawal ancak gerçekten doğrulandıysa true olur. source değeri observed olmalıdır. Eksik kökenleri, maliyeti ve başarısızlıkları incele. QC kararı tek başına araştırmayı açmaz.
 3. groups dosyası tekil group ve origin çiftlerinden oluşan dizi, pilot-people bir kod dizisidir. Teste ayrılacak screen-state ve goal-stack ailelerini en başta kaydet. Tüm controller ailelerini ve varsa ajan gruplarını kayıtlar toplanmadan önce belirle. `research/dataset.py` içindeki assign fonksiyonuyla görev dağılımını önceden üret. Test otomasyonlarını G3'ten önce çalıştırma. Pilot katılımcısını ana gruba ekleme.
-4. Split çıktısının özetini inceleyip özel onayda G2 alanına yaz. record zorunludur. Eğitim yalnız train ve validation dosyalarını okur. Çıktı validation-results.json ve onun özetidir.
+4. Split çıktısının özetini inceleyip özel onayda G2 alanına yaz. record zorunludur. Eğitim yalnız train ve validation dosyalarını okur. Çıktı validation-results.json ve onun özetidir. Her karşılaştırmada 0,01 ile 0,99 arasındaki 99 eşik için iki sınıfın alarm sayısı ve kararsızlık bandı dışındaki görev sayısı vardır. Eksik kanıt bu taramaya girmez. Kapsama tüm beklenen görevlerle ayrıca verilir. Controller özeti tek ailede dağılım tahmini vermez. Bir aileyle tüm ajanlara genelleme yapma.
 
 ## G3 ve final
 
@@ -59,4 +59,4 @@ python research/holdout.py data/v1 data/g3.json goal-stack 11
 python research/evaluate.py data/v1 data/g3.json data/log.json data/holdout.json data/holdout-links.json
 ```
 
-Koşular tekil örneklerdir. Kör log dizisine tüm koşu günlüklerini bir kez ekle. Atlanan, süre aşımına uğrayan ve başarısız koşuları mutabakata kat. Ayrılan ajan erişilemiyorsa durumunu ayrıca not_run bildir. Değerlendirme girdileri sabitken aynı komut aynı final.json özetini vermeli. Çalışma kaydı değiştiyse yeni sürüm aç. Teste göre ayar yapma.
+Koşular tekil örneklerdir. Kör log dizisine tüm koşu günlüklerini bir kez ekle. Atlanan, süre aşımına uğrayan ve başarısız koşuları mutabakata kat. Ayrılan ajan erişilemiyorsa kayıtlı model adıyla, yerel çıkarım izni kapalıyken aynı koşucudan not_run günlüğü oluştur. Ajan kolu hiç kaydedilmediyse bu adımı atla. Başarısız veya zaman aşımına uğramış ziyaretin özel bağını origin=unknown ile sakla. Etiketi belirsiz kayıtlar sınıflandırma metriklerine katılmaz. Denenen tüm koşuların süreleri ve maliyetleri, oturumsuz hatalar ve doğrulanmamış ziyaretler ayrıca raporlanır. no_verified_visits deneme yapıldığı halde doğrulanmış ziyaret bulunmadığını gösterir. Değerlendirme girdileri sabitken aynı komut aynı final.json özetini vermeli. Çalışma kaydı değiştiyse yeni sürüm aç. Teste göre ayar yapma.
