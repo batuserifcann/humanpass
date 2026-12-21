@@ -4,7 +4,7 @@
 
 Bu projede iki kişi çalışır. Önce [güncel ekip planını](docs/ekip-gelistirme-plani.md) ve [teknik durumu](docs/arastirma-durumu.md) oku.
 
-- **Enes** model ve AI ajanı çalışmalarını yürütür. Enes’le çalışırken [model başlangıç rehberini](research/README.md) aç. P05 yerel ajanı, P07B, P08C, P10, P12, P19 ve P24 onun alanıdır. P26 için model yöntemini ve sayısal çıktıları sağlar.
+- **Enes** model ve AI ajanı çalışmalarını yürütür. Enes’le çalışırken [model başlangıç rehberini](research/README.md) aç. P05 yerel ajanı, P07B ve P08C koşu kanıtları ile P24 vaka özeti onun alanıdır. P10, P12 ve P19 yalnız sentetik testlerle sınırlıdır. P26 için doğrulanabilen sonuçları veya çalışmama nedenini Can’a iletir.
 - **Can Batu** bunların dışındaki işleri yürütür. Ortak tarayıcı araçları, scripted botlar, uygulama, otomasyon kayıtları, P13 risk API’si, scripted koşular, raporun birleştirilmesi ve teslim Can’a aittir. Can’ın oturumunda Enes’e devredilen işleri kendiliğinden üstlenme.
 - Çalışan kişinin kendi Git kimliğini kullan. Can’ın dalları `can/` ile başlar. Açık talep olmadan push, PR, merge, bypass veya GitHub ayar değişikliği yapma.
 - Deney otomasyonu yalnız kontrollü HumanPass laboratuvarında çalışır. Ücretli işlem için Can’ın önceden açık onayı gerekir. Gerçek veri, yerel model ve özel günlükler Git’e girmez. G1, G2 ve G3 kararlarını varsayma.

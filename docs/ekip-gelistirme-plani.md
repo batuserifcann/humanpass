@@ -15,7 +15,7 @@
 | P10, P12, P19 | Enes | Python analizi, grup sızıntısı ve skor eşliği yalnız sentetik testlerde. İnsan etiketli model eğitimi, eşik seçimi ve doğruluk iddiası yok. |
 | P13–P18 | Can Batu | Tek risk motoru, işleme bağlı oy, tek kullanımlık grant, karar paneli ve erişilebilirlik için teknik kontroller. |
 | P20–P23 | Can Batu | API ve tarayıcı regresyonları, ağ ve kanıt hataları, tekrar ve eşzamanlılık. P23 kör aileleri kilitli kalır, yerel tariflerle karıştırılmaz. |
-| P24 | Enes | Ajan denemelerini ve sınırlarını raporla. Kör analiz yapma. Can scripted ölçümünü ayrıca doğrular. |
+| P24, P26 katkısı | Enes | [Deneme özetini](../research/README.md#can-batuya-teslim) ve yöntem sınırlılıklarını Can’a ilet. Aynı seed ile tekrarı ve başarısız denemeleri dahil et. Kör analiz yapma. |
 | P25–P28 | Can Batu | Yöntem, rapor, sunum, demo, paket bütünlüğü ve teslim kaydı. P26 için Enes’in doğrulanabilir ajan çıktısını ayrıca ekle. |
 
 ## Kabul sınırları

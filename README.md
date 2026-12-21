@@ -1,6 +1,6 @@
 # HumanPass
 
-**Enes, model ve AI ajanı görevleri sende.** [İlk gün rehberini aç](research/README.md). İlk işin sentetik testleri doğrulayıp ücretsiz yerel modelle P05 ajan provasını yapmak.
+**Enes, buradan başla → [Yerel AI ajanı ve model görevleri](research/README.md).** Katılımcı toplamıyoruz. Önce sentetik testleri çalıştır, sonra ücretsiz yerel modelin üç görevde tarayıcı adımlarını seçmesini dene. [Deneme özetini](research/README.md#can-batuya-teslim) Can Batu’ya ilet.
 
 **Can Batu** uygulama, scripted botlar, kayıt bütünlüğü, risk API’si, testler ve teslimden sorumlu. [İş bölümü](docs/ekip-gelistirme-plani.md) · [Güncel durum](docs/arastirma-durumu.md)
 
