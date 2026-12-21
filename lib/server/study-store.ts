@@ -3,7 +3,12 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, chmodSync } from "node:fs";
 import { dirname } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import { STUDY_SCHEMA_VERSION, STUDY_TASK_VERSION, STUDY_TASKS, type ServerObservation } from "@/lib/study/contracts";
+import {
+  STUDY_SCHEMA_VERSION,
+  STUDY_TASK_VERSION,
+  STUDY_TASKS,
+  type ServerObservation,
+} from "@/lib/study/contracts";
 import { digest } from "@/lib/study/operation";
 import { hasKeys } from "@/lib/study/fields";
 import { inspectVisit, validBatch, type Visit } from "@/research/pilot-integrity";
@@ -19,7 +24,7 @@ export function withStudy<T>(init: boolean, run: (db: DatabaseSync) => T) {
   if (init) mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
   const db = new (process.getBuiltinModule("node:sqlite").DatabaseSync)(file);
   try {
-    if (fresh) chmodSync(file,0o600);
+    if (fresh) chmodSync(file, 0o600);
     db.exec("PRAGMA busy_timeout=1500; PRAGMA foreign_keys=ON; PRAGMA secure_delete=ON");
     if (init) {
       db.exec(`
@@ -39,42 +44,56 @@ export function withStudy<T>(init: boolean, run: (db: DatabaseSync) => T) {
           evidence_json TEXT, UNIQUE(study_session_id,task_id)
         ) STRICT;`);
       const source = process.env.HUMANPASS_STUDY_PHASE ?? "rehearsal";
-      if (!["rehearsal","pilot","main","holdout"].includes(source) ||
+      if (
+        !["rehearsal", "pilot", "main", "holdout"].includes(source) ||
         (source !== "rehearsal" && !process.env.HUMANPASS_PROTOCOL_RECORD) ||
-        (source === "holdout" && process.env.HUMANPASS_BLIND !== "1"))
-        throw new StudyError(403,"PROTOCOL_REQUIRED");
+        (source === "holdout" && process.env.HUMANPASS_BLIND !== "1")
+      )
+        throw new StudyError(403, "PROTOCOL_REQUIRED");
       // Legacy databases without provenance may be replayed but never promoted.
-      db.prepare("INSERT OR IGNORE INTO study_source VALUES (1,?)")
-        .run(fresh ? source : "rehearsal");
+      db.prepare("INSERT OR IGNORE INTO study_source VALUES (1,?)").run(fresh ? source : "rehearsal");
       if (db.prepare("SELECT source FROM study_source").get()?.source !== source)
-        throw new StudyError(409,"SOURCE_MISMATCH");
+        throw new StudyError(409, "SOURCE_MISMATCH");
       prepareDecisions(db);
     }
     return transaction(db, () => run(db));
-  } finally { db.close(); }
+  } finally {
+    db.close();
+  }
 }
 
 function start(db: DatabaseSync, request: Request) {
   const token = secret();
   const now = Date.now();
-  const session = { schemaVersion: STUDY_SCHEMA_VERSION, taskVersion: STUDY_TASK_VERSION,
-    studySessionId: randomUUID(), operations: [] };
+  const session = {
+    schemaVersion: STUDY_SCHEMA_VERSION,
+    taskVersion: STUDY_TASK_VERSION,
+    studySessionId: randomUUID(),
+    operations: [],
+  };
   db.prepare("INSERT INTO study_sessions VALUES (?,?,1,?,?,1,?,0)").run(
-    session.studySessionId, digest(token), now + lifetime, now,
-    JSON.stringify({ session, observations: [], batches: [] }));
+    session.studySessionId,
+    digest(token),
+    now + lifetime,
+    now,
+    JSON.stringify({ session, observations: [], batches: [] })
+  );
   const response = reply(session, 201);
   response.headers.set("Set-Cookie", cookie(request, token));
   return response;
 }
 
 function cookie(request: Request, value: string) {
-  return `hp_study=${value}; HttpOnly; SameSite=Strict; Path=/api/research; Max-Age=${value ? 1800 : 0}` +
-    (new URL(request.url).protocol === "https:" ? "; Secure" : "");
+  return (
+    `hp_study=${value}; HttpOnly; SameSite=Strict; Path=/api/research; Max-Age=${value ? 1800 : 0}` +
+    (new URL(request.url).protocol === "https:" ? "; Secure" : "")
+  );
 }
 
 function record(db: DatabaseSync, hash: string, task: boolean, body: Record<string, unknown>) {
   const now = Date.now();
-  const row = db.prepare("SELECT * FROM study_sessions WHERE session_hash=? AND consent_active=1 AND expires_at_ms>?")
+  const row = db
+    .prepare("SELECT * FROM study_sessions WHERE session_hash=? AND consent_active=1 AND expires_at_ms>?")
     .get(hash, now);
   if (!row) throw new StudyError(403, "SESSION_CLOSED");
   const visit: Visit = JSON.parse(String(row.visit_json));
@@ -82,9 +101,14 @@ function record(db: DatabaseSync, hash: string, task: boolean, body: Record<stri
   const { studySessionId, operations } = session;
   const last = operations.at(-1);
   if (observations.length >= 512) throw new StudyError(429, "VISIT_LIMIT");
-  const decided = last && db.prepare("SELECT 1 FROM study_decisions_v1 WHERE operation_id=?").get(last.operationId);
-  const common = { schemaVersion: STUDY_SCHEMA_VERSION, studySessionId,
-    serverSeq: observations.length + 1, receivedAtMs: now };
+  const decided =
+    last && db.prepare("SELECT 1 FROM study_decisions_v1 WHERE operation_id=?").get(last.operationId);
+  const common = {
+    schemaVersion: STUDY_SCHEMA_VERSION,
+    studySessionId,
+    serverSeq: observations.length + 1,
+    receivedAtMs: now,
+  };
   let outcome: ServerObservation["outcome"] = "accepted";
   let observation: ServerObservation;
   let next: Visit = visit;
@@ -96,44 +120,78 @@ function record(db: DatabaseSync, hash: string, task: boolean, body: Record<stri
       const taskId = STUDY_TASKS[operations.length];
       if (!taskId || body.taskId !== taskId || (last && !decided)) throw new StudyError(409, "TASK_ORDER");
       op = { taskId, operationId: randomUUID() };
-      db.prepare("INSERT INTO study_operation_evidence_v1 VALUES (?,?,?,?,?,NULL)")
-        .run(studySessionId, op.operationId, taskId, session.schemaVersion, session.taskVersion);
+      db.prepare("INSERT INTO study_operation_evidence_v1 VALUES (?,?,?,?,?,NULL)").run(
+        studySessionId,
+        op.operationId,
+        taskId,
+        session.schemaVersion,
+        session.taskVersion
+      );
       next = { ...visit, session: { ...session, operations: [...operations, op] } };
     }
     observation = { ...common, operationId: op!.operationId, request: "task_start", outcome };
   } else {
     if (!last || decided) throw new StudyError(409, "TASK_CLOSED");
-    const batch = validBatch(body) && id(body.batchId) && body.studySessionId === studySessionId
-      && body.operationId === last.operationId ? body : null;
-    const prior = batch && batches.find(b => b.batchId === batch.batchId);
+    const batch =
+      validBatch(body) &&
+      id(body.batchId) &&
+      body.studySessionId === studySessionId &&
+      body.operationId === last.operationId
+        ? body
+        : null;
+    const prior = batch && batches.find((b) => b.batchId === batch.batchId);
     if (!batch || (prior && JSON.stringify(prior) !== JSON.stringify(batch))) outcome = "failed";
     else if (prior) outcome = "duplicate";
-    else if (batches.some(b => b.operationId === last.operationId && b.events.some(e => e.type === "task_complete"))
-      || batch.events.some((e,i) => e.elapsedMs > now - Number(row.consent_at_ms) + 2000 ||
-        (e.type === "task_complete" && i !== batch.events.length - 1))) outcome = "failed";
+    else if (
+      batches.some(
+        (b) => b.operationId === last.operationId && b.events.some((e) => e.type === "task_complete")
+      ) ||
+      batch.events.some(
+        (e, i) =>
+          e.elapsedMs > now - Number(row.consent_at_ms) + 2000 ||
+          (e.type === "task_complete" && i !== batch.events.length - 1)
+      )
+    )
+      outcome = "failed";
     else next = { ...visit, batches: [...batches, batch] };
-    observation = { ...common, operationId: last.operationId, request: "event_batch",
-      batchId: batch?.batchId ?? randomUUID(), outcome };
+    observation = {
+      ...common,
+      operationId: last.operationId,
+      request: "event_batch",
+      batchId: batch?.batchId ?? randomUUID(),
+      outcome,
+    };
   }
   next = { ...next, observations: [...observations, observation] };
   if (!task && !inspectVisit(next).ordered) outcome = "failed";
   if (outcome === "failed") {
     // Keep only the receipt of a rejection. The rejected payload may contain personal data.
-    next = { ...visit, observations: [...observations, { ...observation, outcome,
-      request: "event_batch", batchId: randomUUID() }] };
+    next = {
+      ...visit,
+      observations: [
+        ...observations,
+        { ...observation, outcome, request: "event_batch", batchId: randomUUID() },
+      ],
+    };
   }
-  db.prepare("UPDATE study_sessions SET visit_json=?, rejected=rejected+? WHERE session_hash=?")
-    .run(JSON.stringify(next), Number(outcome === "failed"), hash);
+  db.prepare("UPDATE study_sessions SET visit_json=?, rejected=rejected+? WHERE session_hash=?").run(
+    JSON.stringify(next),
+    Number(outcome === "failed"),
+    hash
+  );
   const { evidence } = summarizeOperation(next, observation.operationId, observation.serverSeq);
-  db.prepare("UPDATE study_operation_evidence_v1 SET evidence_json=? WHERE operation_id=?")
-    .run(JSON.stringify(evidence), observation.operationId);
+  db.prepare("UPDATE study_operation_evidence_v1 SET evidence_json=? WHERE operation_id=?").run(
+    JSON.stringify(evidence),
+    observation.operationId
+  );
   if (outcome === "failed") return reply({ error: "INVALID_BATCH" }, 400);
   return reply({ outcome, operation: next.session.operations.at(-1) });
 }
 
 export async function handleStudy(run: () => Promise<Response>) {
-  try { return await run(); }
-  catch (error) {
+  try {
+    return await run();
+  } catch (error) {
     if (error instanceof StudyError) return reply({ error: error.message }, error.status);
     return reply({ error: "STUDY_UNAVAILABLE" }, 503);
   }
@@ -146,28 +204,37 @@ export function studyRequest(request: Request, path: "sessions" | "tasks" | "eve
       const body = await readBody(request);
       if (!hasKeys(body, ["consent", "version"]) || body.consent !== true || body.version !== 1)
         throw new StudyError(400, "CONSENT_REQUIRED");
-      return withStudy(true, db => start(db, request));
+      return withStudy(true, (db) => start(db, request));
     }
     const hash = cookieHash(request);
-    if (path === "withdraw") return withStudy(false, db => {
-      const expected = request.headers.get("x-study-visit");
-      if (!db.prepare("DELETE FROM study_sessions WHERE session_hash=? AND (? IS NULL OR study_session_id=?)")
-        .run(hash,expected,expected).changes)
-        throw new StudyError(403, "SESSION_CLOSED");
-      const response = reply({ deleted: true });
-      response.headers.set("Set-Cookie", cookie(request, ""));
-      return response;
-    });
+    if (path === "withdraw")
+      return withStudy(false, (db) => {
+        const expected = request.headers.get("x-study-visit");
+        if (
+          !db
+            .prepare("DELETE FROM study_sessions WHERE session_hash=? AND (? IS NULL OR study_session_id=?)")
+            .run(hash, expected, expected).changes
+        )
+          throw new StudyError(403, "SESSION_CLOSED");
+        const response = reply({ deleted: true });
+        response.headers.set("Set-Cookie", cookie(request, ""));
+        return response;
+      });
     let body;
     try {
       body = await readBody(request, path === "events" ? 65536 : 2048);
     } catch (error) {
       // Include malformed and oversized submissions in QC without persisting the rejected body.
       if (path === "events" && error instanceof StudyError)
-        withStudy(false, db => db.prepare("UPDATE study_sessions SET rejected=rejected+1 WHERE session_hash=? AND consent_active=1 AND expires_at_ms>?")
-          .run(hash, Date.now()));
+        withStudy(false, (db) =>
+          db
+            .prepare(
+              "UPDATE study_sessions SET rejected=rejected+1 WHERE session_hash=? AND consent_active=1 AND expires_at_ms>?"
+            )
+            .run(hash, Date.now())
+        );
       throw error;
     }
-    return withStudy(false, db => record(db, hash, path === "tasks", body));
+    return withStudy(false, (db) => record(db, hash, path === "tasks", body));
   });
 }

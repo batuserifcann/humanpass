@@ -12,7 +12,16 @@ it("uses only accepted batches inside the frozen receipt window", () => {
 });
 it("distinguishes absent pointer from zero, retains keyboard timing without labels", () => {
   const result = summarizeOperation(visit, "op-002", 4);
-  expect(result.browser).toMatchObject({ meanKeyIntervalMs: 45, pointerDistance: null, missingPointer: true });
+  expect(result.browser).toMatchObject({
+    meanKeyIntervalMs: 45,
+    pointerDistance: null,
+    missingPointer: true,
+  });
   expect(result.server.meanGapMs).toBe(800);
-  expect(result.evidence.features).toEqual({ durationMs: 750, requestCount: 2, duplicateCount: 0, failedCount: 0 });
+  expect(result.evidence.features).toEqual({
+    durationMs: 750,
+    requestCount: 2,
+    duplicateCount: 0,
+    failedCount: 0,
+  });
 });
