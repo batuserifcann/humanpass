@@ -1,6 +1,6 @@
 # HumanPass · İşlem öncesi otomasyon riskinin değerlendirilmesi
 
-**P26 teknik bölüm, Can Batu.** Bu bölüm deney tasarımını, uygulanan sunucu davranışını ve tekrarlanabilir yazılım ölçümlerini kapsar. P25 katılımcı yöntemi ve P24 nicel sonuçları eklendikten sonra Üye 3 raporu birleştirecek. Teknik inceleme Üye 4’te.
+**P26 çalışma raporu · Can Batu.** Bu sürüm uygulama, [katılımcı yöntemi](study-methods.md), analiz tasarımı ve [sonuç durumunu](deney-sonuclari.md) bir araya getirir. Bilimsel sonuçlar, kurum izinleri ve bağımsız inceleme bekleniyor.
 
 ## Araştırma sorusu ve gözlem birimi
 
@@ -12,7 +12,9 @@ Köken, tarayıcının kendi beyanından çıkarılamaz. İnsan için izin ve g�
 
 ## Mimari ve zaman sınırı
 
-Sunucu, araştırma oturumunu çerezin özetiyle bulur. İstemci yalnız işlem kimliği ve gerekiyorsa oy seçeneği gönderir. Sunucu izin ve oturum süresini denetler. Mevcut araştırma API’si, birleştirilmiş kanıtı SQLite’tan okur. Öncesindeki tarayıcı toplama, kayıt ve özellik üretimi testlerde sentetik girdilerle temsil edilir.
+Sunucu, araştırma oturumunu çerezin özetiyle bulur. İstemci yalnız işlem kimliği ve gerekiyorsa oy seçeneği gönderir. Sunucu izin ve oturum süresini denetler. Mevcut araştırma API’si, birleştirilmiş kanıtı SQLite’tan okur. Yerel arayüzde açık izin sonrası tarayıcı dinleyicileri çalışır. Her görev başında sunucu işlem kimliği üretir. Sunucu geçerli olay gruplarını, tekrar ve retleri sıralar. Tek bir yazma transaction’ı ziyaret ve işlem özetini günceller. İlk HTTP regresyonu sentetik kayıtlarla çalışmaya devam eder. Ayrı tarayıcı testleri gerçek alım, karar, doğrulama ve oy API’lerini kullanır.
+
+Karar paneli yalnız açıkça etkinleştirildiğinde ve geçerli ziyaret çereziyle okunur. Ana ve kör dosyalar incelenemez. Karar ve oy sonucu ayrı gösterilir. İzni geri çekmek canlı SQLite ziyaretini bağlı işlem, doğrulama, grant ve oylarla birlikte siler. Haricî kopyaların ve model türevlerinin kaldırılması ayrıca veri sorumlusunun görevidir.
 
 Tarayıcının ziyaret başlangıcından beri geçen süresi ile sunucunun Unix zamanı farklı saatlerdir. Her ikisinin birimi milisaniyedir. Tarayıcı ve sunucu kendi artan sıra numaralarını kullanır. Bir olay, sunucu batch’i kabul etmeden değerlendirmeye giremez. İlk kararın kanıt aralığı ve son kullanma zamanı tekrar isteğinde aynı kalır. Bu kural aynı milisaniyedeki geç alımları ve karar sonrası doğrulama sonucunu dışarıda tutar.
 
@@ -61,8 +63,33 @@ Kaynak `57b500fd4ac50a6fcdbd0af9229a761f8aea6ede`. [Ölçüm betiği](../scripts
 
 İlk istek karar kaydı yazar. Tekrar, donmuş kararı okur. Bu farkı yalnız model hesaplama süresine bağlayamayız. Ağ, kullanıcı etkileşimi ve toplayıcı bu ölçümün dışında kalır. Planın 100 ms p95 ek gecikme hedefi, aynı yükte toplama açık ve kapalı karşılaştırması gerektirir. Bu hedefin geçtiği sonucuna varılamaz.
 
+### Olay alımı açık ve kapalı prova
+
+`5a4b746` sürümündeki `npm run -s measure:collection` komutu Apple M2, 16 GiB, macOS ve Node 22.20.0 üzerinde çalıştırıldı. Tek eşzamanlı istekle 20 ısınma çifti ve 100 ölçüm çifti kullanıldı. Sıra dönüşümlüydü. Bir kolda iki sentetik olay alındı, diğerinde tarayıcı olayı yoktu. İki kol da gerçek alım ve karar işleyicilerini geçici SQLite dosyasıyla kullandı.
+
+| Ölçüm | p50 (ms) | p95 (ms) |
+| --- | ---: | ---: |
+| İlk karar, olaylı | 1,681 | 3,912 |
+| İlk karar, olaysız | 1,628 | 3,800 |
+| Eşlenmiş karar süresi farkı | 0,048 | 1,000 |
+| Alım dahil eşlenmiş fark | 1,501 | 6,387 |
+
+Farklar her çift içinde alındı, ardından yüzdelikler hesaplandı. Olaysız kol yetersiz kanıt, olaylı kol ek doğrulama üretti. Bu nedenle fark, karar dalı ve alım maliyetini birlikte yansıtır. Ölçüm başka tarayıcı testlerinin de çalıştığı yerel makinede yapıldı. Ağ, DOM, yüksek eşzamanlılık ve gerçek saha yükü ölçülmedi. 100 ms hedefi için yalnız bu sentetik yükte gözlem vardır.
+
+## Deney tasarımı ve tekrar üretim
+
+G1 öncesi yalnız yazılım provası yürütülür. Köken kanıtını gözetmen veya koşucu sağlar. Sunucu olay gövdesinden etiket almaz. G1 kalite sayımında retler şema paydasında, eksik görevler ziyaret başına üç görev paydasında kalır. Pilot hataları sınıflandırma sonuçlarıyla gizlenmez.
+
+G2 veri bölümlemesinde tohum 1731’dir. Aynı kişi, controller ailesi veya oturum bölümler arasında paylaşılmaz. Görev süresi, istek sayısı, tekrar ve hata sayısı `study-v1` modeline girer. Ek klavye, hareket, tıklama, görünürlük ve sunucu zamanlama özetleri kalite analizine ayrılır. Bu seçim, mevcut risk API’siyle aynı özellik sırasını korur. Özellikle kısa, hatasız ziyaretlerde sunucu sayımları sabit kalabilir. Bu, sunucu modelinin araştırma değerini sınırlayabilir.
+
+Python işlem hattı skora uygun örneklerde medyan dönüşümü, standartlaştırma ve lojistik regresyonu her eğitim katında yeniden öğrenir. Zorunlu kanıt eksikse değer doldurup karar üretmez. Grup bazlı iki katlı çapraz doğrulamada her katta iki sınıf da aranır. Tarayıcı, sunucu ve birleşik kural karşılaştırmalarında çıkarılan kaynağın terimi sıfırlanır, ağırlıklar yeniden ölçeklenmez.
+
+Validation taraması 0,01 ile 0,99 arasında 0,01 adımlıdır. İnsan alarm hedefini (%5) sağlayan eşikler içinde otomasyon yakalamayı yükseltir. Hedef sağlanamıyorsa en düşük aşım kaydedilir. Eşitlikte daha düşük alarm ve ardından düşük eşik seçilir. Belirsizlik bandı üst sınırı düşük eşikten 0,10 yüksek ve en fazla 1’dir. Bu genişlik bir yöntem varsayımıdır. İki durumda da oy için ek doğrulama gerekir. G3 için yalnız birleşik bir politika seçilebilir.
+
+Kör testte [değerlendirici](../research/evaluate.py) veri ve seçim özetlerini denetler, kilitli karşılaştırmaları tekrar eğitmeden uygular. Test grupları model veya eşik seçmekte kullanılmaz. Örneklem, grup aralıkları ve eksik koşular [sonuç kaydında](deney-sonuclari.md) açıklanır.
+
 ## Sonuçların yorumlanması
 
 [Prova](../research/pilot-integrity-report.md) ve regresyonlar, belirlenen girişlerde yazılımın ne yaptığını gösterir. Etiketli insan ve otomasyon deneyleri olmadan yanlış alarm oranı, yakalama oranı, PR-AUC, kapsama, doğrulama terki veya cihaz grupları arasındaki farklar için sayısal iddia yoktur.
 
-P24 teslim alındığında her tabloya veri ve split manifesti özeti, özellik, model ve eşik sürümleri, çalıştırma komutu, grup sayıları ve belirsizlik aralığı bağlanmalı. P25 yönteminde izin, çekilme ve katılımcı seçim etkisi açıklanmalı. Çalışmayan ajan kolu `not_run` kalır. İnsan ile otomasyon ayrımından AI ajanını tanıma, çok hesap tespiti veya gerçek trafik kapasitesi sonucu çıkarılmamalıdır.
+P24 gerçek veri analizi tamamlandığında her tabloya veri ve split manifesti özeti, özellik, model ve eşik sürümleri, çalıştırma komutu, grup sayıları ve belirsizlik aralığı bağlanmalı. P25 yönteminde izin, çekilme ve katılımcı seçim etkisi açıklanmalı. Çalışmayan ajan kolu `not_run` kalır. İnsan ile otomasyon ayrımından AI ajanını tanıma, çok hesap tespiti veya gerçek trafik kapasitesi sonucu çıkarılmamalıdır.

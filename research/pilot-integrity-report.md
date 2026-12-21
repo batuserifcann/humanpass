@@ -36,8 +36,8 @@ npm run -s report:pilot -- --stdin < data/can-human-local.json
 - P07A girdisi `{"visits":[{"session":…,"batches":[…],"observations":[…]}]}` biçimindedir. Alanlar sırasıyla StudySession, BrowserEventBatch ve ServerObservation kullanır. Sunucu gözlemlerini kayıt sırasıyla verin. Sayım etiket istemez. P07B sorumlusu doğrulanmış her kökenin dilimini ayrı çalıştırır ve toplamla mutabakat yapar. Kökeni belirsiz kayıtlar ayrı sayılır.
 - Girişteki her gerçek başlatma, tamamlanmamış olsa da bir ziyaret olarak temsil edilir. Ham gövdesi saklanmayan retlerin sayısını P04 sayacıyla ayrıca uzlaştırın. Dosyada bulunmayan denemeleri bu komut tahmin edemez. Yinelenen oturum kimliği, hatalı zarf veya çözülemeyen bağ raporu durdurur. Kaynağı düzeltmeden satır silmeyin.
 - `batchValidity` şemaya uygun batch / sunulan batch, `visitOrder` bütünlük ve sıra denetiminden geçen ziyaret / ziyaret, `completion` görülen görev bitişi / (3 × ziyaret) oranıdır. Kısmi başlangıç sıralı olabilir. `fullyCompletedVisits` üç görevi tamamlayan ve hatasız ziyaretleri sayar. `errorVisits` aynı hatayı ziyaret başına bir kez sayar. Süreç, özet dışına kimlik çıkarmaz.
-- P08A insan dilimi için aynı nesneye ayrı `humanManifest` dizisi eklenir. Her ziyarete tam bir satır gerekir. Örnek sentetik satır `{"studySessionId":"session-001","participantCode":"person-a","visitDay":1,"consentActive":true,"evidenceRef":"ref-a"}`. Bu biçim yalnız çevrimdışı sayım içindir. İzin kaydı ile kanıtı Üye 2 doğrular. Kod kişiyi tanımlamaz. Aynı kişinin aynı gün tekrarlarında aynı 1 veya 2 gün numarasını kullanın. Alanın farklı bir gün olduğunu program belirleyemez.
-- `participants` tekil kodları, `twoCompleteDays` iki ayrı tam günü olanları sayar. `tasksOnCompleteDays` aynı kişi ve gün için en fazla üç görev sayar. Kısmi günler ve tekrarlar genel sayımlarda kalır. İnsan hedefi 10 yeni kişi, 20 ziyaret, 60 görevdir. Atanan scripted dilim ayrı girişle sayılır. Pilot katılımcıları ve kör test sonuçları bu sayımlara eklenmez.
+- P08A insan dilimi için aynı nesneye ayrı `humanManifest` dizisi eklenir. Her ziyarete tam bir satır gerekir. Örnek sentetik satır `{"studySessionId":"session-001","participantCode":"person-a","visitDay":1,"consentActive":true,"evidenceRef":"ref-a"}`. Bu biçim yalnız çevrimdışı sayım içindir. İzin kaydı ile kanıtı Can Batu doğrular. Kod kişiyi tanımlamaz. Aynı kişinin aynı gün tekrarlarında aynı 1 veya 2 gün numarasını kullanın. Alanın farklı bir gün olduğunu program belirleyemez.
+- `participants` tekil kodları, `twoCompleteDays` iki ayrı tam günü olanları sayar. `tasksOnCompleteDays` aynı kişi ve gün için en fazla üç görev sayar. Kısmi günler ve tekrarlar genel sayımlarda kalır. Ana çalışma hedefi toplam 40 yeni kişi, 80 ziyaret, 240 görevdir. Scripted botlar ayrı girişle sayılır. Pilot katılımcıları ve kör test sonuçları bu sayımlara eklenmez.
 
 ## Gerçek koşu kaydı ve G1
 
@@ -45,8 +45,8 @@ npm run -s report:pilot -- --stdin < data/can-human-local.json
 | --- | --- | --- |
 | Pilot sürümü, izin, köken ve çekilme mutabakatı | Her kapsam içi ziyaret için doğrulanmış bağ | Bekliyor |
 | Şema ve oturum sırası | Her kökende ayrı ayrı en az %95 | Bekliyor |
-| İstemci ve sunucu özellikleri | Her kökende en az %90 bulunurluk, en az 3 özellikte 3 farklı sonlu değer, iki kaynak da temsil ediliyor | Üye 3 ile P07B bekliyor |
-| Tekrar, restart, izin silme | Gerçek P03/P04/P05/P06 yolunda tekrar ve bağımsız Üye 4 kontrolü | Sentetik doğrulama mevcut |
-| Can ana veri dilimi | İnsan ve atanmış scripted sayımları, eksikler, Üye 2 kontrolü | G1 sonrası |
+| İstemci ve sunucu özellikleri | Her kökende en az %90 bulunurluk, en az 3 özellikte 3 farklı sonlu değer, iki kaynak da temsil ediliyor | Enes’in P07B incelemesi bekleniyor |
+| Tekrar, restart, izin silme | Gerçek P03/P04/P05/P06 yolunda tekrar ve Enes’in bağımsız kontrolü | Sentetik doğrulama mevcut |
+| Can Batu’nun ana veri sayımı | İnsan ve scripted bot sayımları, eksikler, Enes’in anonim toplamları kontrolü | G1 sonrası |
 
-Her koşuda veri sürümü, protokol, kod commit'i, kapsam dışı bırakma nedenleri, gerçek pay/payda ve gözden geçiren ayrı kaydedilir. Üye 3 kalite tablosunu üretir. Can ve Üye 4 sonuçları kontrol eder. Eksik girdi varsa kararı bekletin. Yetersiz sinyali eşik değiştirerek gizlemeyin.
+Her koşuda veri sürümü, protokol, kod commit'i, kapsam dışı bırakma nedenleri, gerçek pay/payda ve gözden geçiren ayrı kaydedilir. Enes kalite tablosunu üretir. Can Batu sonuçları aynı manifestten tekrar üretir. Eksik girdi varsa kararı bekletin. Yetersiz sinyali eşik değiştirerek gizlemeyin.

@@ -1,6 +1,6 @@
 # HumanPass deney protokolü v1 · P01
 
-Bu belge [ekip planındaki](ekip-gelistirme-plani.md) P01 için ortak kayıt ve yorumlama kurallarını tanımlar. Dört kişilik inceleme bekliyor. Buradaki kayıtlar sentetik örneklerdir. Risk ve örnek oy API’leri [sunucu sözleşmesini](arastirma-entegrasyonu.md) uygular. Sentetik prova, gerçek toplayıcı, öğrenilmiş model veya katılımcı akışının doğrulandığı anlamına gelmez.
+Bu belge [ekip planındaki](ekip-gelistirme-plani.md) P01 için ortak kayıt ve yorumlama kurallarını tanımlar. Can Batu ve Enes’in ortak incelemesi bekleniyor. Buradaki kayıtlar sentetik örneklerdir. Risk ve örnek oy API’leri [sunucu sözleşmesini](arastirma-entegrasyonu.md) uygular. Sentetik prova, gerçek toplayıcı, öğrenilmiş model veya katılımcı akışının doğrulandığı anlamına gelmez.
 
 ## 1. Araştırma sorusu ve kontrollü görevler
 
@@ -52,7 +52,7 @@ Sunucu `task_start` ve `event_batch` isteklerinin sırasını, zamanını ve `ac
 
 **Başlangıç varsayımı:** pointer ve scroll ayrı ayrı en fazla 10 Hz, bir batch en fazla 64 KiB, ziyaret en fazla 1 MiB UTF-8 JSON olay verisi. Sınırlar pilotta incelenecek. Tarayıcı kaydına tuş/kod, metin, parola, form içeriği, DOM seçicisi veya URL eklenmez. Araştırma verisinde ham IP, tam User-Agent, parmak izi, kamera, ses, biyometri, ekran görüntüsü, cüzdan, anahtar veya çerez bulunmaz.
 
-İnsan pilotu öncesinde danışman ve kurumun izin koşulları, saklama ve silme tarihleri P06'da yazılı netleşmelidir. Eski takvim onay sayılmaz. Varsayılan katılım 18+ gönüllüler içindir. Bilgilendirme ve açık izin öncesinde araştırma olayı veya isteği üretilmez. Durdurma toplama akışını keser. Geri çekmede ilgili kayıtlar ve türevleri silinir, etkilenen veri ve yeniden üretim paketleri sürümlenir. Üye 2 kişi–kod eşlemesini araştırma verisinden ayrı tutar. Gerçek veri Git, GitHub, CI çıktıları ve açık demoya girmez.
+İnsan pilotu öncesinde danışman ve kurumun izin koşulları, saklama ve silme tarihleri P06'da yazılı netleşmelidir. Eski takvim onay sayılmaz. Varsayılan katılım 18+ gönüllüler içindir. Bilgilendirme ve açık izin öncesinde araştırma olayı veya isteği üretilmez. Durdurma toplama akışını keser. Geri çekmede ilgili kayıtlar ve türevleri silinir, etkilenen veri ve yeniden üretim paketleri sürümlenir. Can Batu kişi–kod eşlemesini araştırma verisinden ayrı tutar. Gerçek veri Git, GitHub, CI çıktıları ve açık demoya girmez.
 
 ## 4. Köken doğrulama ve eğitim ayrımı
 
@@ -91,7 +91,7 @@ Her iki otomasyon kökeni `controllerGroupId` ile gruplanır. AI erişimi veya b
 | `op-002` | Form | 5–9 | 3–4 | `needs_verification` · `elevated_score` | 0.78 |
 | `op-003` | Oy | `null` | 5–5 | `insufficient_evidence` · `missing_browser_evidence` | `null` |
 
-Üye 2 olay sırasını, Üye 4 sunucu alımlarını, Üye 3 ayrı köken kaydını, Can kararları kontrol eder. Her üye şu soruyu bağımsız yanıtlar. **Üçüncü işlemde 10–11 numaralı olaylar ve bilinen scripted köken neden skor üretmiyor?** Olayların batch'i 6. sunucu kaydında, karar kesiminden sonra ulaştı. Köken model girdisi olamaz. Karar yetersiz kanıt olarak kalır. Dört kişinin ortak yorumu ayrıca teyit edilmelidir.
+Can Batu olay sırasını, sunucu alımlarını ve kararları kontrol eder. Enes köken kaydını ve modele giren alanları inceler. Her üye şu soruyu bağımsız yanıtlar. **Üçüncü işlemde 10–11 numaralı olaylar ve bilinen scripted köken neden skor üretmiyor?** Olayların batch'i 6. sunucu kaydında, karar kesiminden sonra ulaştı. Köken model girdisi olamaz. Karar yetersiz kanıt olarak kalır. İki bağımsız yorum karşılaştırılıp kaydedilmelidir.
 
 ## 6. Bağımsız blockchain demosu ve inceleme
 

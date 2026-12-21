@@ -10,7 +10,7 @@ export type Visit = {
 };
 
 const ms = (n: number) => Number.isSafeInteger(n) && n >= 0;
-const id = (s: string) => typeof s === "string" && s.length > 0;
+const id = (s: unknown) => typeof s === "string" && s.length > 0;
 function validEvent(event: BrowserEvent) {
   if (!event || !ms(event.seq) || !event.seq || !ms(event.elapsedMs)) return false;
   const only = (field: string) => hasKeys(event, ["seq", "elapsedMs", "type", field]);
@@ -26,7 +26,7 @@ function validEvent(event: BrowserEvent) {
   }
 }
 
-function validBatch(batch: BrowserEventBatch) {
+export function validBatch(batch: unknown): batch is BrowserEventBatch {
   return hasKeys(batch, ["schemaVersion", "studySessionId", "operationId", "batchId", "events"])
     && batch.schemaVersion === STUDY_SCHEMA_VERSION && id(batch.studySessionId) && id(batch.operationId)
     && id(batch.batchId) && Array.isArray(batch.events) && batch.events.length > 0

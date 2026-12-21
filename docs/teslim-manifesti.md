@@ -1,6 +1,6 @@
 # HumanPass · P28 teslim manifesti
 
-**Paket türü** — Can’ın araştırma sunucusu ve ortak kaynakların yerel prova paketi. Bu kayıt ekip adına final teslim, dağıtım veya gerçek deney kabulü anlamına gelmez.
+**Paket türü** — İzinli yerel laboratuvar, ortak kaynaklar, çevrimdışı analiz ve regresyonlar için kaynak paketi. Bu kayıt ekip adına final teslim, dağıtım veya gerçek deney kabulü anlamına gelmez.
 
 ## Paket üretimi ve sürüm bağı
 
@@ -15,7 +15,13 @@ Temiz Git çalışma alanında `npm run package:can` çalıştırın. Node ve Gi
 
 Dahil edilenler arasında bağımlılık kilidi, Solidity kaynağı, ABI ve boş ayarlar için `.env.example` vardır. Gerçek ortam dosyaları, yerel SQLite, deney verisi, tarayıcı izleri, ekran görüntüleri, node_modules, derleme önbelleği ve .git dahil edilmez. Kaynakta gerçek veri tutulmaması ayrıca inceleme şartıdır. Kaynak arşivinin ilk kurulumu ağ erişimi gerektirebilir.
 
-## Denetim kaydı
+## Entegre laboratuvar paketi
+
+Kaynak arşivinde GitHub Actions tanımı, laboratuvar Playwright yapılandırması, sunucu ve arayüz, [Python bağımlılıkları](../research/requirements.txt), örnek katılımcı CSV’si, analiz testleri ve [kurulum senaryosu](demo-senaryosu.md) bulunur. Sanal ortam, data dizini ve koşu günlükleri dışarıda kalır. Temiz kurulumdaki otomatik kontrolün kapsamı [kontrol listesinde](teslim-kontrol-listesi.md) yer alır.
+
+Yeni teknik çalışma [araştırma durumu](arastirma-durumu.md) üzerinden izlenir. Aşağıdaki eski paket ölçümleri yalnız ilgili sürümlere aittir. Nihai commit ve ZIP özeti, yeni paketin yanında üretilen .zip.json ve .zip.sha256 dosyalarından okunur.
+
+## Önceki denetim kaydı
 
 | Bileşen | Sürüm veya kabul koşulu |
 | --- | --- |
@@ -25,7 +31,7 @@ Dahil edilenler arasında bağımlılık kilidi, Solidity kaynağı, ABI ve boş
 | Deney sözleşmesi | Şema 1, görev 1, `study-v1`, sentetik `rules-v1` ve örnek lojistik katsayılar |
 | Otomatik kontrol | [Kontrol listesi](teslim-kontrol-listesi.md) ve `npm run check:can -- --full`. GitHub CI ve ikinci makine ayrıca doğrulanır. |
 | Gerçek veri, split ve model | G1, G2 ve P19 kararları ile onaylı sürüm özetleri bekleniyor. Veri pakete girmez. |
-| Akademik dosyalar | P26 teknik metni mevcut. Üye 3 birleşik rapor, ekip slaytları ve Üye 4 P27 demo sürümü için dosya, SHA-256 ve onay kaydı bekleniyor. |
+| Akademik dosyalar | P26 teknik metni mevcut. Güncel planda Enes model sonuçlarını, Can Batu birleşik raporu, slaytları ve P27 demosunu hazırlar. Final dosyaları, SHA-256 ve onay kaydı bekleniyor. |
 
 ## Teknik prova sonucu
 

@@ -11,20 +11,23 @@ const dir = ".sisyphus/delivery";
 const name = "humanpass-" + revision.slice(0, 12) + ".zip";
 const archive = join(dir, name);
 const roots = [
-  ".env.example", ".gitignore", ".nvmrc", "README.md", "package.json", "package-lock.json",
+  ".env.example", ".gitignore", ".nvmrc", "AGENTS.md", "README.md", "package.json", "package-lock.json",
   "tsconfig.json", "next-env.d.ts", "next.config.ts", "eslint.config.mjs", "postcss.config.mjs",
   "tailwind.config.ts", "hardhat.config.ts", "vitest.config.ts", "playwright.config.ts",
-  "playwright.research.config.ts", "app", "components", "hooks", "lib", "types", "contracts",
+  "playwright.research.config.ts", "playwright.lab.config.ts", ".github/workflows/ci.yml", "app", "components", "hooks", "lib", "types", "contracts",
   "research", "scripts", "test", "tests", "docs",
 ];
 const entries = git("ls-tree", "-r", "-z", revision, "--", ...roots).split("\0").filter(Boolean);
 const files = entries.map(entry => {
   const [meta, path] = entry.split("\t");
   if (!meta.startsWith("100644 blob ") && !meta.startsWith("100755 blob ")) throw new Error("Beklenmeyen dosya türü");
-  if (!roots.includes(path) && !/\.(ts|tsx|mjs|css|sol|md|gitkeep)$/.test(path)
-    && !["app/icon.svg", "lib/abi/HumanPass.json", "scripts/tsconfig.research.json"].includes(path)) throw new Error("Paket listesi incelenmeli: " + path);
+  if (!roots.includes(path) && !/\.(ts|tsx|mjs|css|sol|md|gitkeep|py)$/.test(path)
+    && !["research/requirements.txt", "research/participant-template.csv", "app/icon.svg", "lib/abi/HumanPass.json", "scripts/tsconfig.research.json"].includes(path)) throw new Error("Paket listesi incelenmeli: " + path);
   return path;
 });
+for (const required of ["AGENTS.md", "README.md", "docs/ekip-gelistirme-plani.md", "research/README.md"]) {
+  if (!files.includes(required)) throw new Error("Eksik ekip belgesi: " + required);
+}
 mkdirSync(dir, { recursive: true });
 git("archive", "--format=zip", "--output=" + archive, "--add-virtual-file=SOURCE_REVISION:" + revision,
   revision, "--", ...files);
