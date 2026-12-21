@@ -1,3 +1,7 @@
+# Arşiv · Kullanımdan kaldırılan izin taslağı
+
+Katılımcı daveti yapılmaz. Bu dosya etkin protokole dahil değildir.
+
 # Bilgilendirme ve gönüllü katılım taslağı
 
 **İnsan katılımına açılmadı.** Danışman ve kurum gereklilikleri, sorumlu kişi, iletişim adresi, metin sürümü ve kesin silme tarihleri yazılı olarak tamamlanmadan bu metinle davet yapılmaz.

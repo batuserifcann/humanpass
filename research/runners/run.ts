@@ -13,6 +13,9 @@ const seed = Number(process.argv[3] ?? 1);
 const agent = family === "agent";
 const model = process.env.HUMANPASS_LOCAL_MODEL;
 const runId = randomUUID();
+const benchmark = process.env.HUMANPASS_BENCH_ID;
+if (benchmark && (!/^[a-f0-9-]{36}$/.test(benchmark) || agent || process.env.HUMANPASS_G3))
+  throw new Error("invalid_benchmark");
 const lock = process.env.HUMANPASS_G3;
 const blind = reserved.some((name) => name === family) || !!lock;
 const steps: { action: string; atMs: number; usage?: Usage; value?: number }[] = [];
@@ -68,6 +71,8 @@ async function run() {
     await page.route("**/*", (route) =>
       new URL(route.request().url()).origin === origin ? route.continue() : route.abort()
     );
+    if (benchmark) await page.route(origin + "/api/research/sessions", route =>
+      route.continue({ headers: { ...route.request().headers(), "x-hp-benchmark": benchmark } }));
     page.on("response", async (r) => {
       if (r.url() === origin + "/api/research/sessions" && r.status() === 201) {
         const data = await r.json().catch(() => null);
@@ -156,7 +161,8 @@ run()
   .finally(() => {
     closeSync(fd);
     unlinkSync(mutex);
-    writeFileSync("data/runs/" + runId + ".json", JSON.stringify(record, null, 2), {
+    const output = benchmark ? "data/benchmarks/" + benchmark + "/" + family + "-" + seed : "data/runs/" + runId;
+    writeFileSync(output + ".json", JSON.stringify(record, null, 2), {
       mode: 0o600,
       flag: "wx",
     });

@@ -27,6 +27,7 @@
     "measure:risk": "ts-node -P scripts/tsconfig.research.json scripts/measure-research.ts",
     "package:can": "node scripts/package-research.mjs",
     "lab": "node scripts/lab.mjs",
+    "study:benchmark": "ts-node -P scripts/tsconfig.research.json scripts/benchmark.ts",
     "test:lab": "HUMANPASS_RESEARCH_RUN=$(node -p \"crypto.randomUUID()\") playwright test --config playwright.lab.config.ts",
     "study:run": "ts-node -P scripts/tsconfig.research.json research/runners/run.ts",
     "study:snapshot": "ts-node -P scripts/tsconfig.research.json research/snapshot.ts",

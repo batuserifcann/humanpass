@@ -4,7 +4,7 @@ Bu not [ortak protokolü](study-protocol.md) uygulayacak ekip içindir. GitHub�
 
 ## Birlikte yapılacak ilk kontrol
 
-Her üye [örnekteki üçüncü işlem](study-protocol.md#ortak-okuma-provası) için önce kendi yorumunu yazar. Can Batu tarayıcı sırasını, son alımı ve karar gerekçesini inceler. Enes köken kaydını ve model girdilerini denetler. Beklenen yorum, 6. alımın 5. sırada kesilen kararı değiştirmediğidir. Üçüncü işlemde skor `null` kalır. Sonucu ve anlaşmazlıkları inceleme kaydında belirtin. Otomatik test dört bağımsız yorum yerine geçmez.
+Her üye [örnekteki üçüncü işlem](study-protocol.md#ortak-okuma-provası) için önce kendi yorumunu yazar. Can Batu tarayıcı sırasını, son alımı ve karar gerekçesini inceler. Enes köken kaydını ve model girdilerini denetler. Beklenen yorum, 6. alımın 5. sırada kesilen kararı değiştirmediğidir. Üçüncü işlemde skor `null` kalır. Sonucu ve anlaşmazlıkları inceleme kaydında belirtin. Otomatik test iki bağımsız yorum yerine geçmez.
 
 ## Sunucu sınırları
 
@@ -14,7 +14,7 @@ Her üye [örnekteki üçüncü işlem](study-protocol.md#ortak-okuma-provası) 
 | --- | --- |
 | P04 · Can Batu | `HUMANPASS_STUDY_DB` mevcut dosyayı göstermeli. `study_sessions` içinde `study_session_id`, benzersiz `session_hash`, etkin izin için `consent_active=1` ve `expires_at_ms` gerekir. Sunucu opak `hp_study` çerezinin SHA-256 özetini kullanır. Araştırma oturum kimliği çerez değildir. |
 | P04/P09/P11 · Can Batu | `study_operation_evidence_v1` her `study_session_id` ve `operation_id` çifti için tek satır döndürür. `task_id`, `task_version=1`, `schema_version=1` ve `evidence_json` gerekir. Kanıtın bağları ve karar öncesi kesimi sağlayıcıda denetlenir. |
-| P12/P19 · Enes | `HUMANPASS_RISK_POLICY` sunucuda ayrıştırılan JSON metnidir. `version`, `mode`, `lowBelow` ve `verifyAt` zorunlu. `logistic` için `model` alanı [yükleyicinin](../lib/risk/model.ts) doğrulamasından geçer. Gerçek eşikleri validation ile seçip veri, özellik, politika ve model sürümlerini birlikte sabitleyin. |
+| P12/P19 · Enes | `HUMANPASS_RISK_POLICY` sunucuda ayrıştırılan JSON metnidir. `version`, `mode`, `lowBelow` ve `verifyAt` zorunlu. `logistic` için `model` alanı [yükleyicinin](../lib/risk/model.ts) doğrulamasından geçer. Öğrenilmiş politika yalnız sentetik testte kalır. Yerel deney sabit kuralla çalışır. |
 | P15 · Can Batu | `study_grants` içinde benzersiz `grant_hash`, `binding_hash`, tam sayı `expires_at_ms` ve başlangıçta `NULL` olan `consumed_at_ms` beklenir. Bağ yalnız sunucudaki [karardan](../lib/study/operation.ts) türetilir. Grant kısa ömürlü ve rastgele olmalı. Oturum geri çekilince grant kalıntılarını da silin. |
 | P16B · Can Batu | `study_decisions_v1` ve `study_vote_commits_v1` üzerinden karar ve işlem durumunu ayırın. Karara sonradan skor eklemeyin. Yetkisiz, başka oturuma ait veya kör gruptaki kayıtları göstermeyin. |
 
@@ -24,7 +24,7 @@ Her üye [örnekteki üçüncü işlem](study-protocol.md#ortak-okuma-provası) 
 
 `npm run lab` özel prova dosyasını ve ilk keşif politikasını seçer. İzin sonrası POST sessions gövdesi `{"consent":true,"version":1}` olur. Sunucu oturum referansı ile ayrı bir HttpOnly çerez üretir. POST tasks yalnız taskId alır ve sunucu işlem kimliği döndürür. POST events protokolün BrowserEventBatch kaydını en fazla 64 KiB olarak alır. Oturum başına 1 MiB ve 512 gözlem sınırı uygulanır. DELETE sessions bağlı kayıtları siler. Silme isteğinde X-Study-Visit zorunludur. Sunucu ziyaret kodu ile HttpOnly çerezini aynı kayıt üzerinde doğrular. Başlık eksikse 400, sekmelerdeki ziyaretler uyuşmuyorsa 403 döner. Açık görev sekmesi panele geçerken ve panelde filtre değiştirirken aynı ziyaret kodunu gönderir. Bu kod yalnızca geçerli sayfanın belleğinde tutulur.
 
-Ek doğrulama başlangıcında operationId, assessmentId ve optionId gönderilir. Doğrulama buna nonce ve ondalık sayı dizgesi olan answer ekler. İptal için nonce yeterlidir, aynı üç işlem alanı korunur. GET decisions isteği state ile filtrelenir, page sayfasında en fazla üç karar döner. İnceleme aynı ziyaret ve izinli prova veya pilot kaynağıyla sınırlıdır.
+Ek doğrulama başlangıcında operationId, assessmentId ve optionId gönderilir. Doğrulama buna nonce ve ondalık sayı dizgesi olan answer ekler. İptal için nonce yeterlidir, aynı üç işlem alanı korunur. GET decisions isteği state ile filtrelenir, page sayfasında en fazla üç karar döner. İnceleme aynı ziyaret ve izinli yerel provayla sınırlıdır.
 
 ## İstemci akışı
 
@@ -37,15 +37,6 @@ Aynı origin üzerinden `application/json` kullanın. Gövde sınırı 2048 bayt
 
 ## İnceleme sırası ve kayıt
 
-| Kartlar | Can’ın arayacağı kanıt |
-| --- | --- |
-| P04, P06, P07B | Tekrarlı alım ve silme testi, ayrı izin kaydı, her kökende G1 pay ve paydası, başarısız kayıtların korunması. |
-| P08D, P09 | Yalnız kör grup sayımı, örtüşme olmaması, sunucu saatinin ve karar öncesi pencerenin doğruluğu. |
-| P12, P19 | Eğitim dönüşümleri yalnız train verisiyle öğrenilmiş. Validation eşikleri, sabit özellik sırası ve aynı örneklerde Python/TS farkı en fazla `1e-6`. Gerçek model gelince [sentetik karşılaştırmayı](../tests/study/score.test.ts) gerçek export ile ayrıca tekrarlayın. |
-| P15, P16B, P17 | Aynı bağla iki istekten yalnız biri başarılı. Farklı oy/oturum, süre aşımı ve izin geri çekme reddediliyor. Panelde eksik kanıt gizlenmiyor. |
-| P20, P21 | Blockchain kapalı, gerçek toplayıcı ve P15 açık. Bir düşük riskli, bir ek doğrulamalı, bir eksik kanıtlı senaryoyu iki makinede deneyin. Yeniden başlatınca kayıt adedi ve gerekçeler değişmemeli. |
-| P25, P26, P28 | Sonuçların kaynak sürümleri, katılımcı sınırları, demo ve paket hash’leri eşleşiyor. Can’ın teknik metnini Enes kontrol eder. |
+Yalnız yerel `rehearsal` oturumu açılır. Eski saha veya kör ortam değişkenleriyle yeni kayıt kabul edilmez. [Otomasyon deneyi](study-methods.md) her çalışmada yeni bir kayıt alanı açar. Deney çalışanı ve sunucu aynı çalışma kimliğini kullanmalıdır. Bu kimlik dosyaları karıştırmayı önler, kimlik doğrulama amacı taşımaz.
 
-Her incelemede kart, PR, incelenen commit, komut, beklenen ve görülen sonuç, açık hata ve karar kaydedilir. Teknik inceleyen ile CODEOWNER adımlarını ayırın. İncelemesi yapılmamış bir değişiklik için onay yazmayın.
-
-Enes ücretsiz yerel ajan provasının erişim ve kullanım kaydını tutar. Gerçek koşu yapılmadıysa AI kolu `not_run` kalır. Harcama için önceden Can’ın açık onayı gerekir. Üçüncü sınıf ve ek deneylerin seçimi veri yeterliliğine bağlıdır. Eski plan tarihleri yeni başlangıç, etik onay veya dondurma kararı sayılmaz.
+İnceleme için [güncel planı](ekip-gelistirme-plani.md) ve [kontrol listesini](teslim-kontrol-listesi.md) kullanın. PR #8 için verilen istisna akademik onay değildir. Gelecek PR’lara uygulanmaz.

@@ -1,8 +1,7 @@
-# Veri işlemleri ve pilot hazırlığı
+# Yerel kayıt politikası
 
-Yerel prova insan örneklemine girmez. Yazılı kurum kararı, gözetmen, iletişim, onaylanmış [izin metni](consent-template.md), süreler ve silme sorumlusu kaydedilmeden insan toplama kapalıdır. Eski taslakta ham veri için 14 Ocak 2027, özellikler için 7 Şubat 2027 önerilmişti. Bunlar kesinleşmiş tarihler değildir.
+İnsan katılımcı daveti, kişi kodu, saha kayıtları ve katılımcı dosyaları bu kapsamda yoktur. Eski izin taslağı kullanılmaz. Sunucu yalnız yerel prova oturumları açar. Sunucuyu dışarıya yönlendirme.
 
-1. Önce sekiz gönüllü için iki ayrı gün planla. G1 geçerse pilot dışından 40 yeni kişi hedefle. Can Batu her katılımcının iki ayrı günde üçer görev yapmasını planlar. Enes’e model geliştirme için kimlik eşlemesi ve kör test verisi verilmez. Klavye ve farklı tarayıcılarla katılım olanağı tanı. Davetleri otomatik gönderme.
-2. Kişiye rastgele tek kod ver. Ad ve iletişim eşlemesini ayrı, erişimi sınırlı bir ortamda tut. İki ziyaretin sunucu referansını gözetmen bu koda bağlar. Aynı gün tekrarı ikinci gün değildir. Form alanlarına gerçek bilgi girilmez. Karma kontrolü unknown olarak say.
-3. Başarısız ve kısmi başlangıçlar da sayılır. İzin kaydı, gözlem, kod ve gün mutabakatı yap. Tarayıcı ve erişilebilirlik grupları yalnız ayrı izinli kalite tablosunda kalır. Holdout için ayrı SQLite dosyası ve kapalı inceleme kullan. Gerçek veri ve türevlerini Git, CI, yedekleme ve ekran kaydının dışında tut.
-4. Geri çekmede yeni kayıtları durdur. Kodun tüm ziyaretlerini özel eşlemede bul. Geçerli oturumu arayüzden, diğerlerini yerel silme aracıyla kaldır. Snapshot, koşu eşlemesi, türetilmiş özellik, split, model, rapor ve yedekleri envanterden bulup imha et. Kalan veriden yeni sürüm üret. Eski kilitler geçersizdir. Kişisel bilgi içermeyen işlem sayısı, tarih ve ikinci kontrolü kaydet. Otomatik silme garantisi verilmez.
+- `npm run lab` geliştirici denemesini `data/rehearsal.sqlite` içinde tutar. Açık izin öncesinde davranış kaydı yoktur. Ekrandan durdurma ve silme işlevlerini koru. Bu ziyaretler ölçüme dahil edilmez.
+- `npm run study:benchmark` her çalışmada yeni özel klasör oluşturur. Plan, SQLite ve günlükler aynı çalışmaya aittir. Bunları Git’e, sunuma, açık demoya veya kaynak ZIP’ine ekleme. Yalnız anonim toplu sonuçları, kod sürümünü ve kanıt özetini paylaş.
+- Can Batu kontrollü otomasyon kayıtlarını, Enes yerel ajan günlüklerini kendi ortamlarında tutar. Ham kanıtı saklama veya silme kararını teslim kaydına ekle. Kanıt silinirse mevcut raporun aynı ham kayıtla yeniden denetlenemeyeceğini belirt.

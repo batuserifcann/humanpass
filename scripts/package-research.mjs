@@ -18,14 +18,15 @@ const roots = [
   "research", "scripts", "test", "tests", "docs",
 ];
 const entries = git("ls-tree", "-r", "-z", revision, "--", ...roots).split("\0").filter(Boolean);
-const files = entries.map(entry => {
+const archivedForms = new Set(["research/participant-template.csv", "docs/consent-template.md"]);
+const files = entries.filter(entry => !archivedForms.has(entry.split("\t")[1])).map(entry => {
   const [meta, path] = entry.split("\t");
   if (!meta.startsWith("100644 blob ") && !meta.startsWith("100755 blob ")) throw new Error("Beklenmeyen dosya türü");
   if (!roots.includes(path) && !/\.(ts|tsx|mjs|css|sol|md|gitkeep|py)$/.test(path)
-    && !["research/requirements.txt", "research/participant-template.csv", "app/icon.svg", "lib/abi/HumanPass.json", "scripts/tsconfig.research.json"].includes(path)) throw new Error("Paket listesi incelenmeli: " + path);
+    && !["research/requirements.txt", "app/icon.svg", "lib/abi/HumanPass.json", "scripts/tsconfig.research.json"].includes(path)) throw new Error("Paket listesi incelenmeli: " + path);
   return path;
 });
-for (const required of ["AGENTS.md", "README.md", "docs/ekip-gelistirme-plani.md", "research/README.md"]) {
+for (const required of ["AGENTS.md", "README.md", "docs/ekip-gelistirme-plani.md", "research/README.md", "research/automation.ts", "scripts/benchmark.ts", "docs/study-methods.md", "docs/deney-sonuclari.md"]) {
   if (!files.includes(required)) throw new Error("Eksik ekip belgesi: " + required);
 }
 mkdirSync(dir, { recursive: true });

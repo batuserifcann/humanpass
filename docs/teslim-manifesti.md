@@ -17,7 +17,7 @@ Dahil edilenler arasında bağımlılık kilidi, Solidity kaynağı, ABI ve boş
 
 ## Entegre laboratuvar paketi
 
-Kaynak arşivinde GitHub Actions tanımı, laboratuvar Playwright yapılandırması, sunucu ve arayüz, [Python bağımlılıkları](../research/requirements.txt), örnek katılımcı CSV’si, analiz testleri ve [kurulum senaryosu](demo-senaryosu.md) bulunur. Sanal ortam, data dizini ve koşu günlükleri dışarıda kalır. Temiz kurulumdaki otomatik kontrolün kapsamı [kontrol listesinde](teslim-kontrol-listesi.md) yer alır.
+Kaynak arşivinde GitHub Actions tanımı, laboratuvar Playwright yapılandırması, sunucu ve arayüz, [Python bağımlılıkları](../research/requirements.txt), [yerel otomasyon deneyi](study-methods.md), analiz testleri ve [kurulum senaryosu](demo-senaryosu.md) bulunur. Sanal ortam, data dizini ve koşu günlükleri dışarıda kalır. Temiz kurulumdaki otomatik kontrolün kapsamı [kontrol listesinde](teslim-kontrol-listesi.md) yer alır.
 
 Yeni teknik çalışma [araştırma durumu](arastirma-durumu.md) üzerinden izlenir. Aşağıdaki eski paket ölçümleri yalnız ilgili sürümlere aittir. Nihai commit ve ZIP özeti, yeni paketin yanında üretilen .zip.json ve .zip.sha256 dosyalarından okunur.
 
@@ -51,9 +51,6 @@ Toplam 305 test yazılım davranışını denetler. Node SQLite deneysel API uya
 
 **Düzeltilen hata** — Geçersiz SQLite süreleri önceki sürümde oy yazılmasına yol açabiliyordu. `58f57cd` değişikliğiyle bozuk süre reddedildi. Üç bozulma testi, ayrı süreçlerde yarış ve tekrar testi geçti. İncelenen sentetik senaryolarda açık kritik hata kalmadı. Tam sistem kanıtı aşağıdaki koşullara bağlıdır.
 
-## Kapanış koşulları
+## Etkin teslim koşulları
 
-- P20 entegrasyonu iki ekip makinesinde çalışmalı. G3 sonrasında aynı sürümde CI ve regresyon tekrarlanmalı. Açık kritik hatalar, doğrulama komutu ve sorumlu ile kaydedilmeli.
-- Pilottaki kalite, kör değerlendirme ve ek doğrulama yükü birbirinden ayrılmalı. Her sonuç veri ve işlem sürümüne bağlanmalı. Hedef sayılar ölçüm olarak sunulamaz.
-- Katılımcı izin koşulları ve veri silme sorumluları yazılı netleşmeli. Geçmiş plan tarihleri burada taahhüt sayılmaz.
-- Son teslimde sürüm, ZIP özeti, rapor/slayt/demo özetleri, ikinci makine sonucu, açık sınırlılıklar, teslim alanı ve gerçek teslim zamanı birlikte kaydedilmeli. Bu kayıt için doğrulanmış bir teslim yok.
+[Kontrol listesi](teslim-kontrol-listesi.md) ve [ölçüm kaydı](deney-sonuclari.md) geçerlidir. Kaynak paketi katılımcı daveti veya kayıt şablonu içermez. Yeni deney üretilebilir. Eski ölçümün özel dosyaları paketten yeniden oluşturulamaz. Akademik onay ve kurum teslimi kaydı bulunmuyor.

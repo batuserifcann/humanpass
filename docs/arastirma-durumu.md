@@ -1,31 +1,15 @@
-# HumanPass teknik durum ve araştırma kabulü
+# HumanPass · Teknik durum ve teslim
 
-Başlangıç noktası `main@371a440`. Zaman çizelgesindeki eski tarihler onay sayılmaz. [Enes model ve AI ajanı çalışmalarını](../research/README.md), Can Batu diğer işleri üstlenir. [Görev planı](ekip-gelistirme-plani.md) güncel dağılımı gösterir. Bu not yerel çalışma ile bilimsel kabul arasındaki farkları izler.
+**Etkin kapsam** · Yerel otomasyon, işlem öncesi sinyaller ve ek doğrulama. İnsan pilotu iptal edildi. Katılımcı bulmak, kişi kodu tutmak, sahada veri toplamak veya insan–bot sınıflandırıcısı eğitmek yapılacaklar listesinde yok. [İş bölümü ve danışman metni](ekip-gelistirme-plani.md) geçerli.
 
-| Kart | Teknik çıktı | Açık kabul kanıtı |
+| Sorumlu | Yapılan iş | Kalan iş |
 | --- | --- | --- |
-| P01 | DTO v1 ve üç görev korunuyor | Ortak yorum ve ekip kaydı |
-| P02 | GitHub Actions, kilitli kurulum, ardışık E2E ve ayrı ML testi | GitHub’da başarılı ve kasıtlı başarısız koşu |
-| P03, P04, P06 | Açık izin, toplama, kalıcı SQLite, geri çekme, [izin taslağı](consent-template.md) | Danışman, kurum, sorumlular, tarihler, gönüllüler |
-| P05 | Dört geliştirme tarifi, kontrollü yerel karar döngüsü ve maliyet kesicisi | Gerçek model erişimi ve maliyet günlüğü. AI durumu not_run |
-| P07A/B | Sıra ve tekrar denetimi, ret paydası, köken bazlı kalite hesabı | Gerçek pilot, bağımsız tekrar ve G1 |
-| P08A–D | Özel manifest, ziyaret/gün ve izinli cihaz sayımı, ayrı kör dizin | Gerçek toplama, ret ve eksik günler, erişim ayrımı |
-| P09/P11 | Aynı kesimde çevrimiçi ve çevrimdışı özetler, eksiklik maskeleri | Pilot bulunurluğu ve özellik seçimi |
-| P10 | Grup sicili, doğrulanmış bağlar, sabit tohum ve hash denetimi | G2 veri kilidi |
-| P12/P13/P19 | Mevcut karar API’si, iki yöntem ve üç sinyal kümesi, eğitim içi grup CV, Python–TS eşliği | Gerçek eğitim, validation, hassasiyet analizi ve eşik kararı |
-| P14/P15/P17 | Oya bağlı ek kontrol, deneme sınırı, iptal ve tek kullanım | İnsan yükü ve saha sınırlılıkları |
-| P16A/B | Tek ziyaretin filtreli kararları, eksik sinyaller, oy sonucu, panel kısıtları | Ekipçe gerekçe okuma provası |
-| P18/P20–22 | Klavye, mobil emülasyon, gecikme, ağ kesintisi, süre, geri çekme, tekrar ve yarış testleri | İkinci makine, manuel erişilebilirlik, CI, main birleşimi ve G3 |
-| P23/P24 | Ayrılmış iki planner, kör kayıt kontrolü, tekrar üretim ve grup aralıkları | Görülmemiş ailelerle gerçek koşu, kör insan verisi ve sonuç kilidi |
-| P25/P26 | [Yöntem](study-methods.md), [birleşik çalışma raporu](bitirme-raporu.md), [sonuç sınırları](deney-sonuclari.md) | Nicel sonuçlar, kaynak ve akademik biçim incelemesi |
-| P27/P28 | [Yerel demo](demo-senaryosu.md), [paket](teslim-manifesti.md) ve [kontrol listesi](teslim-kontrol-listesi.md) | Bağımsız makine, final slaytları, imzalar ve kurum teslim kaydı |
+| Can Batu | P01–P04, P06, P07A, P08A/B/D. İzin, SQLite, silme ve yerel oturum sınırları. PR #8 CI geçti ve `5c252db` ile birleşti. | Yeni katılımcısız sürümü ayrı PR ve CI üzerinden doğrula. Önceki inceleme istisnası yeni PR’a taşınmaz. |
+| Can Batu | P05, P09, P11, P13–P18, P20–P22. Gerçek tarayıcı, kayıt, karar, grant, oy ve panel. [20 ziyaretin denetimi](deney-sonuclari.md) tamamlandı. | İkinci bilgisayarda kurulum ve demo. Otomatik klavye ve mobil testlerinin sınırlarını belirt. |
+| Enes | P05 ajan adaptörü ve P07B/P08C koşu kayıt altyapısı hazır. AI koşusu `not_run`. | [İlk gün rehberi](../research/README.md) ile yerel modelin seçtiği adımları, deneme sayısını, hataları ve maliyeti kaydet. |
+| Enes | P10, P12, P19 ve P24 için sentetik grup ayrımı, eğitim ve Python–TypeScript eşlik testleri mevcut. | Ajan vaka notunu ve analiz sınırlarını P26 için Can’a ilet. Gerçek iki sınıflı eğitim yapma. |
+| Can Batu | P25–P28 yöntem, sonuç, rapor, demo ve paket komutları hazır. | Kapsamı danışmana teyit ettir, Enes’in doğrulanmış çıktısını veya çalıştırılmadı kaydını ekle. Sunum provası, kurum biçimi, son sürüm ve teslim kaydını tamamla. |
 
-## Araştırma kapıları
+## Kapsam dışı kalanlar
 
-- **G1 bekliyor.** Gerçek insan ve scripted pilotunda köken başına geçerli batch ve sıralı ziyaret oranı en az %95, gerekli özellik bulunurluğu en az %90 olmalı. En az üç değişken sinyalin her birinde en az üç sonlu değer ve her iki kaynak temsil edilmeli. Tekrar, yeniden başlatma, silme ve etiket incelemesi ayrıca gerekir.
-- **G2 bekliyor.** Pilot dışındaki kişileri, tüm controller ailelerini ve rezervleri deneyden önce kaydet. Özel sunucuda hazırla. Tek bir kişinin, oturumun veya ailenin birden fazla bölüme girmesine izin verme. Test sonuçlarını geliştirme ortamına aktarma.
-- **G3 bekliyor.** Gerçek validation, model ve eşik seçimi, politika özeti, özellik sürümü, iki makinede entegrasyon ve yazılı karar olmadan kör testi açma. Sentetik birim testleri bu onayları vermez.
-
-## Sınırlar
-
-Yalnız tek Node sunucusu ve yerel SQLite hedeflenir. Kayıtların doğruluğu işletim sistemi ve gözetmen kontrollerine dayanır. Kullanıcı kendi tarayıcı sinyalini değiştirebilir. Panelde üç karar aynı oturumla sınırlıdır. Aritmetik soru otomasyona dayanıklılık veya kimlik kanıtı sunmaz. Üçüncü sınıf, gerçek web hedefleri, yeni zincir ve ücretli model çalışmaları bu uygulamaya dahil değildir.
+Eski G1 insan pilotu, G2 veri kilidi ve G3 model seçimi geçilmedi. P23 kör otomasyon ve P24 kör test analizi uygulanmadı. Ayrılmış tarifler kullanılmadı. Sentetik örnekler insan verisi değildir. Tek makinedeki ölçümden yanlış alarm, adalet, insan tespiti veya kullanıcı deneyimi sonucu çıkarılamaz. Monad demosu ayrı kalır.

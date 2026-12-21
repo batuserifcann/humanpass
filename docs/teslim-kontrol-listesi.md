@@ -36,17 +36,12 @@ npm run -s measure:collection
 
 Ek olarak [laboratuvar senaryosunu](demo-senaryosu.md) ağsız üretim provasında uygula. İzin öncesi araştırma isteği çıkmadığını, üç kararın ve tek oyun yazıldığını, panel filtresi ile geri çekmeyi doğrula. Python çıktılarını ve çiftli ölçümü ayrıca sakla. GitHub Actions iş akışı yerel çalıştırmayla doğrulanmış sayılmaz.
 
-## 3. Gerçek entegrasyon ve akademik teslim
+## 3. Katılımcısız çalışma ve akademik teslim
 
-| Kontrol | Kiminle | Kapatma kanıtı |
-| --- | --- | --- |
-| P01 ve P06 | Can Batu, Enes ve danışman | Ortak örnek yorumu, izin ve geri çekme yolu, saklama tarihleri |
-| P07A/B, P08A | Can Batu ve Enes | G1 kararı, gerçek ziyaret sayımı, ret ve eksikler, çapraz kontrol |
-| P13, P14, P20 | Can Batu ve Enes | Gerçek P04, P09/P11, P12/P19 ve P15 bağlantıları, P16/P17 kullanıcı akışı, iki makinede aynı sonuç, gecikme farkı |
-| P21 | Can Batu | Birleşik sürümde CI, temiz kurulum ve kritik hata listesi |
-| P24–P26 | Can Batu ve Enes | Kör ölçümler, sınırlılıklar, her iddia için komut ve manifest, teknik bölüm incelemesi |
-| P27–P28 | Can Batu ve Enes | Demo, slayt, rapor, dosya özetleri, ikinci makine provası ve teslim kaydı |
+- [ ] Can, 3115 portu boşken `npm run study:benchmark` çalıştırır. Raporu aynı kimlikle yeniden okur. Yeni koşuyu önceki sürümün sayılarıyla değiştirmez.
+- [ ] Can ve Enes ikinci makinede bir izinli yerel prova, bir yetersiz kanıt ve bir hatalı doğrulama örneğini inceler. İnsan verisi veya AI etiketi eklemez.
+- [ ] Enes yerel ajan gerçekte çalıştıysa model ve koşu kanıtını özetler. Aksi durumda `not_run` korunur.
+- [ ] Can kapsam değişikliği için danışman yanıtını, kurum şablonunu, kaynakları, demo ve sunumu kontrol eder. İnsan sınıflandırma başarımı veya ekip onayı varsaymaz.
+- [ ] Teslim commit’i, ZIP özeti, sınırlılıklar, kanıtların saklama kararı, teslim kanalı ve gerçek teslim zamanı kayda girer.
 
-Prova soruları için herkes birer örnekle cevap vermeli. Geç batch neden skoru değiştirmiyor? Yetersiz kanıtta işlem hangi koşulla yapılabiliyor? Test grubunu eğitimden nasıl ayırdık? On-chain proof niçin belirli bir oyu kanıtlamıyor? Gerçek katılımcı ve otomasyonlar hakkında hangi sonucu henüz söyleyemiyoruz?
-
-Can Batu izin eşlemesini, sunucu ve arşiv kopyalarını ve silme kaydını kontrol eder. Enes etkilenen geliştirme verilerini ve model sürümlerini belirler. İki kişi silme sonucunu çapraz kontrol eder. Sorumlular ve tarihler yazılı kesinleşmeden insan verisi toplamayın. Teslim tarihi, hedef kurum, sürüm ve doğrulayan kişi ancak teslim gerçekten yapıldığında kaydedilir.
+Savunmada karar kesimini, eksik kanıt ile düşük risk farkını, doğrulama sonucunun oyla bağını ve botun neden aritmetik kontrolü geçebildiğini göster. Monad demosu bağımsızdır.
