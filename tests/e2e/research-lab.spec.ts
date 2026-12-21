@@ -90,3 +90,66 @@ test("stop and withdraw before completing the first task", async ({ page }) => {
   await page.getByText("İzni geri çek ve sil").click();
   await expect(page.getByText("Ziyaret verileri silindi")).toBeVisible();
 });
+
+test("P17 · expired decision cannot be committed", async ({ page }, info) => {
+  await tasks(page);
+  await page.getByText("Oyu gönder").click();
+  const field = page.getByLabel(/kaç eder/);
+  await expect(field).toBeVisible();
+  const db = new DatabaseSync(info.config.metadata.file);
+  try {
+    db.exec("UPDATE study_decisions_v1 SET expires_at_ms=1 WHERE task_id='sample_vote'");
+    const numbers = (await field.locator("..").innerText()).match(/\d+/g)!.map(Number);
+    await field.fill(String(numbers[0] + numbers[1]));
+    await field.press("Enter");
+    await expect(page.getByText(/Kararın süresi doldu/)).toBeVisible();
+    expect(db.prepare("SELECT * FROM study_vote_commits_v1").all()).toHaveLength(0);
+  } finally {
+    db.close();
+  }
+});
+
+test("P18 · keyboard navigation with delayed requests and an interrupted commit", async ({ page }, info) => {
+  await page.route("**/api/research/tasks", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    await route.continue();
+  });
+  await page.goto("/research");
+  await page.getByRole("checkbox").focus();
+  const key = (key: string) => page.keyboard.press(key);
+  await key("Space");
+  await key("Tab");
+  await key("Enter");
+  await expect(page.getByRole("heading", { name: "Ürünü bul" })).toBeFocused();
+  await key("Tab");
+  await page.keyboard.type("M42");
+  await key("Enter");
+  await key("Tab");
+  await key("Tab");
+  await key("Enter");
+  await expect(page.getByRole("heading", { name: "Formu doldur" })).toBeFocused();
+  await key("Tab");
+  await page.keyboard.type("Mavi");
+  await key("Tab");
+  await key("2");
+  await expect(page.getByLabel("Adet")).toHaveValue("2");
+  await key("Tab");
+  await key("Enter");
+  await expect(page.getByRole("heading", { name: "Örnek oy ver" })).toBeFocused();
+  await key("Tab");
+  await key("Space");
+  await key("Tab");
+  await page.route("**/api/research/actions", (r) => r.abort());
+  await page.waitForTimeout(1050);
+  await key("Enter");
+  await expect(page.getByText(/Sonuç doğrulanamadı/)).toBeVisible();
+  const db = new DatabaseSync(info.config.metadata.file, { readOnly: true });
+  try {
+    expect(db.prepare("SELECT * FROM study_vote_commits_v1").all()).toHaveLength(0);
+    expect(String(db.prepare("SELECT visit_json FROM study_sessions").get()?.visit_json)).not.toContain(
+      '"pointer"'
+    );
+  } finally {
+    db.close();
+  }
+});
