@@ -33,13 +33,13 @@ for (const mode of ["slow","fast","missing","cancel"]) {
     const file = info.config.metadata.file;
     const errors:string[]=[];
     page.on("pageerror",e=>errors.push(e.message));
+    await tasks(page);
     if(mode==="missing") await page.route("**/api/research/events", async route=>{
       const batch=route.request().postDataJSON();
       // Remove completion in transit. The server still evaluates the actual received data.
       batch.events=batch.events.filter((e:{type:string})=>e.type!=="task_complete");
       await route.continue({postData:JSON.stringify(batch)});
     });
-    await tasks(page);
     if(mode==="slow") await page.waitForTimeout(1050);
     await page.getByText("Oyu gönder").click();
     if(mode!=="slow") {
