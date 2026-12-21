@@ -1,9 +1,11 @@
 # HumanPass · Ekip sorumlulukları
 
+**Etkin kapsam yalnız yerel otomasyon deneyidir.** İnsan pilotu, katılımcı bulma, kişi eşlemesi, saha verisi, insan–bot eğitimi ve kör test kapsam dışı. G1–G3 geçilmiş sayılmaz. Prova izni ve silme korumalarını sürdür. [Etkin planı](docs/ekip-gelistirme-plani.md) esas al.
+
 Bu projede iki kişi çalışır. Önce [güncel ekip planını](docs/ekip-gelistirme-plani.md) ve [teknik durumu](docs/arastirma-durumu.md) oku.
 
 - **Enes** model ve AI ajanı çalışmalarını yürütür. Enes’le çalışırken [model başlangıç rehberini](research/README.md) aç. P05 yerel ajanı, P07B, P08C, P10, P12, P19 ve P24 onun alanıdır. P26 için model yöntemini ve sayısal çıktıları sağlar.
-- **Can Batu** bunların dışındaki işleri yürütür. Ortak tarayıcı araçları, scripted botlar, uygulama, veri toplama, P13 risk API’si, kör veri yönetimi, P23 koşuları, raporun birleştirilmesi ve teslim Can’a aittir. Can’ın oturumunda Enes’e devredilen işleri kendiliğinden üstlenme.
+- **Can Batu** bunların dışındaki işleri yürütür. Ortak tarayıcı araçları, scripted botlar, uygulama, otomasyon kayıtları, P13 risk API’si, scripted koşular, raporun birleştirilmesi ve teslim Can’a aittir. Can’ın oturumunda Enes’e devredilen işleri kendiliğinden üstlenme.
 - Çalışan kişinin kendi Git kimliğini kullan. Can’ın dalları `can/` ile başlar. Açık talep olmadan push, PR, merge, bypass veya GitHub ayar değişikliği yapma.
 - Deney otomasyonu yalnız kontrollü HumanPass laboratuvarında çalışır. Ücretli işlem için Can’ın önceden açık onayı gerekir. Gerçek veri, yerel model ve özel günlükler Git’e girmez. G1, G2 ve G3 kararlarını varsayma.
 

@@ -1,10 +1,10 @@
 # Enes · Model ve AI ajanı
 
-**Enes, model geliştirme ve model deneyleri senin sorumluluğunda.** Can Batu uygulamayı, veri toplamayı, scripted botları, kör test ortamını ve teslimi yürütüyor. [Görev kartları](../docs/ekip-gelistirme-plani.md) iş bölümünü, [durum tablosu](../docs/arastirma-durumu.md) açık kabul koşullarını gösteriyor.
+**Enes, model geliştirme ve model deneyleri senin sorumluluğunda.** Can Batu uygulamayı, scripted botları, yerel ölçümü ve teslimi yürütüyor. [Görev kartları](../docs/ekip-gelistirme-plani.md) iş bölümünü, [durum tablosu](../docs/arastirma-durumu.md) açık kabul koşullarını gösteriyor.
 
 ## İlk gün · 22 Aralık 2026
 
-İki ayrı model işi var. **P05’te** yerel dil modeli laboratuvarda bir sonraki tarayıcı eylemini seçiyor. **P12’de** scikit-learn modeli davranış sinyallerinden otomasyon riskini hesaplıyor. İlk iş P05 provası. Gerçek verili P12 eğitimi G2’yi bekliyor.
+İki ayrı model işi var. **P05’te** yerel dil modeli laboratuvarda bir sonraki tarayıcı eylemini seçiyor. **P12’de** scikit-learn modeli davranış sinyallerinden otomasyon riskini hesaplıyor. İlk iş P05 provası. İnsan verisi toplanmayacak. P12 yalnız sentetik yazılım doğrulaması olarak kalıyor.
 
 1. **Doğru sürümü kontrol et.** Proje kökünde `research/runners/agent.ts`, `research/train.py` ve bu rehber bulunmalı. Git kullanıyorsan `git status --short --branch` ve `git log -1 --oneline` ile kaynak sürümünü doğrula. ZIP’te sürüm `SOURCE_REVISION` dosyasında. Commit’leri kendi Git kimliğinle oluştur.
 2. **Temeli doğrula.** Proje kökünde Node 22.20.0, npm 11.11.0 ve Python 3.12 kullan. İlk kurulumda ağ gerekir.
@@ -32,13 +32,8 @@ HUMANPASS_LOCAL_INFERENCE=free-offline HUMANPASS_LOCAL_MODEL='yerel-model-adi' n
 
 ## Sonraki işler
 
-| Kart | Enes’in çıktısı | Başlama koşulu |
-| --- | --- | --- |
-| P07B | [Kalite tablosu](dataset.py) ve köken bazında eksik kayıtlar | Sentetik test şimdi, gerçek kabul için izinli pilot |
-| P08C | Gerçek geliştirme ajanlarının koşu ve kullanım kaydı | G1 ve önceden ayrılan aileler |
-| P10 | [Grup bazlı ayrım](prepare.py), aynı kişi ve controller ailesinin farklı bölümlere sızmadığını gösteren testler | Sentetik test şimdi, özel ayırmayı Can yürütür |
-| P12 | [Kurallar ve lojistik regresyon](train.py), sürümlü model JSON’u ve [Python–TypeScript karşılaştırması](parity.ts) | Gerçek eğitim için G2 |
-| P19 | Tarayıcı, sunucu ve birleşik sinyallerle altı karşılaştırma, validation üzerinden gerekçeli eşik seçimi | G2 sonrasında, test verisini açmadan |
-| P24 | [Tekrar üretilebilir analiz](evaluate.py), belirsizlik aralıkları ve P26 için nicel bölüm | G3 ve Can’ın P23 koşuları sonrası |
+- P07B ve P08C için gerçek yerel ajan denemelerinin eksiklerini, hata ve kullanım sayılarını raporla. Geçerli bir çalıştırmada her eylemin model tarafından seçildiğini doğrula. Bir ajanı farklı tohumlarla çalıştırmak yeni bağımsız model aileleri oluşturmaz.
+- P10, P12 ve P19 için grup ayrımı, eğitim ve eşik seçimi yalnız sentetik test kapsamındadır. İnsan sınıfı yok. Scripted kayıtlarını insan yerine koyma, P13 için öğrenilmiş politika yayımlama.
+- P24 ve P26 için ajan ortamını ve sınırlılıkları yaz. Can’ın [ölçümündeki](../docs/study-methods.md) koşullardan farklılıkları belirt. Model gecikmesi, tarayıcı veya araç farkları açıklanmadan performans karşılaştırması yapma.
 
-[Deney protokolünü](../docs/study-protocol.md) ve [veri komutlarını](manifests/README.md) izle. Katılımcı kimliğini, controller adını veya kökeni model girdisi yapma. Kör dosyaları geliştirme dizinine alma. P13 entegrasyonu Can’da. Özellik sırasını ve sürümü değiştirmeden önce Can’la eşleştir.
+[Protokol](../docs/study-protocol.md) ve [güncel plan](../docs/ekip-gelistirme-plani.md) geçerli. İnsan pilotu, eğitim ve kör test bu teslimde yok.

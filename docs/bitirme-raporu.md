@@ -1,14 +1,12 @@
-# HumanPass · İşlem öncesi otomasyon riskinin değerlendirilmesi
+# HumanPass · Kontrollü web otomasyonlarında davranış sinyalleri ve işleme bağlı ek doğrulama
 
-**P26 çalışma raporu · Can Batu.** Bu sürüm uygulama, [katılımcı yöntemi](study-methods.md), analiz tasarımı ve [sonuç durumunu](deney-sonuclari.md) bir araya getirir. Bilimsel sonuçlar, kurum izinleri ve bağımsız inceleme bekleniyor.
+**P26 çalışma raporu · Can Batu.** [Yöntem](study-methods.md) ve [ölçüm kaydı](deney-sonuclari.md) katılımcısız yerel deneye aittir. Kapsam değişikliğinin akademik kabulü ve bağımsız tekrar henüz belgelenmedi.
 
 ## Araştırma sorusu ve gözlem birimi
 
-Aynı görevleri yapan bir insan, kurallı otomasyon ve bir modelin yönettiği ajan, işlem öncesinde hangi tarayıcı ve sunucu sinyalleriyle ayırt edilebilir? Birincil hedef insan ve otomasyon ayrımıdır. İki farklı otomasyon kaynağının aynı eylem dizisini üretebilmesi, üçlü sınıflandırmanın sınırını oluşturur.
+Sabit bir risk politikası aynı görevleri yapan dört scripted otomasyon tarifinde nasıl karar veriyor? Karar kayıtları yeniden üretilebiliyor mu? Ek doğrulama çözüldüğünde örnek oy yalnız doğru işleme bağlanmış bir yetki ile mi yazılıyor?
 
-Kontrollü ziyaret sırasıyla katalog araması, kurmaca form ve örnek oydan oluşur. Bir gözlem birimi tek bir işlem için karar anına kadar kabul edilmiş kanıttır. Bir kişinin görevleri ve tekrarlı ziyaretleri istatistiksel olarak bağımsız kabul edilmez. Ziyaretler katılımcı veya controller ailesi üzerinden tek bir veri bölümünde tutulur. Aynı controller’ın tohum veya gecikme varyantları farklı bölümlere ayrılamaz.
-
-Köken, tarayıcının kendi beyanından çıkarılamaz. İnsan için izin ve gözlem, script için sürümlü koşu kaydı, ajan için modelin gerçekten eylem seçtiğini gösteren kayıt aranır. Karışık veya doğrulanamayan kökenin etiketi `unknown` kalır. Köken, katılımcı kodu, controller kimliği, erişim bilgileri ve mutlak tarihler model girdisine dahil edilmez. [Protokol](study-protocol.md) olay düzeyindeki izin listesini ve veri silme kurallarını tanımlar.
+Her ziyaret aynı katalog araması, kurmaca form ve örnek oy görevlerini içerir. Tek işlem için karar anına kadar kabul edilmiş kanıt bir gözlemdir. Aynı tarifin tekrarlı ziyaretleri ayrı otomasyon aileleri sayılmaz. Köken, tarayıcıdan alınmaz. Koşucu kaydıyla denetlenir. Kimlik, köken, controller, erişim bilgileri ve mutlak tarihler skora girmez. [Protokol](study-protocol.md) kabul edilen olayları tanımlar.
 
 ## Mimari ve zaman sınırı
 
@@ -32,7 +30,7 @@ s = 0.6 × max(0, 1 − d / 1000) + 0.4 × (r + f) / n
 
 Ağırlıklar ve bir saniyelik referans keşif amaçlıdır. Hızlı bir insan veya bağlantı sorunu yaşayan bir katılımcı için yanlış alarm oluşabilir. Bu skor kalibre edilmiş insan ya da bot olasılığı değildir.
 
-Lojistik seçenekte eğitimde hesaplanan ortalama ve pozitif ölçekle her özellik standartlaştırılır. Katsayılarla ağırlıklandırılmış toplam ve sabit terime sigmoid uygulanır. [Yükleyici](../lib/risk/model.ts) girdi sırasını, sürümü ve katsayıların sonlu olmasını denetler. Eksik veya bozuk modelde otomatik olarak kurala geçmez. Bağımsız Python hesabı ile TypeScript sonucu iki sentetik vektörde `1e-6` tolerans içinde karşılaştırıldı. Eğitimden gelecek gerçek dışa aktarım ayrıca sınanmalıdır.
+Lojistik seçenekte eğitimde hesaplanan ortalama ve pozitif ölçekle her özellik standartlaştırılır. Katsayılarla ağırlıklandırılmış toplam ve sabit terime sigmoid uygulanır. [Yükleyici](../lib/risk/model.ts) girdi sırasını, sürümü ve katsayıların sonlu olmasını denetler. Eksik veya bozuk modelde otomatik olarak kurala geçmez. Bağımsız Python hesabı ile TypeScript sonucu iki sentetik vektörde `1e-6` tolerans içinde karşılaştırıldı. Bu deneyde öğrenilmiş model kullanılmadı.
 
 | Durum | Gerekçe | Örnek oy için sonuç |
 | --- | --- | --- |
@@ -78,18 +76,12 @@ Farklar her çift içinde alındı, ardından yüzdelikler hesaplandı. Olaysız
 
 ## Deney tasarımı ve tekrar üretim
 
-G1 öncesi yalnız yazılım provası yürütülür. Köken kanıtını gözetmen veya koşucu sağlar. Sunucu olay gövdesinden etiket almaz. G1 kalite sayımında retler şema paydasında, eksik görevler ziyaret başına üç görev paydasında kalır. Pilot hataları sınıflandırma sonuçlarıyla gizlenmez.
+Sürüm `a0709e7` üzerinde `npm run study:benchmark` ile dört tarif beşer kez çalıştırıldı. Her ziyaret için ayrı tarayıcı açıldı. Sabit tohumlar ve dönüşümlü sıra koşul öncesinde kaydedildi. Sunucu gözlemleri karar kesiminde yeniden hesaplandı. İşlem bağları ve oy için tüketilen kayıtlar karşılaştırıldı. [Deney tablosu](deney-sonuclari.md) tam sürüm, yöntem, özet ve paydaları içerir.
 
-G2 veri bölümlemesinde tohum 1731’dir. Aynı kişi, controller ailesi veya oturum bölümler arasında paylaşılmaz. Görev süresi, istek sayısı, tekrar ve hata sayısı `study-v1` modeline girer. Ek klavye, hareket, tıklama, görünürlük ve sunucu zamanlama özetleri kalite analizine ayrılır. Bu seçim, mevcut risk API’siyle aynı özellik sırasını korur. Özellikle kısa, hatasız ziyaretlerde sunucu sayımları sabit kalabilir. Bu, sunucu modelinin araştırma değerini sınırlayabilir.
-
-Python işlem hattı skora uygun örneklerde medyan dönüşümü, standartlaştırma ve lojistik regresyonu her eğitim katında yeniden öğrenir. Zorunlu kanıt eksikse değer doldurup karar üretmez. Grup bazlı iki katlı çapraz doğrulamada her katta iki sınıf da aranır. Tarayıcı, sunucu ve birleşik kural karşılaştırmalarında çıkarılan kaynağın terimi sıfırlanır, ağırlıklar yeniden ölçeklenmez.
-
-Validation taraması 0,01 ile 0,99 arasında 0,01 adımlıdır. İnsan alarm hedefini (%5) sağlayan eşikler içinde otomasyon yakalamayı yükseltir. Hedef sağlanamıyorsa en düşük aşım kaydedilir. Eşitlikte daha düşük alarm ve ardından düşük eşik seçilir. Belirsizlik bandı üst sınırı düşük eşikten 0,10 yüksek ve en fazla 1’dir. Bu genişlik bir yöntem varsayımıdır. İki durumda da oy için ek doğrulama gerekir. G3 için yalnız birleşik bir politika seçilebilir.
-
-Kör testte [değerlendirici](../research/evaluate.py) veri ve seçim özetlerini denetler, kilitli karşılaştırmaları tekrar eğitmeden uygular. Test grupları model veya eşik seçmekte kullanılmaz. Örneklem, grup aralıkları ve eksik koşular [sonuç kaydında](deney-sonuclari.md) açıklanır.
+20 ziyaretin 60 görevinde de karar `needs_verification` oldu. Tarayıcıda görev medyanı 222 ms, sunucuda görev başına istek medyanı 2 idi. Yalnız son görev oy yazdığı için 20 işlemde ek kontrol açıldı. Otomasyonlar aritmetik soruların tümünü çözdü. 20 oy kaydı da ilgili doğrulama ve tüketilmiş yetkiyle eşleşti.
 
 ## Sonuçların yorumlanması
 
-[Prova](../research/pilot-integrity-report.md) ve regresyonlar, belirlenen girişlerde yazılımın ne yaptığını gösterir. Etiketli insan ve otomasyon deneyleri olmadan yanlış alarm oranı, yakalama oranı, PR-AUC, kapsama, doğrulama terki veya cihaz grupları arasındaki farklar için sayısal iddia yoktur.
+İşleme bağlı tek kullanımlık yetki, kaydın hangi işlemde kullanılabileceğini sınırlar. Aritmetik soruyu çözme yeteneği otomasyonda da gözlendi. Bu iki bulgu birbirinden bağımsızdır. Dört tarifte karar etiketleri aynı kaldığı için bu deney tarifler arasında karar düzeyinde bir fark göstermedi.
 
-P24 gerçek veri analizi tamamlandığında her tabloya veri ve split manifesti özeti, özellik, model ve eşik sürümleri, çalıştırma komutu, grup sayıları ve belirsizlik aralığı bağlanmalı. P25 yönteminde izin, çekilme ve katılımcı seçim etkisi açıklanmalı. Çalışmayan ajan kolu `not_run` kalır. İnsan ile otomasyon ayrımından AI ajanını tanıma, çok hesap tespiti veya gerçek trafik kapasitesi sonucu çıkarılmamalıdır.
+İnsan karşılaştırma grubu bulunmadığından yanlış alarm, insan–bot ayrımı, insan yükü, erişilebilirlik ve adalet ölçülemez. Pilot, eşik optimizasyonu ve kör test yapılmadı. Python ve TypeScript eşliği sentetik yazılım testi olarak kalır. Modelin eylem seçtiği ajan kolu `not_run`. Veriler tek makine ve aynı görevlerle sınırlıdır. Bu koşullardan gerçek trafik, görülmemiş ajanlar veya kimlik doğruluğu hakkında sonuç çıkartılamaz.

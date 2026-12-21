@@ -1,20 +1,29 @@
-# Katılım ve yöntem · P25
+# P25 · Katılımcısız deney yöntemi
 
-Ana araştırmanın birimi, katalog, kurmaca form ve örnek oy görevlerindeki tek bir karar penceresidir. Bir ziyarette en fazla üç örnek bulunur. Aynı insanın tüm ziyaretleri aynı grupta kalır. Bir olay veya yeniden gönderim yeni bir insan sayılmaz.
+**Soru** · Üç kontrollü görevi aynı tarayıcıda yürüten otomasyon tarifleri ne kadar sürüyor? Sabit politika hangi kararları üretiyor ve ek kontrol gerektiren oylar geçerli bir yetkiyle mi kaydediliyor?
 
-| Aşama | Planlanan | Doğrulanmış araştırma verisi |
-| --- | --- | --- |
-| Pilot | 8 yetişkin gönüllü, iki gün, 48 görev | İnsan pilotu açılmadı |
-| Ana çalışma | Pilot dışından 40 kişi, 240 görev | G1 bekleniyor |
-| Scripted | Ana deneyde 6 aile, 216 görev | Yalnız yerel yazılım provası |
-| AI | Erişim varsa 3 yapılandırma, 90 görev | `not_run` |
+## Önceden belirlenen koşullar
 
-Hedeflerin hiçbiri ölçülmüş katılımcı sayısı değildir. Gerçek eksik ziyaret, ret veya çekilme sayısı için doğrulanmış kayıt bulunmuyor. 24–39 kişiyle ön çalışma için danışman kararı gerekir. Daha azıyla insan genellemesi yapılmaz.
+- [Koşu planı ve denetim](../research/automation.ts) dört geliştirme tarifini 11, 29, 47, 83 ve 101 tohumlarıyla eşleştirir. Her turda başlangıç tarifi döner. Dört tarif aynı araçları paylaşır. Beş tohum aynı tarifin tekrarıdır. Yirmi bağımsız otomasyon ailesi varsayılmaz.
+- [Tarifler](../research/runners/scripted.ts) sırasıyla anlamsal seçiciler, klavye ağırlıklı giriş, düğme merkezine işaretçi tıklaması ve görünür eylem listesinden seçim kullanır. Klavye tarifi tamamen klavye kullanan bir kişiyi temsil etmez. Bütün girdiler kurmacadır.
+- Her ziyarette yeni başsız Chromium, tek yerel sunucu, bir oturum ve aynı üç görev bulunur. Eşzamanlılık bir, üst sınır 30 adım ve 180 saniyedir. Yalnız `127.0.0.1:3115` hedeflenir. Araştırma oturumu yalnız prova izni sonrasında açılır. Otomasyonun kutuyu işaretlemesi insan izni sayılmaz.
+- [Sabit kural](../lib/risk/score.ts) için `rehearsal-v1` kullanılır. Skor 0,20 altında düşük risk, 0,20–0,50 arasında kararsız, 0,50 ve üzerinde yüksek risk gerekçesi üretir. Kararsız ve yüksek skor ek doğrulama ister. Eksik kanıtta skor `null` kalır. Ek doğrulama yalnız örnek oyda uygulanır.
+- Deneme sayısı 20, planlanan karar sayısı 60’tır. Kayıtsız görevler ayrıca eksik sayılır. Mevcut bir `insufficient_evidence` kararı ile hiç oluşmamış bir karar farklıdır. Süre ve istek medyanları yalnız ölçülebilen değerlerden hesaplanır. Oy ve ek doğrulama sayıları görev sayısından ayrı tutulur. Başarısız denemeler silinmez ve yenileriyle değiştirilmez.
 
-## Katılımcı işlemleri
+## Yeniden üretim
 
-[İzin taslağı](consent-template.md) ve [veri politikası](study-data-policy.md) kurum ve danışman kararı bekliyor. Arayüzdeki yerel prova izni bu kararı sağlamaz. Gözetmen izin kaydı, iki ziyaret günü ve sabit araştırma kodunu ayrı ortamda doğrular. Pseudonim eşlemesi, gözetmen notları ve isimler modelden ve repodan ayrı kalır.
+Node 22.20.0, npm 11.11.0 ve temiz çalışma dizini gerekir. Arşivde `SOURCE_REVISION` bulunmalıdır. İlk kurulumda ağ gerekir. Başka Next süreci çalıştırma. 3115 boş olmalı.
 
-Klavye, pointer ve dokunma girdileri görevleri tamamlamak için kullanılabilir. Hareket verisinin yokluğu tek başına olumsuz sınıfa yol açmaz. Görevlerin tamamlanmaması, manuel müdahale ve zaman aşımı ayrı kayıtlardır. Tarayıcı emülasyonu gerçek cihaz veya erişilebilirlik çalışması sayılmaz. Ekran okuyucu, motor beceri, okuma hızı ve sayı sorusunun yükü ayrıca insanlarla değerlendirilmelidir.
+```sh
+npm ci
+npx playwright install chromium
+npm run study:benchmark
+```
 
-Oy için ek kontrol başlama, bitiş, sonuç ve deneme sayısı karar sonrasına kaydedilir. Yarım kalan istek, sekme kapanması ve bilinçli terk aynı şey değildir. `unfinished` için neden tahmin edilmez. Süre yüzdelikleri tamamlanan kayıtlardan hesaplanır. Gerçek cihaz dağılımı ve görev yükü ölçülene kadar erişilebilirlik veya adalet başarısı iddia edilmez.
+[Komut](../scripts/benchmark.ts) üretim derlemesini alır, çalışma planını kaydeder ve yalnız loopback üzerinde Next.js başlatır. Bir deney kimliğiyle ayrılmış `data/benchmarks/<kimlik>/` altında plan, koşu günlükleri, SQLite ve `report.json` oluşur. Aynı sürümde `npm run study:benchmark -- <kimlik>` yalnız saklanan kanıtları yeniden okur. Bu komut yeni tarayıcı açmaz. Rapor, ham kayıt özeti veya sürüm farklıysa işlem hata verir. Yeni deney ayrı kimlik alır. Ham dosyaları Git’e veya teslim ZIP’ine ekleme.
+
+Her kayıt için sunucu kesimindeki olaylar yeniden özetlenir. Aynı risk motorunun kararı, işlem bağı, oy seçeneği ve gerektiğinde tüketilen grant veritabanıyla karşılaştırılır. Yanlış kaynak, oturum tekrarı, bozuk karar veya eksik günlük denetimi durdurur. Teknik olarak başarısız ama kaydedilmiş denemeler rapora dahil edilir ve komut başarısız döner. Özeti almak dosyaların kaynağını tek başına kanıtlamaz.
+
+## Yorum sınırı
+
+Ölçümler aynı sistem üzerindeki yazılım davranışını betimler. İnsan örneklemi, katılımcı kodu, kullanıcı yükü ölçümü veya doğrulanmış insan etiketi yoktur. Sentetik eğitim ve hata enjeksiyonu ayrı yazılım testleridir. Ajan denemeleri model çağrısı kanıtıyla ayrıca raporlanır. Yerel hız, ara yüz bekleme süreleri ve otomasyon araçları sonuçları etkiler. Eşikler bu deneye göre ayarlanmaz.

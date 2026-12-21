@@ -1,23 +1,26 @@
-# Deney sonuçlarının durumu
+# Yerel otomasyon ölçümü · scripted-v1
 
-**Bilimsel sonuç bekleniyor.** G1 kabulü, G2 ana veri kilidi ve G3 model seçimi yapılmadı. Aşağıdaki kayıt yazılım doğrulamasıdır. Bir kontrolün geçmesi, sınıflandırmanın doğru olduğunu göstermez.
+**20 ziyaret, 60 karar, 20 kaydedilmiş örnek oy.** Her oy ek kontrol gerektirdi ve bütün tarifler aritmetik soruyu çözdü. Bu gözlem, bir otomasyonun da doğrulamayı tamamlayabildiğini gösterir. İnsanların davranışı veya doğruluk oranı ölçülmedi.
 
-| Kanıt | Durum ve sınır |
-| --- | --- |
-| Yerel scripted prova | Dört farklı UI tarifiyle beş ziyaret, 15 görev. Kontrol edilen alım sırası ve kayıtlar tutarlıydı. Tek makinede, yerel prova politikasıyla, pilot dışında. |
-| Python / TypeScript | Yapay eğitim satırlarından üretilen birleşik tahminler için tolerans 1e-6. Gerçek eğitim dışa aktarımı yok. |
-| Model karşılaştırması | İki yöntem × üç sinyal kümesi sentetik testte çalışıyor. Bir kazanan seçilmedi. |
-| Ek kontrol | Yerel yanlış yanıt, tekrar, iptal, süre aşımı ve ağ kesintisi senaryoları var. İnsan yükü veya terk oranı ölçülmedi. |
-| İnsan ve kör otomasyon | Henüz deney yapılmadı. Gerçek AI koşusu `not_run`. Scripted–AI üçüncü sınıfı için veri yok. |
+## Yeniden üretim kaydı
 
-## Gerçek sonuç için kayıt şablonu
+- Kaynak `a0709e770bb6698c9d838fc2510880dc399cd087`, Node 22.20.0, npm 11.11.0, macOS arm64, başsız Chromium. Başlangıç 21 Aralık 2026 21:21:15 UTC.
+- [Ölçüm komutu ve yöntem](study-methods.md) · `npm run study:benchmark`. Üretim derlemesi, yerel sunucu ve yeni SQLite dosyası. Görev sürümü 1, politika `rehearsal-v1`, kural `rules-v1`, eşikler 0,20 ve 0,50. Tohumlar 11, 29, 47, 83 ve 101.
+- Plan, SQLite ve sıralı günlük özetleri üzerinden SHA-256 `75c4f6ed6856b9f3f72b32d3e246972da6bf7572ba35ebbf4933527a40967884`. Aynı kaynak ve yerel kanıtlarla çevrimdışı tekrar raporla eşleşti. Ziyaret kimlikleri, çerezler ve ham kanıt paylaşılmadı.
 
-Her tabloda ana veri sürümü ve SHA-256 özeti, grup dağılımı, öznitelik sürümü, veri toplama protokolü, kod commit’i, G2/G3 kayıtları, seçilen politikanın özeti ve tekrar üretim komutu bulunmalı. Sayıları [özel analiz](../research/manifests/README.md) çıktısından al. Eksik paydalarda sıfır yazma.
+| Tarif | Tamamlanan ziyaret | Karar | Görev medyanı (ms) | Ek kontrolle kaydedilen oy |
+| --- | ---: | ---: | ---: | ---: |
+| semantic | 5/5 | 15/15 | 222 | 5/5 |
+| keyboard | 5/5 | 15/15 | 216 | 5/5 |
+| pointer | 5/5 | 15/15 | 226 | 5/5 |
+| reactive | 5/5 | 15/15 | 222 | 5/5 |
+| Tümü | 20/20 | 60/60 | 222 | 20/20 |
 
-- Toplam beklenen görev, skorlu görev ve kapsama. Aynı kişide en az bir alarm için pay, payda ve tam binom aralığı.
-- Her sınıfta skorlu görevler içinde düşük eşiği aşma oranı. Kararsız bant, skor üretilememe ve ek kontrol gereksinimi ayrı raporlanır. İnsan yanlış alarmı, tüm ek doğrulama yükünü tek başına ifade etmez.
-- PR eğrisi alanı ve ortalama kesinlik, yalnız iki sınıf da mevcutsa. Görev düzeyinde 2.000 tekrarlı grup bootstrap aralıkları. İki bağımsız grup yoksa veya aralık tek değere çöküyorsa belirsizliği sıfır sayma.
-- Bilinen controller ile görülmemiş aileler aynı ölçüm değildir. Ana grup ayrımında test yalnız görülmemiş ailelerden oluşur. Bilinen aileler için eğitim içi grup CV verilir. Testte ayrı bilinen grup olmadığı açıkça yazılır.
-- Süre aşımı ve başarısız koşular dahil maliyet, ek kontrol yükü, süre yüzdelikleri ve cihaz kırılımları. İsteğe bağlı küçük gruplarda kimlik açıklama riskini incele. Görev veya cihazlar için genelleme sınırlarını belirt.
+Görev medyanları aramada 259,5 ms, formda 225 ms, oyda 122,5 ms olarak ölçüldü. Her görev türünde 20 gözlem vardı. Görev başına sunucu istek sayısının medyanı 2 idi. Süreler, tarayıcıdaki görev başlangıcından gönderim niyetine kadardır. Model çıkarım süresi veya sunucu gecikmesi olarak okunamaz.
 
-Gerçek test açıldıktan sonra yeniden eğitim, eşik taraması veya en iyi koşuyu seçme yoktur. Protokol hatası yeni çalışma gerektirirse gerekçeyi, eski ve yeni sürümleri ayır.
+## Kararlar ve sınırlar
+
+- 60 `needs_verification`, 0 `low_risk`, 0 `insufficient_evidence`. Eksik karar ve başarısız ziyaret yok. Yalnız son görev oy yazdığı için 20 ek kontrol yapıldı. Yeniden hesaplanan kararlar ve tüketilen yetkiler kayıtlarla eşleşti.
+- Aynı karar dört tarifte de görüldü. Bu örneklemde durum etiketi tarifleri ayırmadı. Tek sınıf, paylaşılan araçlar, beş tekrar ve tek makine genellemeyi sınırlar. Bu sonuç bir tespit doğruluğu, bot engelleme oranı veya insan olasılığı değildir.
+- Eksik kanıt, tekrar, yanlış yanıt, iptal ve ağ kesintisi ayrı regresyon senaryolarıdır. Yukarıdaki sayılara dahil edilmedi. Sentetik ML testleri de ayrı tutuldu.
+- İnsan verisi yok. AI ajanı `not_run`. Scripted kayıtları ajan gibi yorumlanamaz. İnsan yanlış alarmı, PR-AUC ve insan–bot başarımı hesaplanamaz. G1–G3 geçilmedi.

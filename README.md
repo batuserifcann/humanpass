@@ -2,15 +2,17 @@
 
 **Enes, model ve AI ajanı görevleri sende.** [İlk gün rehberini aç](research/README.md). İlk işin sentetik testleri doğrulayıp ücretsiz yerel modelle P05 ajan provasını yapmak.
 
-**Can Batu** uygulama, veri toplama, scripted botlar, risk API’si, kör testler ve teslim dahil kalan tüm işlerden sorumlu. [İki kişilik görev planı](docs/ekip-gelistirme-plani.md) · [Güncel durum](docs/arastirma-durumu.md)
+**Can Batu** uygulama, scripted botlar, kayıt bütünlüğü, risk API’si, testler ve teslimden sorumlu. [İş bölümü](docs/ekip-gelistirme-plani.md) · [Güncel durum](docs/arastirma-durumu.md)
 
-HumanPass, hackathonda geliştirilmiş bir proof-of-human demosudur. Mevcut sürüm, bir cüzdanın challenge ve imza akışından sonra Monad Testnet üzerinde kısa süreli proof almasını ve bu proof'un örnek uygulamalarda okunmasını gösterir. Güvenilir bir insan/bot/AI ajanı sınıflandırıcısı veya üretime hazır güvenlik ürünü değildir.
+Bitirme çalışması, aynı üç görevde farklı otomasyon tariflerinin hangi kararlara yol açtığını ve işleme bağlı doğrulamanın nasıl çalıştığını ölçer. İnsan katılımcı yok. İnsan–bot ayrımı, insanlarda yanlış alarm ve kullanılabilirlik hakkında sonuç çıkarılmaz. Modelin eylem seçtiği AI kolu ayrı izlenir.
 
-Bitirme projesinin [araştırma laboratuvarı](docs/demo-senaryosu.md), izinli bir ziyaretin üç görevini tarayıcı, SQLite ve risk API’si üzerinden işler. Gerçek katılımcı pilotu ve bilimsel sonuçlar bekliyor. [Başlangıç durumu](docs/mevcut-durum.md) hackathon sürümünü anlatır.
+**Tek komutla ölçüm** için temiz kurulumdan sonra `npm run study:benchmark` çalıştır. Komut boş 3115 portunda kendi yerel sunucusunu açıp kapatır. [Yöntem](docs/study-methods.md) · [Ölçülen sonuçlar](docs/deney-sonuclari.md)
+
+[Monad hackathon demosu](docs/mevcut-durum.md) bağımsız olarak korunur. Aşağıdaki laboratuvar ve otomasyon deneyi cüzdan, zincir veya harici yapay zekâ hizmeti kullanmaz.
 
 ## Laboratuvarı aç
 
-Node 22.20.0 ve npm 11.11.0 ile kurulumdan sonra `npm run lab` çalıştır ve [araştırma ekranını](http://127.0.0.1:3115/research) aç. Prova için cüzdan, blockchain anahtarı ve AI servisi gerekmez. Veriler Git dışında `data/rehearsal.sqlite` dosyasında tutulur. Yalnızca yerel deneme yap. İnsan pilotu için kurum ve danışman koşulları ayrıca sağlanmalıdır.
+Node 22.20.0 ve npm 11.11.0 ile kurulumdan sonra `npm run lab` çalıştır ve [araştırma ekranını](http://127.0.0.1:3115/research) aç. Prova için cüzdan, blockchain anahtarı ve AI servisi gerekmez. Veriler Git dışında `data/rehearsal.sqlite` dosyasında tutulur. Yalnızca yerel deneme yap. Bu ekranı katılımcılara açma.
 
 [Görev tablosu ve açık kabuller](docs/arastirma-durumu.md) · [Protokol](docs/study-protocol.md) · [Kullanıcı yöntemi](docs/study-methods.md) · [Veri ve ML komutları](research/manifests/README.md) · [Deney durumu](docs/deney-sonuclari.md)
 

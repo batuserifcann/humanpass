@@ -4,7 +4,7 @@ Bu belge [ekip planındaki](ekip-gelistirme-plani.md) P01 için ortak kayıt ve 
 
 ## 1. Araştırma sorusu ve kontrollü görevler
 
-Aynı web görevlerinde karar öncesi tarayıcı ve sunucu sinyalleri insan ile otomasyonu ne ölçüde ayırabilir? Sabit algoritmalar ve sonraki eylemi modelin seçtiği ajanlar benzer davranabilir. Kökenlerini ayrı kaydederiz, ana karşılaştırmada ikisini de otomasyon olarak ele alırız. Üç sınıfı güvenilir biçimde ayırabildiğimizi varsaymayız.
+**Etkin deney scripted-v1.** Aynı üç görevde dört yerel otomasyon tarifi hangi süreleri, sunucu istek sayılarını ve politika kararlarını üretiyor? Ek kontrol uygulanan oylarda tek kullanımlık yetki gerçekten tüketiliyor mu? [Yöntem](study-methods.md) gözlem planını tanımlar. P01 DTO ve görev sürümü değişmez. Bir modelin eylem seçtiği koşular ayrı değerlendirilir. İnsan verisi toplanmaz.
 
 Bir **ziyaret** tek tarayıcı oturumudur. Bütün kökenler aynı sırada, aynı sentetik girdilerle, aynı arayüz ve istek yoluyla görev sürümü `1`'i kullanır. Koşuculara ayrı bir kestirme yol verilmez. Tarayıcı ve cihaz dağılımı mümkün olduğunca eşleştirilir. Klavye kullanımı, yavaş ağ veya sekme değişimi tek başına otomasyon göstergesi sayılmaz.
 
@@ -50,11 +50,13 @@ Tarayıcı olaylarının ortak alanları `type`, `seq` ve `elapsedMs` ile sını
 
 Sunucu `task_start` ve `event_batch` isteklerinin sırasını, zamanını ve `accepted`, `duplicate` veya `failed` sonucunu gözlemler. `server_requests` bu kayıtlardan türetilecek sayı, aralık, tekrar ve başarısızlık sinyallerini ifade eder. Ham istek gövdesi, başlıklar ve hata metni saklanmaz.
 
-**Başlangıç varsayımı:** pointer ve scroll ayrı ayrı en fazla 10 Hz, bir batch en fazla 64 KiB, ziyaret en fazla 1 MiB UTF-8 JSON olay verisi. Sınırlar pilotta incelenecek. Tarayıcı kaydına tuş/kod, metin, parola, form içeriği, DOM seçicisi veya URL eklenmez. Araştırma verisinde ham IP, tam User-Agent, parmak izi, kamera, ses, biyometri, ekran görüntüsü, cüzdan, anahtar veya çerez bulunmaz.
+**Kayıt sınırları** pointer ve scroll ayrı ayrı en fazla 10 Hz, bir batch en fazla 64 KiB, ziyaret en fazla 1 MiB UTF-8 JSON olay verisi.  Tarayıcı kaydına tuş/kod, metin, parola, form içeriği, DOM seçicisi veya URL eklenmez. Araştırma verisinde ham IP, tam User-Agent, parmak izi, kamera, ses, biyometri, ekran görüntüsü, cüzdan, anahtar veya çerez bulunmaz.
 
-İnsan pilotu öncesinde danışman ve kurumun izin koşulları, saklama ve silme tarihleri P06'da yazılı netleşmelidir. Eski takvim onay sayılmaz. Varsayılan katılım 18+ gönüllüler içindir. Bilgilendirme ve açık izin öncesinde araştırma olayı veya isteği üretilmez. Durdurma toplama akışını keser. Geri çekmede ilgili kayıtlar ve türevleri silinir, etkilenen veri ve yeniden üretim paketleri sürümlenir. Can Batu kişi–kod eşlemesini araştırma verisinden ayrı tutar. Gerçek veri Git, GitHub, CI çıktıları ve açık demoya girmez.
+Saha kayıtları kapalıdır. Geliştirici provasında açık izin öncesinde araştırma olayı veya isteği üretilmez. Durdurma toplama akışını keser, geri çekme ziyaret kayıtlarını siler. Deney koşucusu yalnız kendi yerel prova ekranını çalıştırır. Özel dosyalar Git, CI ve açık demo dışında kalır.
 
 ## 4. Köken doğrulama ve eğitim ayrımı
+
+Aşağıda geriye uyumlu DTO’nun bütün değerleri açıklanır. Etkin ölçüm yalnız scripted koşucuları içerir. İnsan, eğitim ve kör test hükümleri arşiv kapsamındadır. G1, G2 ve G3 için kabul verilmemiştir.
 
 `evidenceRef` ayrı tutulan kanıt kaydına opak bir referanstır. Referansın varlığı tek başına doğrulama sayılmaz. Kökeni araştırmacı veya koşucu kanıtı inceleyerek atar. Tarayıcı beyanı, cüzdan, kamera, challenge veya simülatör etiketi bu amaçla kullanılamaz.
 
@@ -97,4 +99,4 @@ Can Batu olay sırasını, sunucu alımlarını ve kararları kontrol eder. Enes
 
 [Mevcut demoda](mevcut-durum.md) EIP-712 mesajı challenge ve nonce içerir. Sözleşmenin `issueHumanProof(user, duration)` çağrısı ve `HumanProofIssued(user, validUntil)` olayı ise `operationId`, `challengeId`, nonce veya istek özeti taşımaz. Sunucu imzalı oturum ile gönderdiği işlem hash'ini zincir dışında eşler. Zincir olayı tek başına belirli bir araştırma işlemini doğrulayamaz. Proof karar veya köken yerine geçmez. Legacy `validUntil` Unix saniyesi, önbellek ve challenge zamanları milisaniye olarak korunur.
 
-Ekip üç görevi, ikili araştırma hedefini, sinyal bütçesini, AI erişimi yokken izlenecek yolu ve bağımsız demo konumunu gözden geçirecek. İnsan izni ve saklama süreleri ayrıca onaylanacak. Bu belge toplama, işlem yetkilendirme, ek doğrulama veya dağıtım başlatmaz.
+Yeni kapsamın akademik kabulü henüz kaydedilmedi. Bu belge toplama, işlem yetkilendirme, ek doğrulama veya dağıtım başlatmaz.
