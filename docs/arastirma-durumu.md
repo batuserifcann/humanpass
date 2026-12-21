@@ -1,6 +1,6 @@
 # HumanPass teknik durum ve araştırma kabulü
 
-Başlangıç noktası `main@371a440`. Zaman çizelgesindeki eski tarihler onay sayılmaz. Can Batu teknik uygulamayı üstlendi. Depodaki görev kartları tarihsel plan olarak korunur. Bu not yerel çalışma ile bilimsel kabul arasındaki farkları izler.
+Başlangıç noktası `main@371a440`. Zaman çizelgesindeki eski tarihler onay sayılmaz. [Enes model ve AI ajanı çalışmalarını](../research/README.md), Can Batu diğer işleri üstlenir. [Görev planı](ekip-gelistirme-plani.md) güncel dağılımı gösterir. Bu not yerel çalışma ile bilimsel kabul arasındaki farkları izler.
 
 | Kart | Teknik çıktı | Açık kabul kanıtı |
 | --- | --- | --- |

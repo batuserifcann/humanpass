@@ -1,5 +1,9 @@
 # HumanPass
 
+**Enes, model ve AI ajanı görevleri sende.** [İlk gün rehberini aç](research/README.md). İlk işin sentetik testleri doğrulayıp ücretsiz yerel modelle P05 ajan provasını yapmak.
+
+**Can Batu** uygulama, veri toplama, scripted botlar, risk API’si, kör testler ve teslim dahil kalan tüm işlerden sorumlu. [İki kişilik görev planı](docs/ekip-gelistirme-plani.md) · [Güncel durum](docs/arastirma-durumu.md)
+
 HumanPass, hackathonda geliştirilmiş bir proof-of-human demosudur. Mevcut sürüm, bir cüzdanın challenge ve imza akışından sonra Monad Testnet üzerinde kısa süreli proof almasını ve bu proof'un örnek uygulamalarda okunmasını gösterir. Güvenilir bir insan/bot/AI ajanı sınıflandırıcısı veya üretime hazır güvenlik ürünü değildir.
 
 Bitirme projesinin [araştırma laboratuvarı](docs/demo-senaryosu.md), izinli bir ziyaretin üç görevini tarayıcı, SQLite ve risk API’si üzerinden işler. Gerçek katılımcı pilotu ve bilimsel sonuçlar bekliyor. [Başlangıç durumu](docs/mevcut-durum.md) hackathon sürümünü anlatır.
