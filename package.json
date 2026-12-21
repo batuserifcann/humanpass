@@ -31,7 +31,8 @@
     "study:run": "ts-node -P scripts/tsconfig.research.json research/runners/run.ts",
     "study:snapshot": "ts-node -P scripts/tsconfig.research.json research/snapshot.ts",
     "study:withdraw": "ts-node -P scripts/tsconfig.research.json research/withdraw.ts",
-    "test:ml": "PYTHONPATH=research python3 -m unittest discover -s research/tests -v"
+    "test:ml": "PYTHONPATH=research python3 -m unittest discover -s research/tests -v",
+    "measure:collection": "ts-node -P scripts/tsconfig.research.json scripts/measure-collection.ts"
   },
   "dependencies": {
     "@next/env": "15.5.18",
