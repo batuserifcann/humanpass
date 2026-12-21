@@ -25,7 +25,8 @@
     "report:pilot": "ts-node -P scripts/tsconfig.research.json scripts/report-pilot.ts",
     "check:can": "node scripts/check-research.mjs",
     "measure:risk": "ts-node -P scripts/tsconfig.research.json scripts/measure-research.ts",
-    "package:can": "node scripts/package-research.mjs"
+    "package:can": "node scripts/package-research.mjs",
+    "lab": "node scripts/lab.mjs"
   },
   "dependencies": {
     "@next/env": "15.5.18",
