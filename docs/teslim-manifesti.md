@@ -4,7 +4,9 @@
 
 ## Paket üretimi ve sürüm bağı
 
-Temiz Git çalışma alanında `npm run package:can` çalıştırın. Node ve Git gerekir. Betik yalnız commit edilmiş dosyalardan ZIP üretir. Çalışma dizininden klasör kopyalamaz. Paket içindeki `SOURCE_REVISION` tam commit kimliğidir. Paket kendi özetini içermez. Aynı klasördeki dış manifest ve SHA-256 dosyası ZIP’e aittir.
+Temiz Git çalışma alanında `npm run package:can` çalıştırın. Node, Git ve Info-ZIP unzip gerekir. Betik yalnız commit edilmiş dosyalardan ZIP üretir. Çalışma dizininden klasör kopyalamaz. Paket içindeki `SOURCE_REVISION` tam commit kimliğidir. Paket kendi özetini içermez. Aynı klasördeki dış manifest ve SHA-256 dosyası ZIP’e aittir.
+
+Üretim sonunda betik paketi denetler. Aynı işlemi tekrar yapmak için üretim ortamında aynı commit üzerindeyken `npm run package:can -- --verify` kullanın. Bu işlem ZIP'i değiştirmez. Depodan beklenen dosya listesini yeniden oluşturur. Yan dosyaları, ZIP bütünlüğünü, tekrarlı veya eksik girdileri ve gömülü sürümü kontrol eder. Son adımda Git'in bellekte yeniden oluşturduğu ZIP ile tüm baytları karşılaştırır. Bu denetimde 32 MiB tampon sınırı vardır. Başka bir Git veya sıkıştırma sürümünde baytlar değişebilir. Teslim alınan kopyada ayrıca bağımsız olarak kaydedilmiş SHA-256 değerine bakın. Tek başına yan dosya kaynağın kime ait olduğunu doğrulamaz.
 
 | Çıktı | Kullanım |
 | --- | --- |
@@ -12,6 +14,7 @@ Temiz Git çalışma alanında `npm run package:can` çalıştırın. Node ve Gi
 | `.zip.json` | Tam commit, ZIP adı, SHA-256 ve içerik listesi |
 | `.zip.sha256` | Dosya bütünlüğünü denetleme girdisi |
 | `.sisyphus/evidence/research-check.json` | Kontrolün çalıştığı dizinde yazılan sonuç. Paketle eşleştirmeden önce commit’i kontrol edin. |
+| `.sisyphus/evidence/checks/*.json` | Tamamlanan kontrol denemelerinin ayrı sonuçları. Hata kodu ve varsa durdurma sinyali her komutta saklanır. |
 
 Bağımlılık kilidi ve yerel laboratuvar betikleri pakete dahildir. Gerçek ortam dosyaları, yerel SQLite, deney verisi, tarayıcı izleri, ekran görüntüleri, node_modules, derleme önbelleği ve .git dahil edilmez. Kaynakta gerçek veri tutulmaması ayrıca inceleme şartıdır. Kaynak arşivinin ilk kurulumu ağ erişimi gerektirebilir.
 
@@ -20,6 +23,8 @@ Bağımlılık kilidi ve yerel laboratuvar betikleri pakete dahildir. Gerçek or
 Kaynak arşivinde GitHub Actions tanımı, laboratuvar Playwright yapılandırması, sunucu ve arayüz, [Python bağımlılıkları](../research/requirements.txt), [yerel otomasyon deneyi](study-methods.md), analiz testleri ve [kurulum senaryosu](demo-senaryosu.md) bulunur. Sanal ortam, data dizini ve koşu günlükleri dışarıda kalır. Temiz kurulumdaki otomatik kontrolün kapsamı [kontrol listesinde](teslim-kontrol-listesi.md) yer alır.
 
 Yeni teknik çalışma [araştırma durumu](arastirma-durumu.md) üzerinden izlenir. Aşağıdaki eski paket ölçümleri yalnız ilgili sürümlere aittir. Nihai commit ve ZIP özeti, yeni paketin yanında üretilen .zip.json ve .zip.sha256 dosyalarından okunur.
+
+[Savunma slaytları](savunma.md) düzenlenebilir metin olarak pakettedir. PDF, yerel test çıktıları ve aday teslim tutanağı ZIP'in dışında saklanır. ZIP'in özeti ancak üretimden sonra hesaplanabildiği için aday tutanağına tam commit, ZIP özeti, ölçüm sürümü, kanıt özeti ve testlerin çalıştığı ortamı ayrı yazın. Gerçek teslim zamanını yalnız gönderim gerçekleştiğinde kaydedin.
 
 ## Önceki denetim kaydı
 
