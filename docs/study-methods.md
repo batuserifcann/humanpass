@@ -32,6 +32,12 @@ Karar dağılımında payda kayıtlı karar sayısıdır. Kapsam için planlanan
 
 Tekrar okumada aynı sürümü kullan. Git dalı ilerlediyse kayıtla eşleşen eski kaynak paketini ayrı bir dizine aç. Kurulumdan sonra yalnız ilgili özel çalışma klasörünü yerel `data/benchmarks/` altına kopyala. Sürüm alanını elle değiştirme. İlk raporu ve başarısız denemeleri koru. Sürüm, plan, rapor veya ham kanıt uyuşmazlığında sonucu geçersiz say ve nedeni kaydet. Yeni ölçümün süreleri veya kanıt özeti öncekiyle aynı olmak zorunda değildir.
 
+## Modelin eylem seçtiği ayrı vaka
+
+[Yerel ajan](ajan-vakasi.md) aynı görevleri ve araçları kullanır. Koşucu her çağrıda görünür seçenekleri, o koşuda uygulanmış eylemleri ve varsa aritmetik soruyu yerel modele iletir. Geçersiz seçimde koşu hata verir. Scripted tarif eksik adımları tamamlamaz. Her adım için kullanım kaydı ve sıfır hizmet bedeli aranır. Araçlar kurmaca giriş değerlerini hazır sağlar. Bu tasarım serbest web gezinmesini sınamaz.
+
+Enes ilk koşuyu ve aynı tohumla tekrarı ayrı kaydetti. Önceki sürümlerin başarısız denemeleri de vaka geçmişinde duruyor. Can’ın üretim ölçümü ile Enes’in geliştirme ortamı farklı donanımlarda çalıştı. İki grubun ziyaretlerini birleştirmedik. Ajan özetindeki skorları verilen süre ve istek sayılarına göre kontrol ettik. Özel ajan kayıtlarını Can’ın bilgisayarında yeniden işlemedik.
+
 ## Yorum sınırı
 
 Ölçümler aynı sistem üzerindeki yazılım davranışını betimler. İnsan örneklemi, katılımcı kodu, kullanıcı yükü ölçümü veya doğrulanmış insan etiketi yoktur. Sentetik eğitim ve hata enjeksiyonu ayrı yazılım testleridir. Ajan denemeleri model çağrısı kanıtıyla ayrıca raporlanır. Yerel hız, ara yüz bekleme süreleri ve otomasyon araçları sonuçları etkiler. Eşikler bu deneye göre ayarlanmaz.
