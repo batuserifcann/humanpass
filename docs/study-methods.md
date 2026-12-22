@@ -24,6 +24,16 @@ npm run study:benchmark
 
 Her kayıt için sunucu kesimindeki olaylar yeniden özetlenir. Aynı risk motorunun kararı, işlem bağı, oy seçeneği ve gerektiğinde tüketilen grant veritabanıyla karşılaştırılır. Yanlış kaynak, oturum tekrarı, bozuk karar veya eksik günlük denetimi durdurur. Teknik olarak başarısız ama kaydedilmiş denemeler rapora dahil edilir ve komut başarısız döner. Özeti almak dosyaların kaynağını tek başına kanıtlamaz.
 
+## Sayım ve tekrarlama sınırları
+
+Bir tarife ait 15 görev aynı beş ziyaret içinde yer alır. Her görevin süresi tarayıcıdaki başlangıçtan gönderim niyetine kadardır. Bu süreye doğrulama sorusunu çözmek veya oy yanıtını beklemek dahil değildir. İstek sayısı karar kesimindeki görev başlangıcı ve olay gönderimi gözlemlerini kapsar. Genel medyanı, tarif medyanlarının ortalamasını almadan, gözlenen tüm görevlerden hesaplarız.
+
+Karar dağılımında payda kayıtlı karar sayısıdır. Kapsam için planlanan 60 görev esas alınır. Kayıp görev sayısı beklenenlerden kayıtlı kararlar çıkarılarak bulunur. Tamamlanma için payda 20 ziyarettir. Doğrulama gerektiren bir oyda başarılı soru kaydı ile aynı işlem bağına ait yetkinin oy anında tüketilmesi birlikte aranır. Karar sayısı, soru sayısı ve oy sayısı ayrı raporlanır.
+
+Tekrar okumada aynı sürümü kullan. Git dalı ilerlediyse kayıtla eşleşen eski kaynak paketini ayrı bir dizine aç. Kurulumdan sonra yalnız ilgili özel çalışma klasörünü yerel `data/benchmarks/` altına kopyala. Sürüm alanını elle değiştirme. İlk raporu ve başarısız denemeleri koru. Sürüm, plan, rapor veya ham kanıt uyuşmazlığında sonucu geçersiz say ve nedeni kaydet. Yeni ölçümün süreleri veya kanıt özeti öncekiyle aynı olmak zorunda değildir.
+
 ## Yorum sınırı
 
 Ölçümler aynı sistem üzerindeki yazılım davranışını betimler. İnsan örneklemi, katılımcı kodu, kullanıcı yükü ölçümü veya doğrulanmış insan etiketi yoktur. Sentetik eğitim ve hata enjeksiyonu ayrı yazılım testleridir. Ajan denemeleri model çağrısı kanıtıyla ayrıca raporlanır. Yerel hız, ara yüz bekleme süreleri ve otomasyon araçları sonuçları etkiler. Eşikler bu deneye göre ayarlanmaz.
+
+Tohumlar adımların bekleme sürelerini belirler. Tarayıcı zamanlaması ve soru içeriği değişebilir. Tariflerin başlangıç sırası dönerken ziyaret içindeki görev sırası sabittir. Ortak araçlar, kalıp girdiler ve tek makine bağımsızlığı sınırlar. Gerekçeleri görev bazında saymak betimleyici bir ek incelemedir. Nedensellik, istatistiksel üstünlük veya görülmemiş otomasyonlara ilişkin sonuç çıkarılmaz.
