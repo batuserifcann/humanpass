@@ -5,7 +5,7 @@ import { randomUUID } from "node:crypto";
 import { digest } from "@/lib/study/operation";
 import { STUDY_TASK_VERSION } from "@/lib/study/contracts";
 import { act, controllers, delay, plan, scripted, tools } from "./scripted";
-import { decide, prompt, validateChoice, type Choice, type Usage } from "./agent";
+import { createAgentSession, prompt, type Choice, type Usage } from "./agent";
 
 const origin = "http://127.0.0.1:3115";
 const family = process.argv[2] ?? "semantic";
@@ -94,6 +94,7 @@ async function run() {
     );
     const nodes = tools(page);
     const done = page.getByRole("heading", { name: "Örnek oy kaydedildi" });
+    const agentSession = createAgentSession();
     for (let i = 0; i < 30; i++) {
       signal.throwIfAborted();
       await page.waitForTimeout(delay(seed, i));
@@ -111,19 +112,28 @@ async function run() {
       const sum = menu.includes("answer")
         ? (await nodes.answer.locator("..").innerText()).match(/\d+ \+ \d+/)?.[0] ?? ""
         : "";
-      let choice: Choice;
       if (agent) {
-        const { usage, raw } = await decide(model!, menu, sum, seed, signal);
-        const step = { action: "invalid", atMs: Date.now() - started, usage };
-        steps.push(step);
-        choice = JSON.parse(raw);
-        validateChoice(choice, menu, usage);
-        Object.assign(step, {
-          action: choice.action,
-          value: choice.action === "answer" ? choice.value : undefined,
+        let step: { action: string; atMs: number; usage?: Usage; value?: number } | undefined;
+        await agentSession.step({
+          model: model!,
+          menu,
+          sum,
+          seed,
+          signal,
+          onUsage: (usage) => {
+            step = { action: "invalid", atMs: Date.now() - started, usage };
+            steps.push(step);
+          },
+          onValidated: (verified) => {
+            Object.assign(step!, {
+              action: verified.action,
+              value: verified.action === "answer" ? verified.value : undefined,
+            });
+          },
+          apply: (verified) => act(page, verified, family),
         });
       } else {
-        choice = blind
+        const choice: Choice = blind
           ? holdout(
               family,
               menu,
@@ -137,8 +147,8 @@ async function run() {
         }
         if (!menu.includes(choice.action)) throw new Error("unexpected_screen");
         steps.push({ ...choice, atMs: Date.now() - started });
+        await act(page, choice, family);
       }
-      await act(page, choice, family);
     }
     throw new Error("step_limit");
   } finally {
