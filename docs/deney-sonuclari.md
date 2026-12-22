@@ -2,7 +2,21 @@
 
 **20 ziyaret, 60 karar, 20 kaydedilmiş örnek oy.** Her oy ek kontrol gerektirdi ve bütün tarifler aritmetik soruyu çözdü. Bu gözlem, bir otomasyonun da doğrulamayı tamamlayabildiğini gösterir. İnsanların davranışı veya doğruluk oranı ölçülmedi.
 
-## 22 Aralık 2026 ölçümü
+## 22 Aralık 2026, ajan değişikliklerinden sonra scripted kontrol
+
+Can Batu, `8d27d3fb6a8153aa2f0db4ce4cee56fe1b9438b6` kaynak arşivinde 20:40:21 UTC'de yeni bir ölçüm başlattı. Yerel bağımlılıkların kopyası kullanıldı. macOS arm64, Node 22.20.0, başsız Chromium ve üretim derlemesinde `scripted-v1` planı uygulandı. Bu deneme, temiz kurulum kontrolünden ayrıdır.
+
+| Tarif | Ziyaret | Ek doğrulama kararı | Yetkiyle kaydedilen oy | Görev medyanı |
+| --- | ---: | ---: | ---: | ---: |
+| semantic | 5/5 | 15/15 | 5/5 | 243 ms |
+| keyboard | 5/5 | 15/15 | 5/5 | 220 ms |
+| pointer | 5/5 | 15/15 | 5/5 | 222 ms |
+| reactive | 5/5 | 15/15 | 5/5 | 212 ms |
+| Tümü | 20/20 | 60/60 | 20/20 | 223 ms |
+
+Kararları, işlem bağlarını ve raporu aynı kayıttan yeniden hesapladık. Kanıt SHA-256 değeri iki okumada da `61af547c20d52b0a5797dfc94f4acc99492a1e5bb1d2023e816a0cc526ced945` oldu. Enes’in aynı kaynak sürümünde farklı bir bilgisayarda bildirdiği [iki yerel ajan koşusu](ajan-vakasi.md) bu tabloya dahil değildir.
+
+## 22 Aralık 2026, raporun temel ölçümü
 
 Kaynak `46a01738e872309a632d6fcc562ba1fa985f1470`, başlangıç 09:57:35 UTC. Apple M2, 16 GiB, macOS arm64, Node 22.20.0, npm 11.11.0 ve başsız Chromium 148.0.7778.96. [Üretim koşusu ve yeniden okuma](study-methods.md) aynı makinede başarıyla bitti. Kaynak ZIP'i yeni bir alt dizine açıldı ve bağımlılıklar `npm ci` ile kuruldu. Next.js üst dizindeki kilit dosyasını da algıladı. Bu koşu bağımsız kurulum kanıtı olarak kullanılmadı.
 
@@ -50,4 +64,4 @@ Görev medyanları aramada 259,5 ms, formda 225 ms, oyda 122,5 ms olarak ölçü
 - 60 `needs_verification`, 0 `low_risk`, 0 `insufficient_evidence`. Eksik karar ve başarısız ziyaret yok. Yalnız son görev oy yazdığı için 20 ek kontrol yapıldı. Yeniden hesaplanan kararlar ve tüketilen yetkiler kayıtlarla eşleşti.
 - Aynı karar dört tarifte de görüldü. Bu örneklemde durum etiketi tarifleri ayırmadı. Tek sınıf, paylaşılan araçlar, beş tekrar ve tek makine genellemeyi sınırlar. Bu sonuç bir tespit doğruluğu, bot engelleme oranı veya insan olasılığı değildir.
 - Eksik kanıt, tekrar, yanlış yanıt, iptal ve ağ kesintisi ayrı regresyon senaryolarıdır. Yukarıdaki sayılara dahil edilmedi. Sentetik ML testleri de ayrı tutuldu.
-- İnsan verisi yok. AI ajanı `not_run`. Scripted kayıtları ajan gibi yorumlanamaz. İnsan yanlış alarmı, PR-AUC ve insan–bot başarımı hesaplanamaz. G1–G3 geçilmedi.
+- Bu eski ölçümde ajan durumu `not_run` idi. İnsan verisi yok. Scripted kayıtları ajan gibi yorumlanamaz. G1–G3 geçilmedi. İnsan yanlış alarmı, PR-AUC ve insan–bot başarımı hesaplanamaz.

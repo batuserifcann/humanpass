@@ -6,6 +6,8 @@
 
 22 Aralık 2026 tarihinde dört otomasyon tarifi aynı üç görevi beşer kez tamamladı. Sunucu 60 görevin tamamında ek doğrulama kararı verdi. Bu karar yalnız örnek oyda soru açtı. Otomasyonlar 20 soruyu da çözdü. Aynı kanıtı yeniden okuduğumuzda her oy için ilgili işleme bağlı, tüketilmiş bir yetki bulduk. Sonuçlar, işlemin geçerli bir yetkiyle kayda girdiğini gösteriyor. Soruyu geçenin insan olduğu sonucuna varamıyoruz.
 
+Enes’in ayrıca bildirdiği iki yerel ajan koşusunda sunucu altı görevi düşük riskli buldu ve iki oyu soru açmadan kaydetti. Bu gözlem, düşük risk kararının da otomasyonla uyumlu olduğunu gösteriyor.
+
 ## Araştırma sorusu ve gözlem birimi
 
 Sabit bir risk politikası aynı görevleri yapan dört scripted otomasyon tarifinde nasıl karar veriyor? Karar kayıtları yeniden üretilebiliyor mu? Ek doğrulama çözüldüğünde örnek oy yalnız doğru işleme bağlanmış bir yetki ile mi yazılıyor?
@@ -105,15 +107,23 @@ Tarayıcıda 60 görevin süre medyanı 225 ms, sunucuda görev başına istek m
 
 Kararların 39'u kararsız, 21'i yüksek skor gerekçesi taşıdı. Her oy yüksek banttaydı. Katalog araması ve form adımlarının toplam 40 kararından yalnız biri yüksek banttaydı. Sabit görev sırası ile görevlerin farklı etkileşim süreleri birbirine karıştığı için bu ayrımı otomasyon tarifine bağlayamıyoruz.
 
+## Yerel dil modeliyle iki ziyaret
+
+`8d27d3f` sürümünde dört scripted tarifi yeniden çalıştırdık. Yirmi ziyaretin 60 kararında da ek doğrulama gerekti. Görev süresi medyanı 223 ms idi. Enes aynı sürümde yerel Qwen2.5 7B modelinin eylem seçtiği iki ayrı ziyareti tohum 11 ile tamamladı. Bildirilen toplam süreler 14 290 ve 14 379 ms idi. Her ziyarette 10 model çağrısı, üç tamamlanmış görev ve bir oy vardı.
+
+Enes’in özetindeki altı görev 1 713–2 839 ms sürdü. Her birinde iki istek vardı. Hata ve tekrar olmadığı için süre ve istek bileşenlerinin ikisi de sıfırdı. Bu girdiler bildirilen altı düşük risk kararıyla tutarlı. Oylar doğrudan kaydedildi. Ajanın aritmetik soruyu çözüp çözemeyeceğini bu iki ziyaretten öğrenemiyoruz.
+
+İlk sürümde iki koşu adım sınırında, bir ara deneme de geçersiz araç seçiminde durdu. [Vaka tablosu](ajan-vakasi.md) yedi denemeyi sürüm bazında ayırıyor. Geliştirme sunucusu ve donanım farklıydı. Adımlar arasında geçen sürede tarayıcı ve yerel ağ işlemleri de var. Bu nedenle farkı yalnız model gecikmesine bağlayamayız.
+
 ## Sonuçların yorumlanması
 
 İşleme bağlı tek kullanımlık yetki, kaydın hangi işlemde kullanılabileceğini sınırlar. Aritmetik soruyu çözme yeteneği otomasyonda da gözlendi. Bu iki bulgu birbirinden bağımsızdır. Dört tarifte karar etiketleri aynı kaldığı için bu deney tarifler arasında karar düzeyinde bir fark göstermedi.
 
-İnsan karşılaştırma grubu bulunmadığından yanlış alarm, insan–bot ayrımı, insan yükü, erişilebilirlik ve adalet ölçülemez. Pilot, eşik optimizasyonu ve kör test yapılmadı. Python ve TypeScript eşliği sentetik yazılım testi olarak kalır. Modelin eylem seçtiği ajan kolu `not_run`. Veriler tek makine ve aynı görevlerle sınırlıdır. Bu koşullardan gerçek trafik, görülmemiş ajanlar veya kimlik doğruluğu hakkında sonuç çıkartılamaz.
+İnsan karşılaştırma grubu bulunmadığından yanlış alarm, insan–bot ayrımı, insan yükü, erişilebilirlik ve adalet ölçülemez. Pilot, eşik optimizasyonu ve kör test yapılmadı. Python ve TypeScript eşliği sentetik yazılım testi olarak kalır. Her deney kendi makinesinde aynı görevlerle sınırlıdır. Tek model ve aynı tohumla iki başarı, genel tekrarlanabilirlik veya gerçek trafik hakkında sonuç vermiyor.
 
 ## Kanıtlar ve teknik kaynaklar
 
 - [Denetim kodu](../research/automation.ts) ile [ölçüm komutu](../scripts/benchmark.ts) gözlem sayısını, karar karşılaştırmasını ve rapor özetini tanımlar. Ham kayıtlar yerel kaldığı için kaynak paketini alan biri yeni bir ölçüm yapabilir. Yayımlanan özeti tek başına kullanarak aynı kayıtları yeniden denetleyemez.
 - [SQLite işlem belgeleri, bölüm 2.2](https://www.sqlite.org/lang_transaction.html#deferred_immediate_and_exclusive_transactions) yazma işlemine başlarken kilit çakışması olasılığını açıklar. [İki süreçli regresyon](../tests/api/research-restart.test.ts) uygulamanın aynı oyu tekrarlama davranışını sınar.
 - [Playwright cihaz emülasyonu](https://playwright.dev/docs/emulation) ekran ve dokunma özelliklerini taklit eder. [Tarayıcı testleri](../tests/e2e/research-lab.spec.ts) seçili klavye, odak, filtre ve silme akışlarını sınar. Gerçek telefonda kullanım, ekran okuyucu değerlendirmesi ve ikinci bilgisayar provası ayrıca kanıt gerektirir.
-- Enes'in modelin seçtiği adımları gösteren doğrulanabilir koşu kaydı henüz yok. [Devir ölçütleri](../research/README.md#can-batuya-teslim) karşılanırsa ajan bulguları, hatalar ve maliyetleri ayrı bir vaka olarak ele alınabilir. Kod geliştirmede kullanılan araçlar deney gözlemlerine girmez.
+- [Enes’in anonim özeti](ajan-vakasi.md) ve [devir ölçütleri](../research/README.md#can-batuya-teslim) model çağrılarının ve görevlerin dayanağını açıklar. Ajan günlükleri Enes’te kaldı. Can özetin kuralla tutarlılığını kontrol etti. Kod geliştirmede kullanılan araçlar deney gözlemlerine girmez.

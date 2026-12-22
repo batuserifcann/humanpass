@@ -6,11 +6,11 @@
 | --- | --- | --- |
 | Can Batu | P01–P04, P06, P07A, P08A/B/D. İzin, SQLite, silme ve yerel oturum sınırları. PR #10 ile `46a0173` üzerinde eski demo kaldırıldı. Ana adres araştırma ekranına gider. | Yeni sürümlerin CI sonucunu ayrıca doğrula. Önceki inceleme istisnası yeni PR’a taşınmaz. |
 | Can Batu | P05, P09, P11, P13–P18, P20–P22. Gerçek tarayıcı, kayıt, karar, grant, oy ve panel. [20 ziyaretin denetimi](deney-sonuclari.md) tamamlandı. | İkinci bilgisayarda kurulum ve demo. Mobil emülasyon ve seçili klavye testleri insan deneyimini ölçmez. |
-| Enes | P05 ajan adaptörü ve P07B/P08C koşu kayıt altyapısı hazır. AI koşusu `not_run`. | [İlk gün rehberi](../research/README.md) ile yerel modelin seçtiği adımları, deneme sayısını, hataları ve maliyeti kaydet. |
-| Enes | P10, P12, P19 ve P24 için sentetik grup ayrımı, eğitim ve Python–TypeScript eşlik testleri mevcut. | Ajan vaka notunu ve analiz sınırlarını P26 için Can’a ilet. Gerçek iki sınıflı eğitim yapma. |
+| Enes | P05, P07B ve P08C. [PR #13](https://github.com/batuserifcann/humanpass/pull/13) ile koşuya özel geçmiş ve yanıt tekrarı eklendi. Enes, `8d27d3f` üzerinde iki tamamlanmış koşu bildirdi. | Özel kayıtları yerel tut. Model çağrıları Can’ın bilgisayarında tekrarlanmadı. |
+| Enes | P10, P12 ve P19 sentetik testlerle sınırlı. P24 için [vaka ve sınırlılıklar](ajan-vakasi.md) P26’ya aktarıldı. | Ortak incelemede kökenin skor girdisi olmadığını denetle. |
 | Can Batu | P25. [Yöntem](study-methods.md) ve [22 Aralık ölçümü](deney-sonuclari.md) hazır. `46a0173` üzerinde 20/20 ziyaret, 60/60 karar ve 20 oy. Aynı kaydın yeniden denetimi eşleşti. | Farklı bilgisayardaki tekrarı ayrı raporla. Yeni denemelere önceki süreleri taşıma. |
-| Can Batu | P26. [Teknik rapor](bitirme-raporu.md) karar gerekçelerini, sentetik gecikmeleri ve yöntem sınırlarını ayırıyor. Ajan kolu `not_run`. | Danışmanın kapsam yanıtı ve kurum biçimi bekleniyor. Enes'in doğrulanmış vaka özetini veya çalışmama nedenini ayrı ekle. |
-| Can Batu | P27. [Dokuz slayt](savunma.md), konuşmacı notları ve [üretim provası](demo-senaryosu.md) hazır. | Gerçek sunum süresini ölç, ikinci cihazda ortak demoyu ve çevrimdışı gösterimi kaydet. |
+| Can Batu | P26. [Teknik rapor](bitirme-raporu.md) ayrı ajan vakasını ve `8d27d3f` scripted kontrolünü içeriyor. Aynı scripted kayıtla yeniden denetim eşleşti. | Danışmanın kapsam yanıtı ve kurum biçimi bekleniyor. |
+| Can Batu | P27. [On slayt](savunma.md), konuşmacı notları ve [üretim provası](demo-senaryosu.md) hazır. | Gerçek sunum süresini ölç, ikinci cihazda ortak demoyu ve çevrimdışı gösterimi kaydet. |
 | Can Batu | P28. [Paket doğrulaması](teslim-manifesti.md) ve deneme geçmişi mevcut. Adayın tam sürümü ve özeti ZIP'in yanında tutulur. | [Kontrol listesini](teslim-kontrol-listesi.md) aday başına uygula. Nihai sürüm, saklama kararı, kanal ve gerçek teslim zamanı açık. |
 
 ## 22 Aralık üretim provası

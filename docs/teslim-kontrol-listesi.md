@@ -43,8 +43,23 @@ Ek olarak [laboratuvar senaryosunu](demo-senaryosu.md) ağsız üretim provasın
 
 - [ ] Can, 3115 portu boşken `npm run study:benchmark` çalıştırır. Raporu aynı kimlikle yeniden okur. Yeni koşuyu önceki sürümün sayılarıyla değiştirmez.
 - [ ] Can ve Enes ikinci makinede bir izinli yerel prova, bir yetersiz kanıt ve bir hatalı doğrulama örneğini inceler. İnsan verisi veya AI etiketi eklemez.
-- [ ] Enes yerel ajan gerçekte çalıştıysa model ve koşu kanıtını özetler. Aksi durumda `not_run` korunur.
+- [x] Enes `8d27d3f` üzerindeki iki koşuyu ve önceki denemeleri [anonim vaka kaydı](ajan-vakasi.md) için iletti. Bu işaret yalnız bu sürümün özetini kapsar. Aday ZIP üzerinde yeni bir model koşusu anlamına gelmez.
 - [ ] Can kapsam değişikliği için danışman yanıtını, kurum şablonunu, kaynakları, demo ve sunumu kontrol eder. İnsan sınıflandırma başarımı veya ekip onayı varsaymaz.
 - [ ] Teslim commit’i, ZIP özeti, sınırlılıklar, kanıtların saklama kararı, teslim kanalı ve gerçek teslim zamanı kayda girer.
 
 Savunmada karar kesimini, eksik kanıt ile düşük risk farkını, doğrulama sonucunun oyla bağını ve botun neden aritmetik kontrolü geçebildiğini göster.
+
+## 4. İkinci bilgisayarda ortak prova tutanağı
+
+Bu tabloyu paket dışında kopyalayın. Her gözlemi gerçekleştiği sırada yazın. Önceki Windows ajan denemeleri ile aynı makinede açılan temiz dizin bu kontrolü karşılamaz.
+
+| Kontrol | Kayda girecek gözlem | Sonuç |
+| --- | --- | --- |
+| Kaynak ve ortam | Tarih, cihaz, işletim sistemi, Node ve Chromium sürümleri, tam commit, ZIP SHA-256 | Bekliyor |
+| Yerel ziyaret | İzin öncesi araştırma isteği sayısı, üç karar, oy kaydı ve geri çekme sonrası sonuç | Bekliyor |
+| Eksik kanıt | Son tamamlama olayı gelmeyince karar, skor ve ek soru | Bekliyor |
+| Yanlış yanıt | Hatalı yanıttan sonraki oy sayısı ve geçerli yanıttan sonraki oy sayısı | Bekliyor |
+| Ortak okuma | [Örnek işlem](study-protocol.md#ortak-okuma-provası) için iki bağımsız yorum ve varsa görüş ayrılığı | Bekliyor |
+| Savunma | Gerçek süre, çevrimdışı açılan dosyalar, aksaklıklar ve tekrar sonucu | Bekliyor |
+
+Oturum kimliği, ham istek, çerez veya yetki değerlerini tutanağa eklemeyin.
