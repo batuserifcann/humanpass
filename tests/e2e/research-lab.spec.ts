@@ -3,14 +3,36 @@ import { DatabaseSync } from "node:sqlite";
 import { rmSync } from "node:fs";
 import { dirname } from "node:path";
 
-test.afterEach(({}, info) => rmSync(dirname(info.config.metadata.file), { recursive: true, force: true }));
+const production = process.env.HUMANPASS_LAB_PRODUCTION === "1";
+const blocked = new WeakMap<object, string[]>();
+
+test.beforeEach(async ({ context, baseURL }) => {
+  const urls: string[] = [];
+  blocked.set(context, urls);
+  if (!production) return;
+  if (!baseURL) throw new Error("HUMANPASS_LAB_PRODUCTION=1 requires a baseURL");
+  const allowed = new URL(baseURL).origin;
+  await context.route(/^https?:\/\//, async (route) => {
+    const url = new URL(route.request().url());
+    if (url.origin === allowed) return route.continue();
+    urls.push(url.origin);
+    await route.abort();
+  });
+});
+
+test.afterEach(({ context }, info) => {
+  rmSync(dirname(info.config.metadata.file), { recursive: true, force: true });
+  expect(blocked.get(context) ?? []).toEqual([]);
+});
 
 async function begin(page: Page) {
   const requests: string[] = [];
   page.on("request", (r) => {
     if (r.url().includes("/api/research/")) requests.push(r.url());
   });
-  await page.goto("/research");
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/research\/?$/);
+  expect(requests).toEqual([]);
   const submit = page.getByRole("button", { name: "İzin ver ve başla" });
   await expect(submit).toBeDisabled();
   await page.getByRole("checkbox").check();
@@ -34,10 +56,21 @@ for (const mode of ["slow", "fast", "missing", "cancel"]) {
   test("P20/P22 · " + mode, async ({ page }, info) => {
     const file = info.config.metadata.file;
     const errors: string[] = [];
+    // Every POST /api/research/actions request and response; only a committed vote returns 201.
+    const posts: string[] = [];
+    const actions: number[] = [];
+    page.on("request", (r) => {
+      if (r.method() === "POST" && new URL(r.url()).pathname === "/api/research/actions")
+        posts.push(r.url());
+    });
+    page.on("response", (r) => {
+      if (r.request().method() === "POST" && new URL(r.url()).pathname === "/api/research/actions")
+        actions.push(r.status());
+    });
     page.on("pageerror", (e) => errors.push(e.message));
     await tasks(page);
     if (mode === "missing")
-      await page.route("**/api/research/events", async (route) => {
+      await page.route("http://127.0.0.1:3116/api/research/events", async (route) => {
         const batch = route.request().postDataJSON();
         // Remove completion in transit. The server still evaluates the actual received data.
         batch.events = batch.events.filter((e: { type: string }) => e.type !== "task_complete");
@@ -48,27 +81,57 @@ for (const mode of ["slow", "fast", "missing", "cancel"]) {
     if (mode !== "slow") {
       await expect(page.getByRole("heading", { name: "Oyu doğrula" })).toBeVisible();
       if (mode === "cancel") {
+        const cancel = page.waitForResponse(
+          (r) =>
+            r.request().method() === "POST" &&
+            new URL(r.url()).pathname === "/api/research/step-up/cancel"
+        );
         await page.getByText("İptal et").click();
         await expect(page.getByText("Toplama durdu")).toBeVisible();
+        const response = await cancel;
+        expect(response.status()).toBe(200);
+        expect(await response.json()).toEqual({ cancelled: true });
       } else {
         const field = page.getByLabel(/kaç eder/);
         const numbers = (await field.locator("..").innerText()).match(/\d+/g)!.map(Number);
         await field.fill("0");
         await field.press("Enter");
         await expect(page.getByRole("main").getByRole("alert")).toContainText("Kalan deneme");
+        // A wrong answer must not send or commit a vote yet.
+        expect(posts).toEqual([]);
+        expect(actions).toEqual([]);
         await field.fill(String(numbers[0] + numbers[1]));
         await field.press("Enter");
       }
     }
     if (mode !== "cancel") await expect(page.getByText("Örnek oy kaydedildi")).toBeVisible();
+    if (mode === "cancel") {
+      expect(posts).toEqual([]);
+      expect(actions).toEqual([]);
+    } else {
+      expect(posts).toHaveLength(1);
+      expect(actions).toEqual([201]);
+    }
     const db = new DatabaseSync(file, { readOnly: true });
     const rows = db.prepare("SELECT * FROM study_decisions_v1").all();
     expect(rows).toHaveLength(3);
-    const decision = JSON.parse(String(rows[2].decision_json));
+    const sampleVote = rows.find((row) => row.task_id === "sample_vote");
+    expect(sampleVote).toBeDefined();
+    const decision = JSON.parse(String(sampleVote!.decision_json));
     expect(decision.state).toBe(
       mode === "slow" ? "low_risk" : mode === "missing" ? "insufficient_evidence" : "needs_verification"
     );
-    expect(db.prepare("SELECT * FROM study_vote_commits_v1").all()).toHaveLength(mode === "cancel" ? 0 : 1);
+    const votes = db.prepare("SELECT * FROM study_vote_commits_v1").all();
+    if (mode === "cancel") {
+      expect(votes).toHaveLength(0);
+      const challenge = db
+        .prepare("SELECT * FROM study_challenges WHERE assessment_id = ?")
+        .get(decision.assessmentId);
+      expect(challenge).toBeDefined();
+      expect(challenge!.outcome).toBe("cancelled");
+    } else {
+      expect(votes).toHaveLength(1);
+    }
     const raw = String(db.prepare("SELECT visit_json FROM study_sessions").get()!.visit_json);
     expect(raw).not.toMatch(/M42|Mavi|hp_study/);
     expect(JSON.parse(raw).observations).toHaveLength(6);
@@ -110,7 +173,7 @@ test("P17 · expired decision cannot be committed", async ({ page }, info) => {
 });
 
 test("P18 · keyboard navigation with delayed requests and an interrupted commit", async ({ page }, info) => {
-  await page.route("**/api/research/tasks", async (route) => {
+  await page.route("http://127.0.0.1:3116/api/research/tasks", async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 200));
     await route.continue();
   });
@@ -139,7 +202,7 @@ test("P18 · keyboard navigation with delayed requests and an interrupted commit
   await key("Tab");
   await key("Space");
   await key("Tab");
-  await page.route("**/api/research/actions", (r) => r.abort());
+  await page.route("http://127.0.0.1:3116/api/research/actions", (r) => r.abort());
   await page.waitForTimeout(1050);
   await key("Enter");
   await expect(page.getByText(/Sonuç doğrulanamadı/)).toBeVisible();

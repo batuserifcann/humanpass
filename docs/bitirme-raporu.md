@@ -2,6 +2,10 @@
 
 **P26 çalışma raporu · Can Batu.** [Yöntem](study-methods.md) ve [ölçüm kaydı](deney-sonuclari.md) katılımcısız yerel deneye aittir. Kapsam değişikliğinin akademik kabulü ve bağımsız tekrar henüz belgelenmedi.
 
+## Özet
+
+22 Aralık 2026 tarihinde dört otomasyon tarifi aynı üç görevi beşer kez tamamladı. Sunucu 60 görevin tamamında ek doğrulama kararı verdi. Bu karar yalnız örnek oyda soru açtı. Otomasyonlar 20 soruyu da çözdü. Aynı kanıtı yeniden okuduğumuzda her oy için ilgili işleme bağlı, tüketilmiş bir yetki bulduk. Sonuçlar, işlemin geçerli bir yetkiyle kayda girdiğini gösteriyor. Soruyu geçenin insan olduğu sonucuna varamıyoruz.
+
 ## Araştırma sorusu ve gözlem birimi
 
 Sabit bir risk politikası aynı görevleri yapan dört scripted otomasyon tarifinde nasıl karar veriyor? Karar kayıtları yeniden üretilebiliyor mu? Ek doğrulama çözüldüğünde örnek oy yalnız doğru işleme bağlanmış bir yetki ile mi yazılıyor?
@@ -39,7 +43,7 @@ Lojistik seçenekte eğitimde hesaplanan ortalama ve pozitif ölçekle her özel
 | `s ≥ verifyAt` | `elevated_score` | `needs_verification` ile ek doğrulama gerekir. |
 | Skor yok | Eksik/geçersiz kanıt, az sinyal veya değerlendirici yokluğu | `insufficient_evidence` kalır. Geçerli ek doğrulama olmadan işlem yapılmaz. |
 
-Eşikler yalnız validation bölümünde seçilir. Sentetik eşikler deney sonucu değildir. Veri bölümleri ve sürümler kilitlendikten sonra kör test sonucuyla yeniden ayar yapılmaz.
+Deneyden önce belirlenen `rehearsal-v1` eşikleri 0,20 ve 0,50 idi. Örneğin, tekrar ve hata yokken 250 ms süren bir görev 0,45 skorla kararsız banda düşer. 100 ms süren bir görev 0,54 skorla yüksek banda girer. İkisi de ek doğrulama kararı verir. Bunlar kuralı açıklayan hesap örnekleridir. Bu çalışmada veriyle eşik seçmedik.
 
 ## İşlem bütünlüğü ve sınırlar
 
@@ -48,6 +52,27 @@ Eşikler yalnız validation bölümünde seçilir. Sentetik eşikler deney sonuc
 [Yazma işlemi](../lib/server/research-operations.ts) SQLite’ta `BEGIN IMMEDIATE` ile başlar. Gerekli durumda geçerli ve kullanılmamış doğrulama kaydını tüketmekle oyu yazmak aynı transaction içindedir. Yazma hatası ikisini de geri alır. İki ayrı Node sürecinin aynı kayıtla denemesinde beklenen sonuç bir HTTP 201 ve bir HTTP 409 yanıtıdır. Yeniden başlatılan süreç önceki kararı okur. Metin, kesir veya güvenli tam sayı dışında bir doğrulama süresi reddedilir. Bu deneyler tek bilgisayardaki dosya tabanlı SQLite davranışını sınar.
 
 ## Yerel gecikme deneyi
+
+22 Aralık'ta `46a01738e872309a632d6fcc562ba1fa985f1470` kaynak paketinde iki sentetik deneyi tekrarladık. Her ikisinde de Apple M2, 16 GiB, macOS arm64 ve Node 22.20.0 kullandık. Tek eşzamanlı istekle 20 ısınma çiftini çıkardık. Her satırda 100 ölçüm çifti kaldı. p50 ve p95 sıralı 100 değerin 50. ve 95. değerleridir.
+
+| Karar işleyicisi | İlk p50 (ms) | İlk p95 (ms) | Tekrar p50 (ms) | Tekrar p95 (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| Sabit kural | 0,817 | 1,009 | 0,310 | 0,390 |
+| Lojistik, sentetik katsayılar | 0,829 | 1,006 | 0,320 | 0,402 |
+| Eksik tarayıcı kanıtı | 0,823 | 1,002 | 0,312 | 0,388 |
+
+[Karar ölçümü](../scripts/measure-research.ts) işleyici çağrısından yanıt gövdesi okunana kadarki süreyi kapsar. [İkinci betik](../scripts/measure-collection.ts) her çiftte iki sentetik olay gönderen kol ile hiç olay göndermeyen kolun sırasını değiştirir. Farkın yüzdelikleri, her çiftte olaylı süreden olaysız süre çıkarıldıktan sonra hesaplanır.
+
+| Olay alımı karşılaştırması | p50 (ms) | p95 (ms) |
+| --- | ---: | ---: |
+| İlk karar, olaylı | 0,931 | 1,245 |
+| İlk karar, olaysız | 0,901 | 1,217 |
+| Eşlenmiş karar süresi farkı | 0,018 | 0,242 |
+| Alım dahil eşlenmiş fark | 0,870 | 1,182 |
+
+Olaylı kol ek doğrulama, olaysız kol yetersiz kanıt üretti. Bu fark karar yolundaki değişikliği de kapsar. Tarayıcı, ağ ve eşzamanlı kullanıcı yükü bu ölçümün dışındadır. Buradan saha gecikmesi veya hizmet düzeyi taahhüdü çıkarılamaz.
+
+### Önceki kaynak paketlerinin ölçümleri
 
 Kaynak `57b500fd4ac50a6fcdbd0af9229a761f8aea6ede`. [Ölçüm betiği](../scripts/measure-research.ts) temiz kaynak paketinde `npm run -s measure:risk` ile çalıştırıldı. Donanım Apple M2, 16 GiB, macOS arm64, Node 22.20.0. Tek eşzamanlı istekle üç senaryo dönüşümlü yürütüldü. Her senaryoda 20 ısınma çifti dışarıda tutuldu. Ardından 100 ayrı işlemde ilk isteği aynı işlemin tekrarı izledi. Süre, sunucu işleyicisinin çağrılmasından yanıt JSON’unun okunmasına kadar ölçüldü. Yüzdelikler sıralı dizinin 50. ve 95. elemanlarıdır.
 
@@ -59,7 +84,7 @@ Kaynak `57b500fd4ac50a6fcdbd0af9229a761f8aea6ede`. [Ölçüm betiği](../scripts
 
 İlk istek karar kaydı yazar. Tekrar, donmuş kararı okur. Bu farkı yalnız model hesaplama süresine bağlayamayız. Ağ, kullanıcı etkileşimi ve toplayıcı bu ölçümün dışında kalır. Planın 100 ms p95 ek gecikme hedefi, aynı yükte toplama açık ve kapalı karşılaştırması gerektirir. Bu hedefin geçtiği sonucuna varılamaz.
 
-### Olay alımı açık ve kapalı prova
+#### Önceki olay alımı karşılaştırması
 
 `5a4b746` sürümündeki `npm run -s measure:collection` komutu Apple M2, 16 GiB, macOS ve Node 22.20.0 üzerinde çalıştırıldı. Tek eşzamanlı istekle 20 ısınma çifti ve 100 ölçüm çifti kullanıldı. Sıra dönüşümlüydü. Bir kolda iki sentetik olay alındı, diğerinde tarayıcı olayı yoktu. İki kol da gerçek alım ve karar işleyicilerini geçici SQLite dosyasıyla kullandı.
 
@@ -74,12 +99,21 @@ Farklar her çift içinde alındı, ardından yüzdelikler hesaplandı. Olaysız
 
 ## Deney tasarımı ve tekrar üretim
 
-Sürüm `a0709e7` üzerinde `npm run study:benchmark` ile dört tarif beşer kez çalıştırıldı. Her ziyaret için ayrı tarayıcı açıldı. Sabit tohumlar ve dönüşümlü sıra koşul öncesinde kaydedildi. Sunucu gözlemleri karar kesiminde yeniden hesaplandı. İşlem bağları ve oy için tüketilen kayıtlar karşılaştırıldı. [Deney tablosu](deney-sonuclari.md) tam sürüm, yöntem, özet ve paydaları içerir.
+Sürüm `46a0173` üzerinde `npm run study:benchmark` ile dört tarifi beşer kez çalıştırdık. Her ziyaret için ayrı tarayıcı açtık. Sabit tohumları ve dönüşümlü sırayı baştan kaydettik. Aynı kaydın yeniden denetimi sunucu gözlemlerini ilk karar kesiminde özetleyip kararları, işlem bağlarını ve oy için tüketilen yetkileri doğruladı. [Deney tablosu](deney-sonuclari.md) tam sürümleri, ortamı, özetleri ve paydaları içerir.
 
-20 ziyaretin 60 görevinde de karar `needs_verification` oldu. Tarayıcıda görev medyanı 222 ms, sunucuda görev başına istek medyanı 2 idi. Yalnız son görev oy yazdığı için 20 işlemde ek kontrol açıldı. Otomasyonlar aritmetik soruların tümünü çözdü. 20 oy kaydı da ilgili doğrulama ve tüketilmiş yetkiyle eşleşti.
+Tarayıcıda 60 görevin süre medyanı 225 ms, sunucuda görev başına istek medyanı 2 idi. Önceki `a0709e7` ölçümünün 222 ms medyanını ayrı tutuyoruz. Tekrarlar arasında gözlenen 3 ms farktan sürüm değişikliğinin etkisini çıkaramayız.
+
+Kararların 39'u kararsız, 21'i yüksek skor gerekçesi taşıdı. Her oy yüksek banttaydı. Katalog araması ve form adımlarının toplam 40 kararından yalnız biri yüksek banttaydı. Sabit görev sırası ile görevlerin farklı etkileşim süreleri birbirine karıştığı için bu ayrımı otomasyon tarifine bağlayamıyoruz.
 
 ## Sonuçların yorumlanması
 
 İşleme bağlı tek kullanımlık yetki, kaydın hangi işlemde kullanılabileceğini sınırlar. Aritmetik soruyu çözme yeteneği otomasyonda da gözlendi. Bu iki bulgu birbirinden bağımsızdır. Dört tarifte karar etiketleri aynı kaldığı için bu deney tarifler arasında karar düzeyinde bir fark göstermedi.
 
 İnsan karşılaştırma grubu bulunmadığından yanlış alarm, insan–bot ayrımı, insan yükü, erişilebilirlik ve adalet ölçülemez. Pilot, eşik optimizasyonu ve kör test yapılmadı. Python ve TypeScript eşliği sentetik yazılım testi olarak kalır. Modelin eylem seçtiği ajan kolu `not_run`. Veriler tek makine ve aynı görevlerle sınırlıdır. Bu koşullardan gerçek trafik, görülmemiş ajanlar veya kimlik doğruluğu hakkında sonuç çıkartılamaz.
+
+## Kanıtlar ve teknik kaynaklar
+
+- [Denetim kodu](../research/automation.ts) ile [ölçüm komutu](../scripts/benchmark.ts) gözlem sayısını, karar karşılaştırmasını ve rapor özetini tanımlar. Ham kayıtlar yerel kaldığı için kaynak paketini alan biri yeni bir ölçüm yapabilir. Yayımlanan özeti tek başına kullanarak aynı kayıtları yeniden denetleyemez.
+- [SQLite işlem belgeleri, bölüm 2.2](https://www.sqlite.org/lang_transaction.html#deferred_immediate_and_exclusive_transactions) yazma işlemine başlarken kilit çakışması olasılığını açıklar. [İki süreçli regresyon](../tests/api/research-restart.test.ts) uygulamanın aynı oyu tekrarlama davranışını sınar.
+- [Playwright cihaz emülasyonu](https://playwright.dev/docs/emulation) ekran ve dokunma özelliklerini taklit eder. [Tarayıcı testleri](../tests/e2e/research-lab.spec.ts) seçili klavye, odak, filtre ve silme akışlarını sınar. Gerçek telefonda kullanım, ekran okuyucu değerlendirmesi ve ikinci bilgisayar provası ayrıca kanıt gerektirir.
+- Enes'in modelin seçtiği adımları gösteren doğrulanabilir koşu kaydı henüz yok. [Devir ölçütleri](../research/README.md#can-batuya-teslim) karşılanırsa ajan bulguları, hatalar ve maliyetleri ayrı bir vaka olarak ele alınabilir. Kod geliştirmede kullanılan araçlar deney gözlemlerine girmez.
