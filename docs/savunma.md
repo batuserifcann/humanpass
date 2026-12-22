@@ -5,7 +5,7 @@ size: 16:9
 paginate: true
 lang: tr
 title: HumanPass
-author: Can Batu
+author: Can Batu ve Enes
 ---
 
 <!-- _paginate: false -->
@@ -17,7 +17,7 @@ author: Can Batu
 Kontrollü web otomasyonlarında davranış sinyalleri
 ve işleme bağlı ek doğrulama
 
-Can Batu
+Can Batu ve Enes
 *22 Aralık 2026*
 
 <!--
@@ -94,7 +94,7 @@ Süre, görevin başlangıcından gönderim isteğine kadar geçen zamanı göst
 
 <!--
 Genel medyanı 60 süre üzerinden hesapladık. Oy sorusunu yanıtlama süresi buna dahil değil. Tarif başına beş tekrar ve ortak tarayıcı araçları, bir hız sıralaması çıkarmak için yeterli dayanak sağlamıyor.
-Kaynak — docs/deney-sonuclari.md, 22 Aralık 2026 ölçümü.
+Kaynak — docs/deney-sonuclari.md, 22 Aralık 2026 temel ölçümü, 46a0173.
 -->
 
 ---
@@ -134,6 +134,25 @@ Kaynak — lib/study/operation.ts, lib/server/research-operations.ts ve tests/ap
 
 ---
 
+## Yerel ajan iki oyu da soru açılmadan kaydetti
+
+Enes, Qwen2.5 7B ile aynı üç görevi iki kez çalıştırdı. Sunucu altı görevde de sıfır skorla düşük risk kararı verdi.
+
+| Görev süresi | İlk koşu | Aynı tohumla tekrar |
+| --- | ---: | ---: |
+| Katalog araması | 2 677 ms | 2 658 ms |
+| Kurmaca form | 2 736 ms | 2 839 ms |
+| Örnek oy | 1 713 ms | 1 801 ms |
+
+Her görev bir saniyeyi aştı. Sunucu hatalı veya yinelenen istek görmedi.
+
+<!--
+Enes’in özetinde her görevde iki istek var. Ajanın iki koşusu, önceki 20 ziyaretten ayrı. Aynı 8d27d3f sürümündeki scripted kontrolde yine 20 soru açıldı. Donanım ve sunucu modu farklıydı. Modelin etkisini tek başına ölçmedik. Önceki üç başarısız denemeyi de vaka kaydında gösteriyoruz.
+Kaynak — docs/ajan-vakasi.md, Enes’in anonim koşu özeti. docs/deney-sonuclari.md, 8d27d3f kontrolü.
+-->
+
+---
+
 ## Canlı prova sırasında neyi izleyeceğiz?
 
 1. İzin öncesinde araştırma isteği var mı?
@@ -155,13 +174,13 @@ Kaynak — docs/demo-senaryosu.md ve tests/e2e/research-lab.spec.ts.
 
 ## **Doğrulama neyi gösterdi?**
 
-Aynı kaydı yeniden okuduğumuzda kararlar ve oyların bağlı olduğu yetkiler eşleşti. Aritmetik soruyu otomasyon da geçebildi.
+Dört tarif de aritmetik soruyu çözdü. Yerel ajan ise iki ziyarette de düşük risk kararı aldı.
 
 **Bu sonuçtan oy verenin insan olduğu çıkarılamaz.**
 
-Tek makinede dört sabit tarif kullandık. İnsan karşılaştırma grubu ve doğrulanmış yapay zekâ ajanı koşusu yok. Yanlış alarm oranını veya insan tespit başarısını ölçmedik.
+Donanım ve sunucu modu farklıydı. İnsan katılımcı olmadığı için yanlış alarm oranını veya insan tespit başarısını ölçmedik.
 
 <!--
-Aynı kanıtı yeniden hesaplamak ve ikinci bir bilgisayarda yeni deney yapmak farklı sorulara yanıt verir. Yeni koşuda süreler değişebilir. Bu araştırmada ikinci bilgisayar ve bağımsız ajan karşılaştırması henüz yok.
+Aynı kaydı yeniden okuduğumuzda 20 oyun yetkileri eşleşti. Enes’in iki ziyaretinde soru açılmadığından modelin soruyu çözme becerisi hakkında çıkarım yapamayız.
 Kaynak — docs/bitirme-raporu.md, Sonuçların yorumlanması. docs/study-methods.md, Yorum sınırı.
 -->

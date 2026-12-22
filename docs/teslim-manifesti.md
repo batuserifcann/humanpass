@@ -26,6 +26,10 @@ Yeni teknik çalışma [araştırma durumu](arastirma-durumu.md) üzerinden izle
 
 [Savunma slaytları](savunma.md) düzenlenebilir metin olarak pakettedir. PDF, yerel test çıktıları ve aday teslim tutanağı ZIP'in dışında saklanır. ZIP'in özeti ancak üretimden sonra hesaplanabildiği için aday tutanağına tam commit, ZIP özeti, ölçüm sürümü, kanıt özeti ve testlerin çalıştığı ortamı ayrı yazın. Gerçek teslim zamanını yalnız gönderim gerçekleştiğinde kaydedin.
 
+## Yerel ajan belgeleri
+
+Kaynak paketinde [anonim vaka kaydı](ajan-vakasi.md), [ajan adaptörü](../research/runners/agent.ts) ve [koşucu testleri](../tests/study/runners.test.ts) yer alır. Teslimden önce bu üç yolu ZIP listesiyle karşılaştırın. Model ağırlıkları ve Enes’in özel kayıtları pakete girmez. Otomatik testlerde model yanıtlarını benzetiyoruz.
+
 ## Önceki denetim kaydı
 
 `57b500fd4ac5` kaynak paketine ait eski test dökümü Git geçmişindeki `bb1429c:docs/teslim-manifesti.md` belgesinde bulunur. [Teknik rapordaki](bitirme-raporu.md) eski gecikme ölçümleri bu kaynak sürümüne aittir. Güncel sürümün testlerini ve paket özetini ayrıca doğrulayın.

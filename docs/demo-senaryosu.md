@@ -33,8 +33,9 @@ Diğer sunucuyu kapattıktan sonra [deneyi](study-methods.md) çalıştır. Canl
 | 0:00–1:00 | 1–2 | Dört tarif, beş tekrar ve ziyaret başına üç görev. |
 | 1:00–2:00 | 3–4 | Beşinci sunucu kaydındaki kesim, geç gelen olay ve skorun neden boş kaldığı. |
 | 2:00–3:15 | 5–7 | 39 kararsız ve 21 yüksek skor. Yalnız oyda soru. Tek kullanımlık yetki ve tekrar isteği. |
-| 3:15–5:30 | 8 | Yerel ziyaret, yanlış yanıt, tek oy, panel filtresi ve geri çekme. |
-| 5:30–6:00 | 9 | Otomasyon da soruyu çözebildi. İnsan tespiti ve saha başarımı ölçülmedi. |
+| 3:15–3:50 | 8 | [Ajan vakası](ajan-vakasi.md). Enes’in iki koşusu ve altı düşük risk kararı. Donanım ve sunucu modu farklı. |
+| 3:50–5:30 | 9 | Yerel ziyaret, yanlış yanıt, tek oy, panel filtresi ve geri çekme. |
+| 5:30–6:00 | 10 | Otomasyon da soruyu çözebildi. İnsan tespiti ve saha başarımı ölçülmedi. |
 
 Bu süreler plan değeridir. [Savunma kaynağı](savunma.md) Marp biçimindedir. Konuşmacı notları her slaydın altındaki yorumlarda bulunur. PDF hazırlamak için Marp CLI 4.5.1 kurulu ortamda proje kökünden `marp docs/savunma.md --pdf -o HumanPass.pdf` çalıştır ve çıktıyı Git dışında sakla. Kurum şablonu henüz sağlanmadı.
 
