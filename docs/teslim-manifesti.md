@@ -4,7 +4,9 @@
 
 ## Paket üretimi ve sürüm bağı
 
-Temiz Git çalışma alanında `npm run package:can` çalıştırın. Node ve Git gerekir. Betik yalnız commit edilmiş dosyalardan ZIP üretir. Çalışma dizininden klasör kopyalamaz. Paket içindeki `SOURCE_REVISION` tam commit kimliğidir. Paket kendi özetini içermez. Aynı klasördeki dış manifest ve SHA-256 dosyası ZIP’e aittir.
+Temiz Git çalışma alanında `npm run package:can` çalıştırın. Node, Git ve Info-ZIP unzip gerekir. Betik yalnız commit edilmiş dosyalardan ZIP üretir. Çalışma dizininden klasör kopyalamaz. Paket içindeki `SOURCE_REVISION` tam commit kimliğidir. Paket kendi özetini içermez. Aynı klasördeki dış manifest ve SHA-256 dosyası ZIP’e aittir.
+
+Üretim sonunda betik paketi denetler. Aynı işlemi tekrar yapmak için üretim ortamında aynı commit üzerindeyken `npm run package:can -- --verify` kullanın. Bu işlem ZIP'i değiştirmez. Depodan beklenen dosya listesini yeniden oluşturur. Yan dosyaları, ZIP bütünlüğünü, tekrarlı veya eksik girdileri ve gömülü sürümü kontrol eder. Son adımda Git'in bellekte yeniden oluşturduğu ZIP ile tüm baytları karşılaştırır. Bu denetimde 32 MiB tampon sınırı vardır. Başka bir Git veya sıkıştırma sürümünde baytlar değişebilir. Teslim alınan kopyada ayrıca bağımsız olarak kaydedilmiş SHA-256 değerine bakın. Tek başına yan dosya kaynağın kime ait olduğunu doğrulamaz.
 
 | Çıktı | Kullanım |
 | --- | --- |
@@ -12,8 +14,9 @@ Temiz Git çalışma alanında `npm run package:can` çalıştırın. Node ve Gi
 | `.zip.json` | Tam commit, ZIP adı, SHA-256 ve içerik listesi |
 | `.zip.sha256` | Dosya bütünlüğünü denetleme girdisi |
 | `.sisyphus/evidence/research-check.json` | Kontrolün çalıştığı dizinde yazılan sonuç. Paketle eşleştirmeden önce commit’i kontrol edin. |
+| `.sisyphus/evidence/checks/*.json` | Tamamlanan kontrol denemelerinin ayrı sonuçları. Hata kodu ve varsa durdurma sinyali her komutta saklanır. |
 
-Dahil edilenler arasında bağımlılık kilidi, Solidity kaynağı, ABI ve boş ayarlar için `.env.example` vardır. Gerçek ortam dosyaları, yerel SQLite, deney verisi, tarayıcı izleri, ekran görüntüleri, node_modules, derleme önbelleği ve .git dahil edilmez. Kaynakta gerçek veri tutulmaması ayrıca inceleme şartıdır. Kaynak arşivinin ilk kurulumu ağ erişimi gerektirebilir.
+Bağımlılık kilidi ve yerel laboratuvar betikleri pakete dahildir. Gerçek ortam dosyaları, yerel SQLite, deney verisi, tarayıcı izleri, ekran görüntüleri, node_modules, derleme önbelleği ve .git dahil edilmez. Kaynakta gerçek veri tutulmaması ayrıca inceleme şartıdır. Kaynak arşivinin ilk kurulumu ağ erişimi gerektirebilir.
 
 ## Entegre laboratuvar paketi
 
@@ -21,35 +24,11 @@ Kaynak arşivinde GitHub Actions tanımı, laboratuvar Playwright yapılandırma
 
 Yeni teknik çalışma [araştırma durumu](arastirma-durumu.md) üzerinden izlenir. Aşağıdaki eski paket ölçümleri yalnız ilgili sürümlere aittir. Nihai commit ve ZIP özeti, yeni paketin yanında üretilen .zip.json ve .zip.sha256 dosyalarından okunur.
 
+[Savunma slaytları](savunma.md) düzenlenebilir metin olarak pakettedir. PDF, yerel test çıktıları ve aday teslim tutanağı ZIP'in dışında saklanır. ZIP'in özeti ancak üretimden sonra hesaplanabildiği için aday tutanağına tam commit, ZIP özeti, ölçüm sürümü, kanıt özeti ve testlerin çalıştığı ortamı ayrı yazın. Gerçek teslim zamanını yalnız gönderim gerçekleştiğinde kaydedin.
+
 ## Önceki denetim kaydı
 
-| Bileşen | Sürüm veya kabul koşulu |
-| --- | --- |
-| Referans | `2a82821`, PR #6 ile birleştirilen sunucu |
-| Teknik prova | `57b500fd4ac50a6fcdbd0af9229a761f8aea6ede`. [Teknik rapordaki](bitirme-raporu.md) ölçümler bu kaynak sürümündendir. Sonraki belge güncellemeleri paket kimliğini değiştirir. |
-| Çalışma ortamı | macOS arm64, Apple M2, 16 GiB, Node 22.20.0, npm 11.11.0. Temiz dizin aynı makinede açıldı. |
-| Deney sözleşmesi | Şema 1, görev 1, `study-v1`, sentetik `rules-v1` ve örnek lojistik katsayılar |
-| Otomatik kontrol | [Kontrol listesi](teslim-kontrol-listesi.md) ve `npm run check:can -- --full`. GitHub CI ve ikinci makine ayrıca doğrulanır. |
-| Gerçek veri, split ve model | G1, G2 ve P19 kararları ile onaylı sürüm özetleri bekleniyor. Veri pakete girmez. |
-| Akademik dosyalar | P26 teknik metni mevcut. Güncel planda Enes model sonuçlarını, Can Batu birleşik raporu, slaytları ve P27 demosunu hazırlar. Final dosyaları, SHA-256 ve onay kaydı bekleniyor. |
-
-## Teknik prova sonucu
-
-`57b500fd4ac5` kaynak paketi boş bir klasöre açıldı. Yerel ayarlar ve çalışma veritabanı taşınmadı. `npm ci --prefer-offline --no-audit --no-fund` ve ardından `npm run check:can -- --full` çalıştırıldı. ZIP SHA-256 değeri `8e6d8fb7db7e51cc13e3131eeaa534d64147ecff9e99a4c79801ef9f3a44c897`. Bu özet yalnız teknik provaya aittir. Belgelerle birlikte yeni paket üretildiğinde yanındaki özeti kullanın.
-
-| Denetim | Sonuç |
-| --- | --- |
-| ESLint, TypeScript, Hardhat derlemesi | Geçti |
-| Vitest | 22 dosyada 218 test geçti |
-| Solidity | 16 test geçti |
-| Araştırma HTTP ve SQLite | 1 test geçti. Oturum, kanıt ve doğrulama kaydı sentetik |
-| Pilot ve gecikme | İki komut da geçti. Sayımlar ve süreler [pilot raporunda](../research/pilot-integrity-report.md) ve [teknik bölümde](bitirme-raporu.md) |
-| Desktop Chrome ve mobil emülasyon | 42 mock testi ve 28 yapılandırmasız test geçti |
-| Üretim derlemesi | Başarılı. Dağıtım yapılmadı |
-
-Toplam 305 test yazılım davranışını denetler. Node SQLite deneysel API uyarısı ve eski tarayıcı verisi uyarısı görüldü. Bağımlılık yükseltmesi yapılmadı. İlk kurulum testinde Chromium bu makinede önceden mevcuttu.
-
-**Düzeltilen hata** — Geçersiz SQLite süreleri önceki sürümde oy yazılmasına yol açabiliyordu. `58f57cd` değişikliğiyle bozuk süre reddedildi. Üç bozulma testi, ayrı süreçlerde yarış ve tekrar testi geçti. İncelenen sentetik senaryolarda açık kritik hata kalmadı. Tam sistem kanıtı aşağıdaki koşullara bağlıdır.
+`57b500fd4ac5` kaynak paketine ait eski test dökümü Git geçmişindeki `bb1429c:docs/teslim-manifesti.md` belgesinde bulunur. [Teknik rapordaki](bitirme-raporu.md) eski gecikme ölçümleri bu kaynak sürümüne aittir. Güncel sürümün testlerini ve paket özetini ayrıca doğrulayın.
 
 ## Etkin teslim koşulları
 

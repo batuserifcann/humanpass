@@ -23,11 +23,6 @@ export default defineConfig({
     env: {
       HUMANPASS_STUDY_DB: file,
       HUMANPASS_RISK_POLICY: testPolicy,
-      NEXT_PUBLIC_HUMANPASS_CONTRACT_ADDRESS: "",
-      NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID: "",
-      NEXT_PUBLIC_MONAD_RPC_URL: "http://127.0.0.1:9",
-      MONAD_RPC_URL: "http://127.0.0.1:9",
-      VERIFIER_PRIVATE_KEY: "",
     },
   },
 });
