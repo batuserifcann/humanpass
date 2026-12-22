@@ -133,7 +133,7 @@ export default function Research() {
                 <h1>Bir ziyaret, üç kısa görev</h1>
                 <p>
                   Bir ürün bul, kurmaca bir formu doldur ve örnek bir oy ver. Yalnızca ekrandaki örnek
-                  değerleri kullan. Cüzdan gerekmez.
+                  değerleri kullan.
                 </p>
               </div>
               <aside>

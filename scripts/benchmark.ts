@@ -36,11 +36,6 @@ async function collect(commit: string) {
     HUMANPASS_G3: "",
     HUMANPASS_HEADED: "0",
     NEXT_TELEMETRY_DISABLED: "1",
-    NEXT_PUBLIC_HUMANPASS_CONTRACT_ADDRESS: "",
-    NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID: "",
-    NEXT_PUBLIC_MONAD_RPC_URL: "http://127.0.0.1:9",
-    MONAD_RPC_URL: "http://127.0.0.1:9",
-    VERIFIER_PRIVATE_KEY: "",
   };
   console.log("Deney", id, commit);
   write(join(dir, "plan.json"), {

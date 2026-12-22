@@ -12,7 +12,6 @@ jobs:
     timeout-minutes: 40
     env:
       NEXT_TELEMETRY_DISABLED: "1"
-      HARDHAT_DISABLE_TELEMETRY_PROMPT: "true"
     steps:
       - uses: actions/checkout@v4
         with:

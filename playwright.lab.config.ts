@@ -36,11 +36,6 @@ export default defineConfig({
         lowBelow: 0.2,
         verifyAt: 0.5,
       }),
-      NEXT_PUBLIC_HUMANPASS_CONTRACT_ADDRESS: "",
-      NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID: "",
-      NEXT_PUBLIC_MONAD_RPC_URL: "http://127.0.0.1:9",
-      MONAD_RPC_URL: "http://127.0.0.1:9",
-      VERIFIER_PRIVATE_KEY: "",
     },
   },
 });

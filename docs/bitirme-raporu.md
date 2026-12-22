@@ -47,8 +47,6 @@ Eşikler yalnız validation bölümünde seçilir. Sentetik eşikler deney sonuc
 
 [Yazma işlemi](../lib/server/research-operations.ts) SQLite’ta `BEGIN IMMEDIATE` ile başlar. Gerekli durumda geçerli ve kullanılmamış doğrulama kaydını tüketmekle oyu yazmak aynı transaction içindedir. Yazma hatası ikisini de geri alır. İki ayrı Node sürecinin aynı kayıtla denemesinde beklenen sonuç bir HTTP 201 ve bir HTTP 409 yanıtıdır. Yeniden başlatılan süreç önceki kararı okur. Metin, kesir veya güvenli tam sayı dışında bir doğrulama süresi reddedilir. Bu deneyler tek bilgisayardaki dosya tabanlı SQLite davranışını sınar.
 
-Hackathon demosu ayrı bir cüzdan kanıtı kullanır. `issueHumanProof(user, duration)` ve `HumanProofIssued(user, validUntil)` araştırma işlem kimliğini veya gövde özetini içermez. Dolayısıyla bu kayıt yeni bir oyu, tekil bir kişiyi ya da farklı hesaplar arasındaki ilişkiyi doğrulamaz. Eski proof süresi Unix saniyesi olarak korunmuştur.
-
 ## Yerel gecikme deneyi
 
 Kaynak `57b500fd4ac50a6fcdbd0af9229a761f8aea6ede`. [Ölçüm betiği](../scripts/measure-research.ts) temiz kaynak paketinde `npm run -s measure:risk` ile çalıştırıldı. Donanım Apple M2, 16 GiB, macOS arm64, Node 22.20.0. Tek eşzamanlı istekle üç senaryo dönüşümlü yürütüldü. Her senaryoda 20 ısınma çifti dışarıda tutuldu. Ardından 100 ayrı işlemde ilk isteği aynı işlemin tekrarı izledi. Süre, sunucu işleyicisinin çağrılmasından yanıt JSON’unun okunmasına kadar ölçüldü. Yüzdelikler sıralı dizinin 50. ve 95. elemanlarıdır.
