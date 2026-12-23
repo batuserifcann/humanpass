@@ -185,7 +185,9 @@ export function evaluateHumanAnomaly(input: unknown): HybridAnomalyResult {
 
   const sMcd = (mahalLog - rawArtifact.mcd.scoreMedian) / rawArtifact.mcd.scoreIqr;
   const sIf = (ifScore - rawArtifact.iforest.scoreMedian) / rawArtifact.iforest.scoreIqr;
-  const hybridScore = 0.5 * sMcd + 0.5 * sIf;
+  const wMcd = rawArtifact.hybridWeights.mcd;
+  const wIf = rawArtifact.hybridWeights.iforest;
+  const hybridScore = wMcd * sMcd + wIf * sIf;
 
   const riskPercentile = scoreToPercentile(hybridScore);
   const automationScore = Number((riskPercentile / 100).toFixed(4));
@@ -241,6 +243,7 @@ export function getModelMetadata() {
     modelVersion: rawArtifact.modelVersion,
     featureVersion: rawArtifact.featureVersion,
     windowMs: rawArtifact.windowMs,
+    hybridWeights: rawArtifact.hybridWeights,
     trainedOn: rawArtifact.trainedOn,
     thresholds: rawArtifact.thresholds,
     treeCount: rawArtifact.iforest.trees.length,

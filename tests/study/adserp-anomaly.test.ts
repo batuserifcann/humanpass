@@ -42,10 +42,13 @@ function buildRealisticHumanEvents(): RawKinematicEvent[] {
 describe("AdSERP Hybrid Anomaly & Percentile Risk Engine", () => {
   it("exposes verified training metadata and calibrated thresholds", async () => {
     const meta = getModelMetadata();
-    expect(meta.modelVersion).toBe("adserp-hybrid-mcd-if-v1");
-    expect(meta.trainedOn.trainParticipants).toBe(37);
-    expect(meta.trainedOn.heldOutParticipants).toBe(10);
-    expect(meta.treeCount).toBe(64);
+    expect(meta.modelVersion).toBe("adserp-hybrid-mcd-if-v2-lopo");
+    expect(meta.trainedOn.participants).toBe(47);
+    expect(meta.trainedOn.sessions).toBe(2776);
+    expect(meta.trainedOn.lopoCrossValidation.folds).toBe(47);
+    expect(meta.trainedOn.lopoCrossValidation.totalFoldEvaluations).toBe(4230);
+    expect(meta.treeCount).toBe(256);
+    expect(meta.hybridWeights).toEqual({ mcd: 0.15, iforest: 0.85 });
     expect(meta.thresholds).toEqual({ lowRiskBelowPct: 85, highRiskAtPct: 95 });
 
     const res = await GET();

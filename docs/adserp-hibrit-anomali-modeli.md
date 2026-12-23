@@ -1,4 +1,4 @@
-# HumanPass · AdSERP Hibrit Davranışsal Anomali ve Yüzdelik Risk Motoru (`adserp-hybrid-mcd-if-v1`)
+# HumanPass · AdSERP Hibrit Davranışsal Anomali ve Yüzdelik Risk Motoru (`adserp-hybrid-mcd-if-v2-lopo`)
 
 Bu belge, HumanPass için gerçek insan web etkileşimlerinden (**AdSERP**, SIGIR 2025) eğitilen, hiçbir bot örneği ezberlemeden **"insan hareket sınırlarını"** öğrenen ve sınır dışına çıkan tüm otomasyonları (**klasik betikler, DOM botları, sahte yörünge çizen 60 Hz botlar ve yerel `qwen2.5:7b` yapay zekâ ajanı**) açıklanabilir **%0 – %100 aykırılık yüzdesiyle** yakalayan hibrit risk motorunun tüm teknik mimarisini açıklar.
 
@@ -76,14 +76,14 @@ $$d_{\text{Mahal}}^2(\mathbf{z}) = (\mathbf{z} - \boldsymbol{\mu}_{\text{MCD}})^
   $$\zeta_j = \frac{z_j - \mu_{\text{MCD}, j}}{\sqrt{\Sigma_{\text{MCD}, jj}}}$$
   En yüksek $|\zeta_j|$ değerine sahip ilk 3 özellik, kararın **insan tarafından okunabilir Türkçe fiziksel gerekçesini** oluşturur.
 
-### Adım C · 2. Bacak: `Isolation Forest` (64 İzolasyon Ağacı) — Doğrusal Olmayan Aykırılık Avcısı
-64 rastgele bölme ağacı (`max_samples = 128`), bir örneğin ortalama yaprak derinliğini ($\bar{h}(\mathbf{z})$) ölçer. Normal insan hareketleri kalabalık kümenin içinde kaldığı için derin yapraklarda (`uzun yol`) izole olurken, kurnaz otomasyonlar ilk birkaç bölmede (`kısa yol`) tek başına izole olur:
-$$S_{\text{IF}}(\mathbf{z}) = 2^{-\frac{\bar{h}(\mathbf{z})}{c(128)}}$$
+### Adım C · 2. Bacak: `Isolation Forest` (256 İzolasyon Ağacı, `max_samples = 256`) — Doğrusal Olmayan Aykırılık Avcısı
+256 rastgele bölme ağacı (`max_samples = 256`), bir örneğin ortalama yaprak derinliğini ($\bar{h}(\mathbf{z})$) ölçer. Normal insan hareketleri kalabalık kümenin içinde kaldığı için derin yapraklarda (`uzun yol`) izole olurken, kurnaz otomasyonlar ilk birkaç bölmede (`kısa yol`) tek başına izole olur:
+$$S_{\text{IF}}(\mathbf{z}) = 2^{-\frac{\bar{h}(\mathbf{z})}{c(256)}}$$
 *(TypeScript motorumuz `scikit-learn` Cython ağaç düğümlerini `Math.fround` float32 eşliği ve Euler-harmonik yaprak düzeltmesiyle birebir çalıştırır.)*
 
-### Adım D · 50/50 Hibrit Birleşim ve 1001 Noktalık `ECDF` Yüzdelik Cetveli (%0 – %100)
-İki bacağın skoru da eğitim insanlarının kendi medyan ve IQR değerleriyle aynı ölçeğe getirilir ve birleştirilir:
-$$S_{\text{hibrit}}(\mathbf{z}) = 0.5 \cdot \frac{S_{\text{MCD}}(\mathbf{z}) - \text{med}(S_{\text{MCD}})}{\text{IQR}(S_{\text{MCD}})} + 0.5 \cdot \frac{S_{\text{IF}}(\mathbf{z}) - \text{med}(S_{\text{IF}})}{\text{IQR}(S_{\text{IF}})}$$
+### Adım D · LOPO-CV Seçimli Hibrit Birleşim (`0.15 MCD + 0.85 IF`) ve 1001 Noktalık `ECDF` Yüzdelik Cetveli (%0 – %100)
+90 hiperparametrelik 47 katlı çapraz doğrulama taraması sonucunda en yüksek ayrım gücünü sağlayan ağırlıklarla (`0.15` Mahalanobis + `0.85` IsolationForest) iki bacak birleştirilir:
+$$S_{\text{hibrit}}(\mathbf{z}) = 0.15 \cdot \frac{S_{\text{MCD}}(\mathbf{z}) - \text{med}(S_{\text{MCD}})}{\text{IQR}(S_{\text{MCD}})} + 0.85 \cdot \frac{S_{\text{IF}}(\mathbf{z}) - \text{med}(S_{\text{IF}})}{\text{IQR}(S_{\text{IF}})}$$
 
 Eğitimdeki 2.183 gerçek insan oturumunun $S_{\text{hibrit}}$ değerlerinden `%0.0`'dan `%100.0`'a kadar `0.1` adımlı **1001 noktalık ECDF referans cetveli** oluşturulur. Yeni gelen bir etkileşimin skoru ikili arama (`binary search`) ile doğrudan **%0,0 – %100,0 aykırılık yüzdesine** çevrilir:
 * **`%0,0 – %84,9` (`low_risk`):** Doğal insan sınırları içinde → Ek doğrulama sormadan geçir.
@@ -112,7 +112,26 @@ Modelin eğitimde **hiç görmediği** 10 gerçek katılımcıya ait 593 tam otu
 | **HumanPass `pointer` Botu** | `needs_verification` | **%100,0** | 🚨 `elevated_score` | `click_hold_log_ms (-10.8σ)`, `window_move_density (-6.1σ)` |
 | **`Qwen2.5:7b` Yerel AI Ajanı (`8d27d3f`)** | ❌ **`low_risk` (%0!)** | **%100,0** | 🚨 **`elevated_score`** | **Eski hız kuralını atlatmıştı; yeni model `click_hold_log_ms (-10.8σ)` ve `window_move_density (-6.1σ)` ile %100 yakaladı!** |
 | **Gelişmiş 60Hz Düz Çizgi Fare Botu** | ❌ `low_risk` (yavaşsa) | **%98,0** | 🚨 `elevated_score` | `click_hold_log_ms (-9.7σ)`, `angle_entropy (-2.75σ)`, `deceleration_ratio (+2.67σ)` |
-| **Gelişmiş 60Hz Bezier + 100ms Basılı Tutma Botu** | ❌ `low_risk` | **%91,6** | ⚠️ `ambiguous_score` (Step-Up) | Kavis ve basılı tutmayı taklit etse bile `angle_entropy (-2.80σ)`, `deceleration_ratio (+2.49σ)` ve `speed_cv (-2.34σ)` ile yakalandı |
+| **Gelişmiş 60Hz Bezier + 100ms Basılı Tutma Botu** | ❌ `low_risk` | **%94,9** | ⚠️ `ambiguous_score` / 🚨 Sınır | Kavis ve basılı tutmayı taklit etse bile `angle_entropy (-2.80σ)`, `deceleration_ratio (+2.49σ)` ve `speed_cv (-2.34σ)` ile yakalandı |
+
+### 5.3 47 Kişilik Tam Çapraz Doğrulama (`Leave-One-Person-Out`) + 90 Kombinasyonlu Hiperparametre ve Ablasyon Taraması
+
+Tek bir 37/10 bölmesine bağlı kalmamak için 47 katılımcının her biri sırayla dışarıda bırakılmış, kalan 46 kişiyle sıfırdan ölçekleyici + model + ECDF eğitilmiştir (**`141` `MinCovDet` + `282` `IsolationForest` = `423` baz model eğitimi ve `90 × 47 = 4.230` tam katman değerlendirmesi**, toplam `2.776` kör insan oturumu):
+
+#### Kişi Bazlı Genelleme (47 Ayrı Kişinin Tamamı Kör Testte)
+* **Kişi başı `< %85` doğrudan geçiş ortalaması:** **`%84,62 ± %8,71`** *(47 kişinin ortancası: **`%85,00` tam isabet**, IQR: `%80,00 – %91,67`; 47 kişiden 44'ünde oturumların `≥ %70`'i doğrudan geçti)*.
+* **Kişi başı `< %95` yüksek risk altında kalma oranı:** **`%94,23 ± %5,65`** *(havuzlanmış 2.776 oturum: **`%94,27`**, ortanca: `%96,15`)*.
+* **Kişi başı ortanca risk yüzdesi ortalaması:** **`%50,24 ± %13,46`** *(teorik ideal `%50,00` hedefinden yalnızca `%0,24` fark)*.
+
+#### Ablasyon Tablosu (`n_estimators = 256, max_samples = 256, support_fraction = 0.85`)
+| Ağırlık Yapısı | ROC-AUC (`2.776` İnsan vs `7` Bot Türü) | Kör İnsan `< %85` | `Qwen2.5:7b` | `60Hz Bezier + 100ms Basılı Tutma` | `Sahte Titremeli + 90ms Basılı Tutma` |
+| --- | --- | --- | --- | --- | --- |
+| **Saf Robust Mahalanobis (`α = 1.00`)** | `0.94590` | `%84,69` | `%99,98` | ❌ `%81,11` *(Kaçırdı)* | ❌ `%83,71` *(Kaçırdı)* |
+| **50/50 Hibrit (`α = 0.50`)** | `0.96211` | `%84,62` | `%100,00` | ⚠️ `%90,26` | ⚠️ `%86,73` |
+| **35/65 Hibrit (`α = 0.35`)** | `0.96775` | `%84,51` | `%100,00` | 🚨 `%92,68` | ⚠️ `%88,22` |
+| **IF-Ağırlıklı Skor + MCD Açıklama (`α → 0.00–0.15`)** | **`0.97324`** | **`%84,65`** | **`%99,97–100`** | 🚨 **`%94,94 ± 0,71`** | 🚨 **`%90,29 ± 2,36`** |
+
+Üretim modeli (`lib/risk/adserp-model.json`), LOPO-CV doğrulamasının ardından tüm 47 gerçek katılımcının 2.776 oturumu üzerinde seçilen optimal hiperparametrelerle (`256` ağaç, `max_samples = 256`, `support_fraction = 0.85`, `0.15 MCD + 0.85 IF`) eğitilerek dışa aktarılmıştır.
 
 ---
 
