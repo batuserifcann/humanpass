@@ -4,15 +4,16 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { HybridAnomalyResult } from "@/lib/risk/adserp-anomaly";
 import {
-  extractActionWindowFeatures,
+  extractKinematicSnapshot,
   KinematicsCollector,
   type KinematicFeatures,
+  type ModalitySummary,
   type RawKinematicEvent,
 } from "@/lib/study/kinematics-collector";
 
-type PresetKey = "qwen" | "pointer" | "keyboard" | "linear60" | "bezier60";
+type PresetKey = "qwen" | "pointer" | "keyboard" | "touch" | "linear60" | "bezier60";
 
-function buildPresetFeatures(kind: PresetKey): KinematicFeatures {
+function buildPresetSnapshot(kind: PresetKey): { features: KinematicFeatures; modality: ModalitySummary } {
   const diag = Math.hypot(1280, 800);
   const targets: [number, number][] = [
     [420, 310],
@@ -22,11 +23,20 @@ function buildPresetFeatures(kind: PresetKey): KinematicFeatures {
   const ev: RawKinematicEvent[] = [];
 
   if (kind === "keyboard") {
-    ev.push({ t: 1000, x: 0, y: 0, type: "click" });
+    ev.push({ t: 900, x: 0, y: 0, type: "keydown" }, { t: 1000, x: 0, y: 0, type: "click", detail: 0 });
+  } else if (kind === "touch") {
+    ev.push(
+      { t: 1000, x: 420, y: 310, type: "mousedown", pointerType: "touch" },
+      { t: 1085, x: 420, y: 310, type: "mouseup", pointerType: "touch" }
+    );
   } else if (kind === "pointer") {
     let t = 1000;
     for (const [x, y] of targets) {
-      ev.push({ t, x, y, type: "mousemove" }, { t, x, y, type: "mousedown" }, { t: t + 1, x, y, type: "mouseup" });
+      ev.push(
+        { t, x, y, type: "mousemove", pointerType: "mouse" },
+        { t, x, y, type: "mousedown", pointerType: "mouse" },
+        { t: t + 1, x, y, type: "mouseup", pointerType: "mouse" }
+      );
       t += 110;
     }
   } else if (kind === "qwen") {
@@ -34,7 +44,11 @@ function buildPresetFeatures(kind: PresetKey): KinematicFeatures {
     const llmGaps = [790, 855, 823];
     targets.forEach(([x, y], idx) => {
       t += llmGaps[idx];
-      ev.push({ t, x, y, type: "mousemove" }, { t, x, y, type: "mousedown" }, { t: t + 1, x, y, type: "mouseup" });
+      ev.push(
+        { t, x, y, type: "mousemove", pointerType: "mouse" },
+        { t, x, y, type: "mousedown", pointerType: "mouse" },
+        { t: t + 1, x, y, type: "mouseup", pointerType: "mouse" }
+      );
     });
   } else if (kind === "linear60") {
     let t = 1000;
@@ -42,10 +56,13 @@ function buildPresetFeatures(kind: PresetKey): KinematicFeatures {
     for (const [tx, ty] of targets) {
       for (let k = 1; k <= 25; k++) {
         const a = k / 25;
-        ev.push({ t, x: sx + a * (tx - sx), y: sy + a * (ty - sy), type: "mousemove" });
+        ev.push({ t, x: sx + a * (tx - sx), y: sy + a * (ty - sy), type: "mousemove", pointerType: "mouse" });
         t += 16;
       }
-      ev.push({ t, x: tx, y: ty, type: "mousedown" }, { t: t + 2, x: tx, y: ty, type: "mouseup" });
+      ev.push(
+        { t, x: tx, y: ty, type: "mousedown", pointerType: "mouse" },
+        { t: t + 2, x: tx, y: ty, type: "mouseup", pointerType: "mouse" }
+      );
       [sx, sy] = [tx, ty];
       t += 200;
     }
@@ -58,15 +75,18 @@ function buildPresetFeatures(kind: PresetKey): KinematicFeatures {
         const u = k / 30;
         const bx = (1 - u) ** 2 * sx + 2 * (1 - u) * u * cx + u ** 2 * tx;
         const by = (1 - u) ** 2 * sy + 2 * (1 - u) * u * cy + u ** 2 * ty;
-        ev.push({ t, x: bx, y: by, type: "mousemove" });
+        ev.push({ t, x: bx, y: by, type: "mousemove", pointerType: "mouse" });
         t += 16;
       }
-      ev.push({ t, x: tx, y: ty, type: "mousedown" }, { t: t + 100, x: tx, y: ty, type: "mouseup" });
+      ev.push(
+        { t, x: tx, y: ty, type: "mousedown", pointerType: "mouse" },
+        { t: t + 100, x: tx, y: ty, type: "mouseup", pointerType: "mouse" }
+      );
       [sx, sy] = [tx, ty];
       t += 250;
     }
   }
-  return extractActionWindowFeatures(ev, diag);
+  return extractKinematicSnapshot(ev, diag);
 }
 
 export default function AnomalyLabPage() {
@@ -84,14 +104,17 @@ export default function AnomalyLabPage() {
     return () => c.stop();
   }, []);
 
-  async function submitFeatures(features: KinematicFeatures, label: string) {
+  async function submitSnapshot(
+    snapshot: { features: KinematicFeatures; modality: ModalitySummary },
+    label: string
+  ) {
     setBusy(true);
     setErr("");
     try {
       const res = await fetch("/api/research/anomaly", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ features }),
+        body: JSON.stringify(snapshot),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Ölçüm başarısız.");
@@ -115,9 +138,9 @@ export default function AnomalyLabPage() {
 
   async function finishHumanCapture() {
     if (!collector.current) return;
-    const features = collector.current.finish();
+    const snapshot = collector.current.finishWithModality();
     setStage(2);
-    await submitFeatures(features, "Canlı Kullanıcı (Senin Fare Hareketin)");
+    await submitSnapshot(snapshot, "Canlı Kullanıcı (Gerçek Giriş Hareketi)");
     const c = new KinematicsCollector();
     collector.current = c;
     c.start(window);
@@ -125,18 +148,18 @@ export default function AnomalyLabPage() {
 
   return (
     <article aria-busy={busy}>
-      <span className="label">AdSERP Hibrit Anomali Motoru · 47 İnsan Referansı</span>
+      <span className="label">AdSERP Hibrit Anomali Motoru · Nested LOPO-CV · 256 Ağaç</span>
       <h1>Davranışsal Yüzdelik Risk Laboratuvarı</h1>
       <p>
-        Bu ekran yalnızca tarayıcıda hesaplanan 8 boyutsuz fiziksel özelliği sunucuya gönderir; ham{" "}
-        <code>(x, y)</code> koordinatları kaydedilmez. Skor, AdSERP gerçek insan dağılımına göre{" "}
-        <strong>%0 – %100 aykırılık yüzdesini</strong> gösterir.
+        Bu ekran yalnızca tarayıcıda hesaplanan 8 boyutsuz fiziksel özelliği ve giriş modalitesini sunucuya
+        gönderir; ham <code>(x, y)</code> koordinatları kaydedilmez. Dokunmatik ve saf klavye erişilebilirlik
+        oturumları yanlış alarm üretmemek için V2 sinyallerine devredilir.
       </p>
 
       <div className="split">
         <div>
-          <strong>1. Kendi gerçek fare hareketini ölç</strong>
-          <p>Önce sol hedefe, ardından sağdaki ikinci hedefe doğal biçimde fareyle git ve tıkla.</p>
+          <strong>1. Kendi gerçek hareketini ölç</strong>
+          <p>Önce sol hedefe, ardından sağdaki ikinci hedefe doğal biçimde git ve tıkla.</p>
           <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", marginTop: "0.75rem" }}>
             <button type="button" disabled={busy} onClick={startHumanCapture}>
               {stage === 1 ? "✓ 1. Hedef alındı" : "1. Hedefe Tıkla (Başlat)"}
@@ -148,22 +171,21 @@ export default function AnomalyLabPage() {
         </div>
 
         <aside>
-          <strong>2. Otomasyon ve AI Ajanı Simülasyonları</strong>
-          <p>Aynı modelin botlara ve Qwen2.5:7b ajanına verdiği yüzdelik skoru tek tıkla karşılaştır:</p>
+          <strong>2. Otomasyon, AI Ajanı ve Modalite Simülasyonları</strong>
           <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem", marginTop: "0.5rem" }}>
             <button
               type="button"
               className="plain"
               disabled={busy}
-              onClick={() => submitFeatures(buildPresetFeatures("qwen"), "Qwen2.5:7b Yerel AI Ajanı (8d27d3f)")}
+              onClick={() => submitSnapshot(buildPresetSnapshot("qwen"), "Sentetik Temsil: Qwen2.5:7b AI Ajanı")}
             >
-              → Qwen2.5:7b AI Ajanını Test Et
+              → Qwen2.5:7b AI Ajanı Temsilini Test Et
             </button>
             <button
               type="button"
               className="plain"
               disabled={busy}
-              onClick={() => submitFeatures(buildPresetFeatures("pointer"), "HumanPass Pointer / Semantic Botu")}
+              onClick={() => submitSnapshot(buildPresetSnapshot("pointer"), "HumanPass Pointer / Semantic Botu")}
             >
               → Pointer / Semantic Botu Test Et
             </button>
@@ -171,15 +193,7 @@ export default function AnomalyLabPage() {
               type="button"
               className="plain"
               disabled={busy}
-              onClick={() => submitFeatures(buildPresetFeatures("keyboard"), "HumanPass Keyboard Botu (Sıfır Fare)")}
-            >
-              → Keyboard Botunu Test Et
-            </button>
-            <button
-              type="button"
-              className="plain"
-              disabled={busy}
-              onClick={() => submitFeatures(buildPresetFeatures("linear60"), "60Hz Sabit Hızlı Düz Çizgi Botu")}
+              onClick={() => submitSnapshot(buildPresetSnapshot("linear60"), "Sentetik Stres: 60Hz Düz Çizgi Botu")}
             >
               → 60Hz Düz Çizgi Botunu Test Et
             </button>
@@ -188,16 +202,48 @@ export default function AnomalyLabPage() {
               className="plain"
               disabled={busy}
               onClick={() =>
-                submitFeatures(buildPresetFeatures("bezier60"), "60Hz Pürüzsüz Bezier + 100ms Sahte Basılı Tutma Botu")
+                submitSnapshot(buildPresetSnapshot("bezier60"), "Sentetik Stres: 60Hz Bezier + 100ms Basılı Tutma")
               }
             >
               → 60Hz Kurnaz Bezier Botunu Test Et
+            </button>
+            <button
+              type="button"
+              className="plain"
+              disabled={busy}
+              onClick={() =>
+                submitSnapshot(buildPresetSnapshot("keyboard"), "Erişilebilirlik / Saf Klavye (Modalite Devri)")
+              }
+            >
+              → Saf Klavye Modalite Devrini Test Et
+            </button>
+            <button
+              type="button"
+              className="plain"
+              disabled={busy}
+              onClick={() => submitSnapshot(buildPresetSnapshot("touch"), "Mobil Dokunmatik Ekran (Modalite Devri)")}
+            >
+              → Mobil Dokunmatik Modalite Devrini Test Et
             </button>
           </div>
         </aside>
       </div>
 
       {err && <p role="alert">{err}</p>}
+
+      {result && result.state === "insufficient_evidence" && (
+        <section style={{ marginTop: "1.5rem", borderTop: "1px solid currentColor", paddingTop: "1rem" }}>
+          <span className="label">{sourceLabel}</span>
+          <h2>
+            Karar: Yetersiz Fare Kanıtı ({result.reasonCode}) · Modalite: {result.modality ?? "bilinmiyor"}
+          </h2>
+          <p>
+            Bu etkileşimde fare tıklama modalitesi bulunmadığından fare modeli yanlış pozitif (false positive)
+            üretmez; değerlendirmeyi HumanPass V2 klavye ritmi / dokunmatik / kaydırma sinyallerine veya step-up
+            doğrulamaya devreder.
+          </p>
+        </section>
+      )}
 
       {result && result.state !== "insufficient_evidence" && (
         <section style={{ marginTop: "1.5rem", borderTop: "1px solid currentColor", paddingTop: "1rem" }}>
@@ -228,7 +274,7 @@ export default function AnomalyLabPage() {
           </ul>
 
           <details style={{ marginTop: "1rem" }}>
-            <summary>8 Biyomekanik Özelliğin Tam Karşılaştırması (AdSERP 37 İnsan Referansı)</summary>
+            <summary>8 Biyomekanik Özelliğin Tam Karşılaştırması (AdSERP 47 İnsan Referansı)</summary>
             <dl>
               {result.allFeatures.map((f) => (
                 <div key={f.feature} style={{ marginBottom: "0.5rem" }}>

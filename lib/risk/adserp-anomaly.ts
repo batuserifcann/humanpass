@@ -3,11 +3,14 @@ import { hasKeys, isObject } from "@/lib/study/fields";
 import {
   KINEMATIC_FEATURE_NAMES,
   KINEMATIC_FEATURE_VERSION,
+  type InputModality,
   type KinematicFeatureName,
   type KinematicFeatures,
+  type ModalitySummary,
 } from "@/lib/study/kinematics-collector";
 
-const EULER_GAMMA = 0.5772156649015329;
+// Exact numpy.euler_gamma float64 constant for 1e-12 parity with sklearn.ensemble._iforest
+const EULER_GAMMA = 0.5772156649015328606;
 
 export type FeatureDeviation = {
   feature: KinematicFeatureName;
@@ -25,11 +28,15 @@ export type HybridAnomalyResult =
   | {
       state: "low_risk" | "needs_verification";
       reasonCode: "low_score" | "ambiguous_score" | "elevated_score";
+      modality: "mouse";
       riskPercentile: number;
       automationScore: number;
+      /** Exact unrounded float64 scores for 1e-9 Python scikit-learn parity verification. */
       hybridScore: number;
       mahalanobisBranchScore: number;
       isolationForestBranchScore: number;
+      rawIsolationForestScore: number;
+      rawMahalanobisLog: number;
       modelVersion: string;
       featureVersion: typeof KINEMATIC_FEATURE_VERSION;
       thresholds: { lowRiskBelowPct: number; highRiskAtPct: number };
@@ -38,7 +45,8 @@ export type HybridAnomalyResult =
     }
   | {
       state: "insufficient_evidence";
-      reasonCode: "invalid_evidence";
+      reasonCode: "invalid_evidence" | "non_mouse_modality" | "insufficient_pointer_samples";
+      modality: InputModality | null;
       riskPercentile: null;
       automationScore: null;
       modelVersion: string;
@@ -77,6 +85,7 @@ function isolationForestScore(z: readonly number[]): number {
     let node = 0;
     let depth = 0;
     while (tree.f[node] >= 0) {
+      // sklearn DecisionTreeRegressor casts input features X to float32 (DTYPE = np.float32)
       const featVal = Math.fround(z[tree.f[node]]);
       node = featVal <= tree.t[node] ? tree.l[node] : tree.r[node];
       depth += 1;
@@ -91,13 +100,13 @@ function scoreToPercentile(hybridScore: number): number {
   const grid = rawArtifact.ecdfGrid1001;
   let lo = 0;
   let hi = grid.length;
-  // searchsorted(..., side="right")
+  // Matches numpy.searchsorted(grid, score, side="right") / 10.0
   while (lo < hi) {
     const mid = (lo + hi) >>> 1;
     if (hybridScore < grid[mid]) hi = mid;
     else lo = mid + 1;
   }
-  return Math.min(100, Math.max(0, Number((lo / 10).toFixed(1))));
+  return Math.min(100, Math.max(0, lo / 10));
 }
 
 function describeDeviation(
@@ -157,7 +166,84 @@ export function isKinematicFeatures(input: unknown): input is KinematicFeatures 
   });
 }
 
-export function evaluateHumanAnomaly(input: unknown): HybridAnomalyResult {
+export function isModalitySummary(input: unknown): input is ModalitySummary {
+  if (
+    !isObject(input) ||
+    !hasKeys(input, [
+      "primaryModality",
+      "mouseMoveCount",
+      "mousePressCount",
+      "touchPressCount",
+      "penPressCount",
+      "keyboardActionCount",
+    ])
+  )
+    return false;
+  if (!["mouse", "touch", "pen", "keyboard_only", "none"].includes(String(input.primaryModality)))
+    return false;
+  return [
+    input.mouseMoveCount,
+    input.mousePressCount,
+    input.touchPressCount,
+    input.penPressCount,
+    input.keyboardActionCount,
+  ].every((n) => typeof n === "number" && Number.isSafeInteger(n) && n >= 0);
+}
+
+/**
+ * Evaluates 8 mouse kinematic features against the AdSERP human reference distribution.
+ * When `modality` is supplied:
+ *  - Touch, pen, or pure keyboard accessibility users (`primaryModality !== "mouse"`) abstain cleanly
+ *    with `state: "insufficient_evidence", reasonCode: "non_mouse_modality"` so HumanPass V2 can route
+ *    scoring to touch/keystroke signals without false-flagging non-mouse humans.
+ */
+export function evaluateHumanAnomaly(
+  input: unknown,
+  modality?: unknown
+): HybridAnomalyResult {
+  if (modality !== undefined) {
+    if (!isModalitySummary(modality)) {
+      return {
+        state: "insufficient_evidence",
+        reasonCode: "invalid_evidence",
+        modality: null,
+        riskPercentile: null,
+        automationScore: null,
+        modelVersion: rawArtifact.modelVersion,
+        featureVersion: null,
+        topExplanations: [],
+      };
+    }
+    if (
+      modality.primaryModality === "touch" ||
+      modality.primaryModality === "pen" ||
+      modality.primaryModality === "keyboard_only"
+    ) {
+      return {
+        state: "insufficient_evidence",
+        reasonCode: "non_mouse_modality",
+        modality: modality.primaryModality,
+        riskPercentile: null,
+        automationScore: null,
+        modelVersion: rawArtifact.modelVersion,
+        featureVersion: null,
+        topExplanations: [],
+      };
+    }
+    if (modality.primaryModality === "none") {
+      return {
+        state: "insufficient_evidence",
+        reasonCode: "insufficient_pointer_samples",
+        modality: "none",
+        riskPercentile: null,
+        automationScore: null,
+        modelVersion: rawArtifact.modelVersion,
+        featureVersion: null,
+        topExplanations: [],
+      };
+    }
+  }
+
   let vec: number[] | null = null;
   if (Array.isArray(input) && input.length === KINEMATIC_FEATURE_NAMES.length) {
     if (input.every((v) => typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 100)) {
@@ -171,6 +257,7 @@ export function evaluateHumanAnomaly(input: unknown): HybridAnomalyResult {
     return {
       state: "insufficient_evidence",
       reasonCode: "invalid_evidence",
+      modality: null,
       riskPercentile: null,
       automationScore: null,
       modelVersion: rawArtifact.modelVersion,
@@ -190,7 +277,7 @@ export function evaluateHumanAnomaly(input: unknown): HybridAnomalyResult {
   const hybridScore = wMcd * sMcd + wIf * sIf;
 
   const riskPercentile = scoreToPercentile(hybridScore);
-  const automationScore = Number((riskPercentile / 100).toFixed(4));
+  const automationScore = riskPercentile / 100;
   const { lowRiskBelowPct, highRiskAtPct } = rawArtifact.thresholds;
 
   const allFeatures: FeatureDeviation[] = KINEMATIC_FEATURE_NAMES.map((feature, i) => {
@@ -225,11 +312,14 @@ export function evaluateHumanAnomaly(input: unknown): HybridAnomalyResult {
   return {
     state,
     reasonCode,
+    modality: "mouse",
     riskPercentile,
     automationScore,
-    hybridScore: Number(hybridScore.toFixed(6)),
-    mahalanobisBranchScore: Number(sMcd.toFixed(6)),
-    isolationForestBranchScore: Number(sIf.toFixed(6)),
+    hybridScore,
+    mahalanobisBranchScore: sMcd,
+    isolationForestBranchScore: sIf,
+    rawIsolationForestScore: ifScore,
+    rawMahalanobisLog: mahalLog,
     modelVersion: rawArtifact.modelVersion,
     featureVersion: KINEMATIC_FEATURE_VERSION,
     thresholds: rawArtifact.thresholds,

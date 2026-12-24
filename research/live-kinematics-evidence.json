@@ -1,0 +1,1151 @@
+{
+  "schemaVersion": 1,
+  "description": "Anonymized empirical browser kinematics captured in live Chromium on /research (no raw coordinates, session IDs, cookies, or human PII).",
+  "environment": {
+    "viewport": "1280x800",
+    "browser": "Playwright Chromium headless",
+    "ollamaEndpoint": "http://127.0.0.1:11434/api/generate"
+  },
+  "runs": [
+    {
+      "actorType": "scripted_bot",
+      "controller": "semantic",
+      "model": null,
+      "provider": null,
+      "seed": 11,
+      "repeatIndex": 1,
+      "completed": true,
+      "stepCount": 11,
+      "verifiedModelCalls": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "costUSD": 0,
+      "durationMs": 13955,
+      "actions": [
+        "consent",
+        "begin",
+        "code_M42",
+        "search",
+        "select_M42",
+        "color_Mavi",
+        "quantity_2",
+        "submit",
+        "library_A",
+        "vote",
+        "answer"
+      ],
+      "viewportDiagonal": 1509.437,
+      "windows": [
+        {
+          "scope": "catalog_search",
+          "modality": {
+            "primaryModality": "mouse",
+            "mouseMoveCount": 2,
+            "mousePressCount": 2,
+            "touchPressCount": 0,
+            "penPressCount": 0,
+            "keyboardActionCount": 0
+          },
+          "features": {
+            "window_move_density": 0.389076,
+            "approach_density_1s": 0.389076,
+            "path_efficiency": 0.5,
+            "speed_cv": 0,
+            "deceleration_ratio": 0,
+            "angle_entropy": 0,
+            "dt_cv": 0,
+            "click_hold_log_ms": 0.287016
+          },
+          "evaluation": {
+            "state": "needs_verification",
+            "reasonCode": "elevated_score",
+            "riskPercentile": 100,
+            "automationScore": 1,
+            "hybridScore": 4.411261,
+            "topReasons": [
+              {
+                "feature": "click_hold_log_ms",
+                "zScore": -10.75
+              },
+              {
+                "feature": "window_move_density",
+                "zScore": -6.32
+              },
+              {
+                "feature": "approach_density_1s",
+                "zScore": -4.15
+              }
+            ]
+          }
+        },
+        {
+          "scope": "synthetic_form",
+          "modality": {
+            "primaryModality": "mouse",
+            "mouseMoveCount": 1,
+            "mousePressCount": 1,
+            "touchPressCount": 0,
+            "penPressCount": 0,
+            "keyboardActionCount": 0
+          },
+          "features": {
+            "window_move_density": 0.30103,
+            "approach_density_1s": 0.30103,
+            "path_efficiency": 0,
+            "speed_cv": 0,
+            "deceleration_ratio": 0,
+            "angle_entropy": 0,
+            "dt_cv": 0,
+            "click_hold_log_ms": 0.176091
+          },
+          "evaluation": {
+            "state": "needs_verification",
+            "reasonCode": "elevated_score",
+            "riskPercentile": 100,
+            "automationScore": 1,
+            "hybridScore": 4.561302,
+            "topReasons": [
+              {
+                "feature": "click_hold_log_ms",
+                "zScore": -11.42
+              },
+              {
+                "feature": "window_move_density",
+                "zScore": -6.75
+              },
+              {
+                "feature": "approach_density_1s",
+                "zScore": -4.52
+              }
+            ]
+          }
+        },
+        {
+          "scope": "sample_vote",
+          "modality": {
+            "primaryModality": "mouse",
+            "mouseMoveCount": 2,
+            "mousePressCount": 2,
+            "touchPressCount": 0,
+            "penPressCount": 0,
+            "keyboardActionCount": 2
+          },
+          "features": {
+            "window_move_density": 0.389076,
+            "approach_density_1s": 0.389076,
+            "path_efficiency": 0.5,
+            "speed_cv": 0,
+            "deceleration_ratio": 0,
+            "angle_entropy": 0,
+            "dt_cv": 0,
+            "click_hold_log_ms": 0.176091
+          },
+          "evaluation": {
+            "state": "needs_verification",
+            "reasonCode": "elevated_score",
+            "riskPercentile": 100,
+            "automationScore": 1,
+            "hybridScore": 4.436838,
+            "topReasons": [
+              {
+                "feature": "click_hold_log_ms",
+                "zScore": -11.42
+              },
+              {
+                "feature": "window_move_density",
+                "zScore": -6.32
+              },
+              {
+                "feature": "approach_density_1s",
+                "zScore": -4.15
+              }
+            ]
+          }
+        },
+        {
+          "scope": "full_visit",
+          "modality": {
+            "primaryModality": "mouse",
+            "mouseMoveCount": 7,
+            "mousePressCount": 7,
+            "touchPressCount": 0,
+            "penPressCount": 0,
+            "keyboardActionCount": 2
+          },
+          "features": {
+            "window_move_density": 0.462506,
+            "approach_density_1s": 0.376498,
+            "path_efficiency": 0.599529,
+            "speed_cv": 0,
+            "deceleration_ratio": 0,
+            "angle_entropy": 0,
+            "dt_cv": 0,
+            "click_hold_log_ms": 0.361907
+          },
+          "evaluation": {
+            "state": "needs_verification",
+            "reasonCode": "elevated_score",
+            "riskPercentile": 100,
+            "automationScore": 1,
+            "hybridScore": 4.360899,
+            "topReasons": [
+              {
+                "feature": "click_hold_log_ms",
+                "zScore": -10.29
+              },
+              {
+                "feature": "window_move_density",
+                "zScore": -5.97
+              },
+              {
+                "feature": "approach_density_1s",
+                "zScore": -4.2
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "actorType": "scripted_bot",
+      "controller": "pointer",
+      "model": null,
+      "provider": null,
+      "seed": 11,
+      "repeatIndex": 1,
+      "completed": true,
+      "stepCount": 11,
+      "verifiedModelCalls": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "costUSD": 0,
+      "durationMs": 12810,
+      "actions": [
+        "consent",
+        "begin",
+        "code_M42",
+        "search",
+        "select_M42",
+        "color_Mavi",
+        "quantity_2",
+        "submit",
+        "library_A",
+        "vote",
+        "answer"
+      ],
+      "viewportDiagonal": 1509.437,
+      "windows": [
+        {
+          "scope": "catalog_search",
+          "modality": {
+            "primaryModality": "mouse",
+            "mouseMoveCount": 2,
+            "mousePressCount": 2,
+            "touchPressCount": 0,
+            "penPressCount": 0,
+            "keyboardActionCount": 0
+          },
+          "features": {
+            "window_move_density": 0.389076,
+            "approach_density_1s": 0.389076,
+            "path_efficiency": 0.5,
+            "speed_cv": 0,
+            "deceleration_ratio": 0,
+            "angle_entropy": 0,
+            "dt_cv": 0,
+            "click_hold_log_ms": 0.473226
+          },
+          "evaluation": {
+            "state": "needs_verification",
+            "reasonCode": "elevated_score",
+            "riskPercentile": 100,
+            "automationScore": 1,
+            "hybridScore": 4.328904,
+            "topReasons": [
+              {
+                "feature": "click_hold_log_ms",
+                "zScore": -9.61
+              },
+              {
+                "feature": "window_move_density",
+                "zScore": -6.32
+              },
+              {
+                "feature": "approach_density_1s",
+                "zScore": -4.15
+              }
+            ]
+          }
+        },
+        {
+          "scope": "synthetic_form",
+          "modality": {
+            "primaryModality": "mouse",
+            "mouseMoveCount": 1,
+            "mousePressCount": 1,
+            "touchPressCount": 0,
+            "penPressCount": 0,
+            "keyboardActionCount": 0
+          },
+          "features": {
+            "window_move_density": 0.30103,
+            "approach_density_1s": 0.30103,
+            "path_efficiency": 0,
+            "speed_cv": 0,
+            "deceleration_ratio": 0,
+            "angle_entropy": 0,
+            "dt_cv": 0,
+            "click_hold_log_ms": 0.255272
+          },
+          "evaluation": {
+            "state": "needs_verification",
+            "reasonCode": "elevated_score",
+            "riskPercentile": 100,
+            "automationScore": 1,
+            "hybridScore": 4.550982,
+            "topReasons": [
+              {
+                "feature": "click_hold_log_ms",
+                "zScore": -10.94
+              },
+              {
+                "feature": "window_move_density",
+                "zScore": -6.75
+              },
+              {
+                "feature": "approach_density_1s",
+                "zScore": -4.52
+              }
+            ]
+          }
+        },
+        {
+          "scope": "sample_vote",
+          "modality": {
+            "primaryModality": "mouse",
+            "mouseMoveCount": 2,
+            "mousePressCount": 2,
+            "touchPressCount": 0,
+            "penPressCount": 0,
+            "keyboardActionCount": 2
+          },
+          "features": {
+            "window_move_density": 0.389076,
+            "approach_density_1s": 0.389076,
+            "path_efficiency": 0.5,
+            "speed_cv": 0,
+            "deceleration_ratio": 0,
+            "angle_entropy": 0,
+            "dt_cv": 0,
+            "click_hold_log_ms": 0.255272
+          },
+          "evaluation": {
+            "state": "needs_verification",
+            "reasonCode": "elevated_score",
+            "riskPercentile": 100,
+            "automationScore": 1,
+            "hybridScore": 4.420093,
+            "topReasons": [
+              {
+                "feature": "click_hold_log_ms",
+                "zScore": -10.94
+              },
+              {
+                "feature": "window_move_density",
+                "zScore": -6.32
+              },
+              {
+                "feature": "approach_density_1s",
+                "zScore": -4.15
+              }
+            ]
+          }
+        },
+        {
+          "scope": "full_visit",
+          "modality": {
+            "primaryModality": "mouse",
+            "mouseMoveCount": 7,
+            "mousePressCount": 7,
+            "touchPressCount": 0,
+            "penPressCount": 0,
+            "keyboardActionCount": 2
+          },
+          "features": {
+            "window_move_density": 0.519355,
+            "approach_density_1s": 0.376498,
+            "path_efficiency": 0.547579,
+            "speed_cv": 0,
+            "deceleration_ratio": 0,
+            "angle_entropy": 0,
+            "dt_cv": 0,
+            "click_hold_log_ms": 0.343714
+          },
+          "evaluation": {
+            "state": "needs_verification",
+            "reasonCode": "elevated_score",
+            "riskPercentile": 100,
+            "automationScore": 1,
+            "hybridScore": 4.295929,
+            "topReasons": [
+              {
+                "feature": "click_hold_log_ms",
+                "zScore": -10.4
+              },
+              {
+                "feature": "window_move_density",
+                "zScore": -5.69
+              },
+              {
+                "feature": "approach_density_1s",
+                "zScore": -4.2
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "actorType": "scripted_bot",
+      "controller": "reactive",
+      "model": null,
+      "provider": null,
+      "seed": 11,
+      "repeatIndex": 1,
+      "completed": true,
+      "stepCount": 11,
+      "verifiedModelCalls": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "costUSD": 0,
+      "durationMs": 12201,
+      "actions": [
+        "consent",
+        "begin",
+        "code_M42",
+        "search",
+        "select_M42",
+        "color_Mavi",
+        "quantity_2",
+        "submit",
+        "library_A",
+        "vote",
+        "answer"
+      ],
+      "viewportDiagonal": 1509.437,
+      "windows": [
+        {
+          "scope": "catalog_search",
+          "modality": {
+            "primaryModality": "mouse",
+            "mouseMoveCount": 2,
+            "mousePressCount": 2,
+            "touchPressCount": 0,
+            "penPressCount": 0,
+            "keyboardActionCount": 0
+          },
+          "features": {
+            "window_move_density": 0.389076,
+            "approach_density_1s": 0.389076,
+            "path_efficiency": 0.5,
+            "speed_cv": 0,
+            "deceleration_ratio": 0,
+            "angle_entropy": 0,
+            "dt_cv": 0,
+            "click_hold_log_ms": 0.342423
+          },
+          "evaluation": {
+            "state": "needs_verification",
+            "reasonCode": "elevated_score",
+            "riskPercentile": 100,
+            "automationScore": 1,
+            "hybridScore": 4.397124,
+            "topReasons": [
+              {
+                "feature": "click_hold_log_ms",
+                "zScore": -10.41
+              },
+              {
+                "feature": "window_move_density",
+                "zScore": -6.32
+              },
+              {
+                "feature": "approach_density_1s",
+                "zScore": -4.15
+              }
+            ]
+          }
+        },
+        {
+          "scope": "synthetic_form",
+          "modality": {
+            "primaryModality": "mouse",
+            "mouseMoveCount": 1,
+            "mousePressCount": 1,
+            "touchPressCount": 0,
+            "penPressCount": 0,
+            "keyboardActionCount": 0
+          },
+          "features": {
+            "window_move_density": 0.30103,
+            "approach_density_1s": 0.30103,
+            "path_efficiency": 0,
+            "speed_cv": 0,
+            "deceleration_ratio": 0,
+            "angle_entropy": 0,
+            "dt_cv": 0,
+            "click_hold_log_ms": 0.380211
+          },
+          "evaluation": {
+            "state": "needs_verification",
+            "reasonCode": "elevated_score",
+            "riskPercentile": 100,
+            "automationScore": 1,
+            "hybridScore": 4.480396,
+            "topReasons": [
+              {
+                "feature": "click_hold_log_ms",
+                "zScore": -10.18
+              },
+              {
+                "feature": "window_move_density",
+                "zScore": -6.75
+              },
+              {
+                "feature": "approach_density_1s",
+                "zScore": -4.52
+              }
+            ]
+          }
+        },
+        {
+          "scope": "sample_vote",
+          "modality": {
+            "primaryModality": "mouse",
+            "mouseMoveCount": 2,
+            "mousePressCount": 2,
+            "touchPressCount": 0,
+            "penPressCount": 0,
+            "keyboardActionCount": 2
+          },
+          "features": {
+            "window_move_density": 0.389076,
+            "approach_density_1s": 0.389076,
+            "path_efficiency": 0.5,
+            "speed_cv": 0,
+            "deceleration_ratio": 0,
+            "angle_entropy": 0,
+            "dt_cv": 0,
+            "click_hold_log_ms": 0.36008
+          },
+          "evaluation": {
+            "state": "needs_verification",
+            "reasonCode": "elevated_score",
+            "riskPercentile": 100,
+            "automationScore": 1,
+            "hybridScore": 4.379329,
+            "topReasons": [
+              {
+                "feature": "click_hold_log_ms",
+                "zScore": -10.3
+              },
+              {
+                "feature": "window_move_density",
+                "zScore": -6.32
+              },
+              {
+                "feature": "approach_density_1s",
+                "zScore": -4.15
+              }
+            ]
+          }
+        },
+        {
+          "scope": "full_visit",
+          "modality": {
+            "primaryModality": "mouse",
+            "mouseMoveCount": 7,
+            "mousePressCount": 7,
+            "touchPressCount": 0,
+            "penPressCount": 0,
+            "keyboardActionCount": 2
+          },
+          "features": {
+            "window_move_density": 0.519355,
+            "approach_density_1s": 0.376498,
+            "path_efficiency": 0.547575,
+            "speed_cv": 0,
+            "deceleration_ratio": 0,
+            "angle_entropy": 0,
+            "dt_cv": 0,
+            "click_hold_log_ms": 0.357911
+          },
+          "evaluation": {
+            "state": "needs_verification",
+            "reasonCode": "elevated_score",
+            "riskPercentile": 100,
+            "automationScore": 1,
+            "hybridScore": 4.278587,
+            "topReasons": [
+              {
+                "feature": "click_hold_log_ms",
+                "zScore": -10.31
+              },
+              {
+                "feature": "window_move_density",
+                "zScore": -5.69
+              },
+              {
+                "feature": "approach_density_1s",
+                "zScore": -4.2
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "actorType": "scripted_bot",
+      "controller": "keyboard",
+      "model": null,
+      "provider": null,
+      "seed": 11,
+      "repeatIndex": 1,
+      "completed": true,
+      "stepCount": 11,
+      "verifiedModelCalls": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "costUSD": 0,
+      "durationMs": 11939,
+      "actions": [
+        "consent",
+        "begin",
+        "code_M42",
+        "search",
+        "select_M42",
+        "color_Mavi",
+        "quantity_2",
+        "submit",
+        "library_A",
+        "vote",
+        "answer"
+      ],
+      "viewportDiagonal": 1509.437,
+      "windows": [
+        {
+          "scope": "catalog_search",
+          "modality": {
+            "primaryModality": "keyboard_only",
+            "mouseMoveCount": 0,
+            "mousePressCount": 0,
+            "touchPressCount": 0,
+            "penPressCount": 0,
+            "keyboardActionCount": 7
+          },
+          "features": {
+            "window_move_density": 0,
+            "approach_density_1s": 0,
+            "path_efficiency": 0,
+            "speed_cv": 0,
+            "deceleration_ratio": 0,
+            "angle_entropy": 0,
+            "dt_cv": 0,
+            "click_hold_log_ms": 0
+          },
+          "evaluation": {
+            "state": "insufficient_evidence",
+            "reasonCode": "non_mouse_modality",
+            "riskPercentile": null,
+            "automationScore": null,
+            "hybridScore": null,
+            "topReasons": []
+          }
+        },
+        {
+          "scope": "synthetic_form",
+          "modality": {
+            "primaryModality": "keyboard_only",
+            "mouseMoveCount": 0,
+            "mousePressCount": 0,
+            "touchPressCount": 0,
+            "penPressCount": 0,
+            "keyboardActionCount": 6
+          },
+          "features": {
+            "window_move_density": 0,
+            "approach_density_1s": 0,
+            "path_efficiency": 0,
+            "speed_cv": 0,
+            "deceleration_ratio": 0,
+            "angle_entropy": 0,
+            "dt_cv": 0,
+            "click_hold_log_ms": 0
+          },
+          "evaluation": {
+            "state": "insufficient_evidence",
+            "reasonCode": "non_mouse_modality",
+            "riskPercentile": null,
+            "automationScore": null,
+            "hybridScore": null,
+            "topReasons": []
+          }
+        },
+        {
+          "scope": "sample_vote",
+          "modality": {
+            "primaryModality": "keyboard_only",
+            "mouseMoveCount": 0,
+            "mousePressCount": 0,
+            "touchPressCount": 0,
+            "penPressCount": 0,
+            "keyboardActionCount": 8
+          },
+          "features": {
+            "window_move_density": 0,
+            "approach_density_1s": 0,
+            "path_efficiency": 0,
+            "speed_cv": 0,
+            "deceleration_ratio": 0,
+            "angle_entropy": 0,
+            "dt_cv": 0,
+            "click_hold_log_ms": 0
+          },
+          "evaluation": {
+            "state": "insufficient_evidence",
+            "reasonCode": "non_mouse_modality",
+            "riskPercentile": null,
+            "automationScore": null,
+            "hybridScore": null,
+            "topReasons": []
+          }
+        },
+        {
+          "scope": "full_visit",
+          "modality": {
+            "primaryModality": "keyboard_only",
+            "mouseMoveCount": 0,
+            "mousePressCount": 0,
+            "touchPressCount": 0,
+            "penPressCount": 0,
+            "keyboardActionCount": 25
+          },
+          "features": {
+            "window_move_density": 0,
+            "approach_density_1s": 0,
+            "path_efficiency": 0,
+            "speed_cv": 0,
+            "deceleration_ratio": 0,
+            "angle_entropy": 0,
+            "dt_cv": 0,
+            "click_hold_log_ms": 0
+          },
+          "evaluation": {
+            "state": "insufficient_evidence",
+            "reasonCode": "non_mouse_modality",
+            "riskPercentile": null,
+            "automationScore": null,
+            "hybridScore": null,
+            "topReasons": []
+          }
+        }
+      ]
+    },
+    {
+      "actorType": "ai_agent",
+      "controller": "agent",
+      "model": "qwen2.5:7b",
+      "provider": "ollama-local",
+      "seed": 11,
+      "repeatIndex": 1,
+      "completed": true,
+      "stepCount": 10,
+      "verifiedModelCalls": 10,
+      "inputTokens": 1533,
+      "outputTokens": 313,
+      "costUSD": 0,
+      "durationMs": 18511,
+      "actions": [
+        "consent",
+        "begin",
+        "code_M42",
+        "search",
+        "select_M42",
+        "color_Mavi",
+        "quantity_2",
+        "submit",
+        "library_A",
+        "vote"
+      ],
+      "viewportDiagonal": 1509.437,
+      "windows": [
+        {
+          "scope": "catalog_search",
+          "modality": {
+            "primaryModality": "mouse",
+            "mouseMoveCount": 2,
+            "mousePressCount": 2,
+            "touchPressCount": 0,
+            "penPressCount": 0,
+            "keyboardActionCount": 0
+          },
+          "features": {
+            "window_move_density": 0.389076,
+            "approach_density_1s": 0.30103,
+            "path_efficiency": 0.5,
+            "speed_cv": 0,
+            "deceleration_ratio": 0,
+            "angle_entropy": 0,
+            "dt_cv": 0,
+            "click_hold_log_ms": 0.332321
+          },
+          "evaluation": {
+            "state": "needs_verification",
+            "reasonCode": "elevated_score",
+            "riskPercentile": 100,
+            "automationScore": 1,
+            "hybridScore": 4.444581,
+            "topReasons": [
+              {
+                "feature": "click_hold_log_ms",
+                "zScore": -10.47
+              },
+              {
+                "feature": "window_move_density",
+                "zScore": -6.32
+              },
+              {
+                "feature": "approach_density_1s",
+                "zScore": -4.52
+              }
+            ]
+          }
+        },
+        {
+          "scope": "synthetic_form",
+          "modality": {
+            "primaryModality": "mouse",
+            "mouseMoveCount": 1,
+            "mousePressCount": 1,
+            "touchPressCount": 0,
+            "penPressCount": 0,
+            "keyboardActionCount": 0
+          },
+          "features": {
+            "window_move_density": 0.30103,
+            "approach_density_1s": 0.30103,
+            "path_efficiency": 0,
+            "speed_cv": 0,
+            "deceleration_ratio": 0,
+            "angle_entropy": 0,
+            "dt_cv": 0,
+            "click_hold_log_ms": 0.447158
+          },
+          "evaluation": {
+            "state": "needs_verification",
+            "reasonCode": "elevated_score",
+            "riskPercentile": 100,
+            "automationScore": 1,
+            "hybridScore": 4.47129,
+            "topReasons": [
+              {
+                "feature": "click_hold_log_ms",
+                "zScore": -9.77
+              },
+              {
+                "feature": "window_move_density",
+                "zScore": -6.75
+              },
+              {
+                "feature": "approach_density_1s",
+                "zScore": -4.52
+              }
+            ]
+          }
+        },
+        {
+          "scope": "sample_vote",
+          "modality": {
+            "primaryModality": "mouse",
+            "mouseMoveCount": 2,
+            "mousePressCount": 2,
+            "touchPressCount": 0,
+            "penPressCount": 0,
+            "keyboardActionCount": 0
+          },
+          "features": {
+            "window_move_density": 0.389076,
+            "approach_density_1s": 0.30103,
+            "path_efficiency": 0.5,
+            "speed_cv": 0,
+            "deceleration_ratio": 0,
+            "angle_entropy": 0,
+            "dt_cv": 0,
+            "click_hold_log_ms": 0.466744
+          },
+          "evaluation": {
+            "state": "needs_verification",
+            "reasonCode": "elevated_score",
+            "riskPercentile": 100,
+            "automationScore": 1,
+            "hybridScore": 4.381987,
+            "topReasons": [
+              {
+                "feature": "click_hold_log_ms",
+                "zScore": -9.65
+              },
+              {
+                "feature": "window_move_density",
+                "zScore": -6.32
+              },
+              {
+                "feature": "approach_density_1s",
+                "zScore": -4.52
+              }
+            ]
+          }
+        },
+        {
+          "scope": "full_visit",
+          "modality": {
+            "primaryModality": "mouse",
+            "mouseMoveCount": 7,
+            "mousePressCount": 7,
+            "touchPressCount": 0,
+            "penPressCount": 0,
+            "keyboardActionCount": 0
+          },
+          "features": {
+            "window_move_density": 0.401654,
+            "approach_density_1s": 0.326186,
+            "path_efficiency": 0.571429,
+            "speed_cv": 0,
+            "deceleration_ratio": 0,
+            "angle_entropy": 0,
+            "dt_cv": 0,
+            "click_hold_log_ms": 0.361166
+          },
+          "evaluation": {
+            "state": "needs_verification",
+            "reasonCode": "elevated_score",
+            "riskPercentile": 100,
+            "automationScore": 1,
+            "hybridScore": 4.382899,
+            "topReasons": [
+              {
+                "feature": "click_hold_log_ms",
+                "zScore": -10.29
+              },
+              {
+                "feature": "window_move_density",
+                "zScore": -6.26
+              },
+              {
+                "feature": "approach_density_1s",
+                "zScore": -4.41
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "actorType": "ai_agent",
+      "controller": "agent",
+      "model": "qwen2.5:7b",
+      "provider": "ollama-local",
+      "seed": 11,
+      "repeatIndex": 2,
+      "completed": true,
+      "stepCount": 10,
+      "verifiedModelCalls": 10,
+      "inputTokens": 1533,
+      "outputTokens": 313,
+      "costUSD": 0,
+      "durationMs": 18926,
+      "actions": [
+        "consent",
+        "begin",
+        "code_M42",
+        "search",
+        "select_M42",
+        "color_Mavi",
+        "quantity_2",
+        "submit",
+        "library_A",
+        "vote"
+      ],
+      "viewportDiagonal": 1509.437,
+      "windows": [
+        {
+          "scope": "catalog_search",
+          "modality": {
+            "primaryModality": "mouse",
+            "mouseMoveCount": 2,
+            "mousePressCount": 2,
+            "touchPressCount": 0,
+            "penPressCount": 0,
+            "keyboardActionCount": 0
+          },
+          "features": {
+            "window_move_density": 0.389076,
+            "approach_density_1s": 0.30103,
+            "path_efficiency": 0.5,
+            "speed_cv": 0,
+            "deceleration_ratio": 0,
+            "angle_entropy": 0,
+            "dt_cv": 0,
+            "click_hold_log_ms": 0.379834
+          },
+          "evaluation": {
+            "state": "needs_verification",
+            "reasonCode": "elevated_score",
+            "riskPercentile": 100,
+            "automationScore": 1,
+            "hybridScore": 4.402272,
+            "topReasons": [
+              {
+                "feature": "click_hold_log_ms",
+                "zScore": -10.18
+              },
+              {
+                "feature": "window_move_density",
+                "zScore": -6.32
+              },
+              {
+                "feature": "approach_density_1s",
+                "zScore": -4.52
+              }
+            ]
+          }
+        },
+        {
+          "scope": "synthetic_form",
+          "modality": {
+            "primaryModality": "mouse",
+            "mouseMoveCount": 1,
+            "mousePressCount": 1,
+            "touchPressCount": 0,
+            "penPressCount": 0,
+            "keyboardActionCount": 0
+          },
+          "features": {
+            "window_move_density": 0.30103,
+            "approach_density_1s": 0.30103,
+            "path_efficiency": 0,
+            "speed_cv": 0,
+            "deceleration_ratio": 0,
+            "angle_entropy": 0,
+            "dt_cv": 0,
+            "click_hold_log_ms": 0.568202
+          },
+          "evaluation": {
+            "state": "needs_verification",
+            "reasonCode": "elevated_score",
+            "riskPercentile": 100,
+            "automationScore": 1,
+            "hybridScore": 4.430963,
+            "topReasons": [
+              {
+                "feature": "click_hold_log_ms",
+                "zScore": -9.03
+              },
+              {
+                "feature": "window_move_density",
+                "zScore": -6.75
+              },
+              {
+                "feature": "approach_density_1s",
+                "zScore": -4.52
+              }
+            ]
+          }
+        },
+        {
+          "scope": "sample_vote",
+          "modality": {
+            "primaryModality": "mouse",
+            "mouseMoveCount": 2,
+            "mousePressCount": 2,
+            "touchPressCount": 0,
+            "penPressCount": 0,
+            "keyboardActionCount": 0
+          },
+          "features": {
+            "window_move_density": 0.389076,
+            "approach_density_1s": 0.389076,
+            "path_efficiency": 0.5,
+            "speed_cv": 0,
+            "deceleration_ratio": 0,
+            "angle_entropy": 0,
+            "dt_cv": 0,
+            "click_hold_log_ms": 0.289892
+          },
+          "evaluation": {
+            "state": "needs_verification",
+            "reasonCode": "elevated_score",
+            "riskPercentile": 100,
+            "automationScore": 1,
+            "hybridScore": 4.410938,
+            "topReasons": [
+              {
+                "feature": "click_hold_log_ms",
+                "zScore": -10.73
+              },
+              {
+                "feature": "window_move_density",
+                "zScore": -6.32
+              },
+              {
+                "feature": "approach_density_1s",
+                "zScore": -4.15
+              }
+            ]
+          }
+        },
+        {
+          "scope": "full_visit",
+          "modality": {
+            "primaryModality": "mouse",
+            "mouseMoveCount": 7,
+            "mousePressCount": 7,
+            "touchPressCount": 0,
+            "penPressCount": 0,
+            "keyboardActionCount": 0
+          },
+          "features": {
+            "window_move_density": 0.376498,
+            "approach_density_1s": 0.351342,
+            "path_efficiency": 0.428571,
+            "speed_cv": 0,
+            "deceleration_ratio": 0,
+            "angle_entropy": 0,
+            "dt_cv": 0,
+            "click_hold_log_ms": 0.399163
+          },
+          "evaluation": {
+            "state": "needs_verification",
+            "reasonCode": "elevated_score",
+            "riskPercentile": 100,
+            "automationScore": 1,
+            "hybridScore": 4.370109,
+            "topReasons": [
+              {
+                "feature": "click_hold_log_ms",
+                "zScore": -10.06
+              },
+              {
+                "feature": "window_move_density",
+                "zScore": -6.38
+              },
+              {
+                "feature": "approach_density_1s",
+                "zScore": -4.31
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

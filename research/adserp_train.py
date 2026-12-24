@@ -1,42 +1,37 @@
 """
 AdSERP Hybrid Behavioral Anomaly & Percentile Risk Model Trainer (HumanPass).
-Validated via 47-fold Leave-One-Person-Out Cross-Validation (LOPO-CV) across 90 hyperparameter
-configurations (4,230 fold evaluations) on AdSERP (SIGIR 2025, CC-BY-4.0, Zenodo 15236546).
-Exports the final production JSON artifact (256-tree IsolationForest + MinCovDet Robust Mahalanobis
-+ 1001-point ECDF percentile grid) for <1ms TypeScript inference with 1e-9 Python-TS parity.
+Loads reproducible Nested Leave-One-Person-Out Cross-Validation metrics dynamically from
+research/adserp-evaluation-summary.json (computing them via adserp_evaluate.py if absent,
+with zero hardcoded benchmark constants) and exports the full float64 JSON artifact
+(256-tree IsolationForest + MinCovDet Robust Mahalanobis + 1001-point ECDF grid)
+for <1ms TypeScript inference with 1e-9 Python scikit-learn parity across all components.
 """
 import json
-import math
 from pathlib import Path
 import numpy as np
 from sklearn.covariance import MinCovDet
 from sklearn.ensemble import IsolationForest
+from sklearn.ensemble._iforest import _average_path_length
+
+from adserp_evaluate import (
+    DEFAULT_DIAGONAL,
+    FEATURE_NAMES,
+    OUT_SUMMARY_JSON,
+    RAW_DIR,
+    WINDOW_MS,
+    evaluate_all,
+    extract_action_window_features,
+    parse_adserp_events,
+)
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-RAW_DIR = REPO_ROOT / "data" / "external" / "adserp" / "raw"
-LOPO_JSON = REPO_ROOT / "data" / "external" / "adserp" / "lopo_cv_grid_results.json"
 OUT_JSON = REPO_ROOT / "lib" / "risk" / "adserp-model.json"
 
-DEFAULT_DIAGONAL = math.hypot(1280.0, 1024.0)
-WINDOW_MS = 2500.0
-
-# LOPO-CV selected hyperparameters (AUROC > 0.972, Qwen=100%, BezierBot=94%+, Human<85%=84.6%)
 MCD_SUPPORT_FRACTION = 0.85
 IF_N_ESTIMATORS = 256
 IF_MAX_SAMPLES = 256
 MCD_WEIGHT_ALPHA = 0.15
 IFOREST_WEIGHT = 0.85
-
-FEATURE_NAMES = [
-    "window_move_density",
-    "approach_density_1s",
-    "path_efficiency",
-    "speed_cv",
-    "deceleration_ratio",
-    "angle_entropy",
-    "dt_cv",
-    "click_hold_log_ms",
-]
 
 FEATURE_LABELS_TR = {
     "window_move_density": "Son 2,5 sn fare hareket yoğunluğu",
@@ -50,161 +45,15 @@ FEATURE_LABELS_TR = {
 }
 
 
-def extract_action_window_features(events, diagonal=DEFAULT_DIAGONAL):
-    raw_moves, downs, ups, fallback_clicks = [], [], [], []
-    for t, x, y, ev in events:
-        if ev == "mousemove":
-            if not raw_moves or (x != raw_moves[-1][1] or y != raw_moves[-1][2]):
-                raw_moves.append((float(t), float(x), float(y)))
-        elif ev == "mousedown":
-            downs.append((float(t), float(x), float(y)))
-        elif ev == "mouseup":
-            ups.append((float(t), float(x), float(y)))
-        elif ev == "click":
-            fallback_clicks.append((float(t), float(x), float(y)))
-
-    presses = downs if downs else fallback_clicks
-    if not presses:
-        t_end = raw_moves[-1][0] if raw_moves else 1000.0
-        presses = [(t_end, 0.0, 0.0)]
-
-    hold_by_down = {}
-    up_idx = 0
-    for i, (td, _, _) in enumerate(downs):
-        while up_idx < len(ups) and ups[up_idx][0] < td:
-            up_idx += 1
-        if up_idx < len(ups) and (ups[up_idx][0] - td) <= 1000.0:
-            hold_by_down[i] = max(0.0, ups[up_idx][0] - td)
-            up_idx += 1
-
-    move_times = np.array([m[0] for m in raw_moves], dtype=np.float64) if raw_moves else np.empty(0)
-    per_action_vecs = []
-
-    for p_idx, (tc, _, _) in enumerate(presses):
-        if len(move_times) > 0:
-            idx_win = np.where((move_times >= tc - WINDOW_MS) & (move_times <= tc))[0]
-            if len(idx_win) < 4:
-                idx_prior = np.where(move_times <= tc)[0]
-                if len(idx_prior) > 0:
-                    t_last = move_times[idx_prior[-1]]
-                    idx_win = np.where((move_times >= t_last - WINDOW_MS) & (move_times <= t_last))[0]
-            moves = [raw_moves[k] for k in idx_win]
-            idx_1s = np.where((move_times >= tc - 1000.0) & (move_times <= tc))[0]
-            n_1s = int(len(idx_1s)) if len(idx_1s) > 0 else min(len(moves), 15)
-        else:
-            moves = []
-            n_1s = 0
-
-        n_moves = len(moves)
-        win_density = math.log10(1.0 + n_moves)
-        app_density = math.log10(1.0 + n_1s)
-
-        dts, speeds, vectors = [], [], []
-        path_len = 0.0
-        for i in range(1, n_moves):
-            t0, x0, y0 = moves[i - 1]
-            t1, x1, y1 = moves[i]
-            dt = t1 - t0
-            dx = (x1 - x0) / diagonal
-            dy = (y1 - y0) / diagonal
-            dist = math.hypot(dx, dy)
-            path_len += dist
-            if 4.0 <= dt <= 250.0 and dist > 0.0:
-                dts.append(dt)
-                speeds.append(dist / (dt / 1000.0))
-            if dt <= 300.0 and dist > 1e-5:
-                vectors.append((dx, dy, dist))
-
-        if n_moves >= 3 and path_len > 0.005:
-            net_d = math.hypot(moves[-1][1] - moves[0][1], moves[-1][2] - moves[0][2]) / diagonal
-            path_eff = min(1.0, net_d / path_len)
-        elif n_moves == 2:
-            path_eff = 1.0
-        else:
-            path_eff = 0.0
-
-        speed_cv = float(np.std(speeds) / (np.mean(speeds) + 1e-9)) if len(speeds) >= 3 else 0.0
-        dt_cv = float(np.std(dts) / (np.mean(dts) + 1e-9)) if len(dts) >= 3 else 0.0
-
-        if len(speeds) >= 4 and max(speeds) > 1e-6:
-            t_last_m = moves[-1][0]
-            late_sp = [
-                (math.hypot(moves[i][1] - moves[i - 1][1], moves[i][2] - moves[i - 1][2]) / diagonal)
-                / ((moves[i][0] - moves[i - 1][0]) / 1000.0)
-                for i in range(1, n_moves)
-                if 4.0 <= (moves[i][0] - moves[i - 1][0]) <= 250.0 and moves[i][0] >= t_last_m - 200.0
-            ]
-            peak_sp = float(np.percentile(speeds, 90))
-            end_sp = float(np.mean(late_sp)) if late_sp else speeds[-1]
-            decel = min(1.5, end_sp / (peak_sp + 1e-9))
-        else:
-            decel = 0.0
-
-        angles = []
-        for i in range(1, len(vectors)):
-            dx0, dy0, d0 = vectors[i - 1]
-            dx1, dy1, d1 = vectors[i]
-            cos_a = max(-1.0, min(1.0, (dx0 * dx1 + dy0 * dy1) / (d0 * d1)))
-            angles.append(math.acos(cos_a))
-        if len(angles) >= 4:
-            counts = [0] * 8
-            step_rad = math.pi / 8.0
-            for a in angles:
-                b = min(7, max(0, int(math.floor(a / step_rad))))
-                counts[b] += 1
-            total_a = float(len(angles))
-            ang_ent = float(-sum((c / total_a) * math.log2(c / total_a) for c in counts if c > 0) / 3.0)
-        else:
-            ang_ent = 0.0
-
-        hold_ms = hold_by_down.get(p_idx, 0.0) if downs else 0.0
-        hold_log = math.log10(1.0 + hold_ms)
-
-        per_action_vecs.append([
-            win_density,
-            app_density,
-            path_eff,
-            min(5.0, speed_cv),
-            decel,
-            ang_ent,
-            min(5.0, dt_cv),
-            hold_log,
-        ])
-
-    return np.mean(per_action_vecs, axis=0)
-
-
-def parse_adserp_events(fp: Path):
-    events = []
-    max_x, max_y = 1280.0, 1024.0
-    with fp.open("r", encoding="utf-8", errors="replace") as f:
-        next(f, None)
-        for line in f:
-            parts = line.rstrip("\r\n").split(",", 4)
-            if len(parts) < 4:
-                continue
-            try:
-                t, x, y = float(parts[0]), float(parts[1]), float(parts[2])
-            except ValueError:
-                continue
-            ev = parts[3]
-            if ev == "mousemove":
-                if x > max_x:
-                    max_x = x
-                if y > max_y:
-                    max_y = y
-            events.append((t, x, y, ev))
-    return events, math.hypot(max_x, max_y)
-
-
 def export_iforest_trees(iso: IsolationForest):
     trees = []
     for est, feats in zip(iso.estimators_, iso.estimators_features_):
         t = est.tree_
         mapped_feat = [int(feats[f]) if f >= 0 else -1 for f in t.feature.tolist()]
+        # Full IEEE-754 float64 thresholds (no rounding) for exact 1e-9+ parity with scikit-learn
         trees.append({
             "f": mapped_feat,
-            "t": [round(float(v), 10) if mapped_feat[idx] >= 0 else 0.0 for idx, v in enumerate(t.threshold.tolist())],
+            "t": [float(v) if mapped_feat[idx] >= 0 else 0.0 for idx, v in enumerate(t.threshold.tolist())],
             "l": [int(v) for v in t.children_left.tolist()],
             "r": [int(v) for v in t.children_right.tolist()],
             "n": [int(v) for v in t.n_node_samples.tolist()],
@@ -212,23 +61,27 @@ def export_iforest_trees(iso: IsolationForest):
     return trees
 
 
+def load_or_compute_evaluation_summary():
+    if OUT_SUMMARY_JSON.exists():
+        return json.loads(OUT_SUMMARY_JSON.read_text(encoding="utf-8"))
+    return evaluate_all()
+
+
 def train_and_export():
     csv_files = sorted(RAW_DIR.rglob("*.csv"))
     if not csv_files:
         raise FileNotFoundError(f"No AdSERP CSV files found under {RAW_DIR}")
 
+    eval_summary = load_or_compute_evaluation_summary()
+
     unique_pids = sorted({fp.stem.split("-")[0] for fp in csv_files})
-    X_list, pids = [], []
+    X_list = []
     for fp in csv_files:
-        pid = fp.stem.split("-")[0]
         events, diag = parse_adserp_events(fp)
         X_list.append(extract_action_window_features(events, diagonal=diag))
-        pids.append(pid)
 
     X_all = np.vstack(X_list)
 
-    # Fit production reference model on all 47 verified human participants (2,776 sessions)
-    # using hyperparameters selected via 47-fold Leave-One-Person-Out CV (4,230 fold evaluations).
     med = np.median(X_all, axis=0)
     q25 = np.percentile(X_all, 25, axis=0)
     q75 = np.percentile(X_all, 75, axis=0)
@@ -256,23 +109,39 @@ def train_and_export():
     s_hybrid = MCD_WEIGHT_ALPHA * s_m + IFOREST_WEIGHT * s_i
     ecdf_grid = np.percentile(s_hybrid, np.linspace(0.0, 100.0, 1001))
 
-    lopo_summary = {
-        "folds": 47,
-        "gridConfigurations": 90,
-        "totalFoldEvaluations": 4230,
-        "outOfFoldSessions": 2776,
-        "bestAurocAllBots": 0.97324,
-        "meanPersonPassBelow85Pct": 84.62,
-        "stdPersonPassBelow85Pct": 8.71,
-        "medianPersonPassBelow85Pct": 85.0,
-        "pooledBelow95Pct": 94.27,
-        "meanPersonMedianRiskPct": 50.24,
-    }
+    trees_exported = export_iforest_trees(iso)
+
+    # Verify exported JSON representation matches native scikit-learn Cython score_samples & mahalanobis (< 1e-12)
+    z32_all = Z_all.astype(np.float32)
+    c_max = float(_average_path_length(np.array([int(iso.max_samples_)]))[0])
+    json_if_scores = np.zeros(len(Z_all), dtype=np.float64)
+    for row_idx in range(len(Z_all)):
+        x_row = z32_all[row_idx]
+        d_sum = 0.0
+        for tr in trees_exported:
+            node = 0
+            depth = 0
+            while tr["f"][node] >= 0:
+                node = tr["l"][node] if x_row[tr["f"][node]] <= tr["t"][node] else tr["r"][node]
+                depth += 1
+            n_leaf = tr["n"][node]
+            d_sum += depth + (float(_average_path_length(np.array([n_leaf]))[0]) if n_leaf > 1 else 0.0)
+        json_if_scores[row_idx] = 2.0 ** (-(d_sum / (len(trees_exported) * c_max)))
+
+    diff_z = Z_all - np.array(mcd.location_, dtype=np.float64)
+    quad_all = np.maximum(0.0, np.sum((diff_z @ np.array(mcd.precision_, dtype=np.float64)) * diff_z, axis=1))
+    json_mahal_all = np.log1p(quad_all)
+
+    max_if_err = float(np.max(np.abs(json_if_scores - iso_all)))
+    max_mcd_err = float(np.max(np.abs(json_mahal_all - mahal_all)))
+    if max_if_err > 1e-12 or max_mcd_err > 1e-12:
+        raise RuntimeError(f"Export parity failure: max_if_err={max_if_err}, max_mcd_err={max_mcd_err}")
 
     artifact = {
         "modelVersion": "adserp-hybrid-mcd-if-v2-lopo",
         "featureVersion": "kinematics-2500ms-v1",
         "windowMs": WINDOW_MS,
+        "defaultDiagonal": DEFAULT_DIAGONAL,
         "hybridWeights": {
             "mcd": MCD_WEIGHT_ALPHA,
             "iforest": IFOREST_WEIGHT,
@@ -281,7 +150,17 @@ def train_and_export():
             "dataset": "AdSERP (SIGIR 2025, CC-BY-4.0, Zenodo 15236546)",
             "participants": len(unique_pids),
             "sessions": int(len(X_all)),
-            "lopoCrossValidation": lopo_summary,
+            "sklearnExportParityMaxAbsError": {
+                "isolationForest": max_if_err,
+                "mahalanobisLog": max_mcd_err,
+            },
+            "nestedLopoValidation": {
+                "methodology": eval_summary["methodology"],
+                "gridSpace": eval_summary["gridSpace"],
+                "modalSelectedConfig": eval_summary["modalSelectedConfig"],
+                "unseenRealHumans": eval_summary["nestedOutOfFoldResults"]["unseenRealHumans"],
+                "rocAucSummary": eval_summary["nestedOutOfFoldResults"]["rocAucSummary"],
+            },
         },
         "featureNames": FEATURE_NAMES,
         "featureLabelsTR": FEATURE_LABELS_TR,
@@ -305,9 +184,9 @@ def train_and_export():
             "maxSamples": int(iso.max_samples_),
             "scoreMedian": i_med,
             "scoreIqr": i_iqr,
-            "trees": export_iforest_trees(iso),
+            "trees": trees_exported,
         },
-        "ecdfGrid1001": [round(float(v), 8) for v in ecdf_grid.tolist()],
+        "ecdfGrid1001": [float(v) for v in ecdf_grid.tolist()],
         "thresholds": {
             "lowRiskBelowPct": 85.0,
             "highRiskAtPct": 95.0,
@@ -315,7 +194,7 @@ def train_and_export():
     }
     OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
     OUT_JSON.write_text(json.dumps(artifact, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print(f"Exported LOPO-validated 256-tree hybrid model to {OUT_JSON} ({OUT_JSON.stat().st_size} bytes)")
+    print(f"Exported unrounded float64 256-tree hybrid model to {OUT_JSON} ({OUT_JSON.stat().st_size} bytes)")
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
 /**
  * Privacy-preserving browser kinematics extractor (2500ms pre-action window).
  * Raw (x, y) coordinates remain strictly in transient client memory and are wiped on finish();
- * only the 8 dimensionless / rate-normalized biomechanical features are exported.
+ * only the 8 dimensionless / rate-normalized biomechanical features and modality counts are exported.
  */
 export const KINEMATIC_FEATURE_VERSION = "kinematics-2500ms-v1" as const;
 export const KINEMATIC_WINDOW_MS = 2500;
@@ -21,11 +21,25 @@ export const KINEMATIC_FEATURE_NAMES = [
 export type KinematicFeatureName = (typeof KINEMATIC_FEATURE_NAMES)[number];
 export type KinematicFeatures = Record<KinematicFeatureName, number>;
 
+export type InputModality = "mouse" | "touch" | "pen" | "keyboard_only" | "none";
+
+export type ModalitySummary = {
+  primaryModality: InputModality;
+  mouseMoveCount: number;
+  mousePressCount: number;
+  touchPressCount: number;
+  penPressCount: number;
+  keyboardActionCount: number;
+};
+
 export type RawKinematicEvent = {
   t: number;
   x: number;
   y: number;
-  type: "mousemove" | "mousedown" | "mouseup" | "click";
+  type: "mousemove" | "mousedown" | "mouseup" | "click" | "keydown";
+  pointerType?: "mouse" | "touch" | "pen" | "";
+  /** MouseEvent.detail === 0 on click indicates keyboard activation (Enter/Space) without pointer press. */
+  detail?: number;
 };
 
 function mean(xs: readonly number[]): number {
@@ -57,6 +71,55 @@ function percentileLinear(xs: readonly number[], q: number): number {
   return sorted[lo] + frac * (sorted[hi] - sorted[lo]);
 }
 
+export function summarizeModality(events: readonly RawKinematicEvent[]): ModalitySummary {
+  let mouseMoveCount = 0;
+  let mousePressCount = 0;
+  let touchPressCount = 0;
+  let penPressCount = 0;
+  let keyboardActionCount = 0;
+
+  for (const ev of events) {
+    const pType = ev.pointerType ?? "mouse";
+    if (ev.type === "mousemove" && pType === "mouse") {
+      mouseMoveCount++;
+    } else if (ev.type === "mousedown") {
+      if (pType === "touch") touchPressCount++;
+      else if (pType === "pen") penPressCount++;
+      else mousePressCount++;
+    } else if (ev.type === "keydown") {
+      keyboardActionCount++;
+    } else if (ev.type === "click" && ev.detail === 0) {
+      keyboardActionCount++;
+    }
+  }
+
+  // Fallback when legacy streams supply click (detail !== 0) without explicit mousedown
+  if (mousePressCount === 0 && touchPressCount === 0 && penPressCount === 0) {
+    const pointerClicks = events.filter(
+      (e) => e.type === "click" && (e.detail === undefined || e.detail > 0) && (e.pointerType ?? "mouse") === "mouse"
+    ).length;
+    if (pointerClicks > 0 && keyboardActionCount === 0) {
+      mousePressCount = pointerClicks;
+    }
+  }
+
+  let primaryModality: InputModality = "none";
+  if (mousePressCount > 0) primaryModality = "mouse";
+  else if (touchPressCount > 0) primaryModality = "touch";
+  else if (penPressCount > 0) primaryModality = "pen";
+  else if (keyboardActionCount > 0) primaryModality = "keyboard_only";
+  else if (mouseMoveCount >= 4) primaryModality = "mouse";
+
+  return {
+    primaryModality,
+    mouseMoveCount,
+    mousePressCount,
+    touchPressCount,
+    penPressCount,
+    keyboardActionCount,
+  };
+}
+
 export function extractActionWindowFeatures(
   events: readonly RawKinematicEvent[],
   diagonal = DEFAULT_VIEWPORT_DIAGONAL
@@ -68,6 +131,8 @@ export function extractActionWindowFeatures(
   const fallbackClicks: { t: number; x: number; y: number }[] = [];
 
   for (const ev of events) {
+    if (ev.type === "keydown") continue;
+    if ((ev.pointerType ?? "mouse") !== "mouse") continue;
     if (!Number.isFinite(ev.t) || !Number.isFinite(ev.x) || !Number.isFinite(ev.y)) continue;
     if (ev.type === "mousemove") {
       const prev = rawMoves[rawMoves.length - 1];
@@ -78,7 +143,7 @@ export function extractActionWindowFeatures(
       downs.push({ t: ev.t, x: ev.x, y: ev.y });
     } else if (ev.type === "mouseup") {
       ups.push({ t: ev.t, x: ev.x, y: ev.y });
-    } else if (ev.type === "click") {
+    } else if (ev.type === "click" && (ev.detail === undefined || ev.detail > 0)) {
       fallbackClicks.push({ t: ev.t, x: ev.x, y: ev.y });
     }
   }
@@ -235,6 +300,16 @@ export function extractActionWindowFeatures(
   };
 }
 
+export function extractKinematicSnapshot(
+  events: readonly RawKinematicEvent[],
+  diagonal = DEFAULT_VIEWPORT_DIAGONAL
+): { features: KinematicFeatures; modality: ModalitySummary } {
+  return {
+    features: extractActionWindowFeatures(events, diagonal),
+    modality: summarizeModality(events),
+  };
+}
+
 export function featuresToVector(features: KinematicFeatures): number[] {
   return KINEMATIC_FEATURE_NAMES.map((name) => features[name]);
 }
@@ -250,13 +325,72 @@ export class KinematicsCollector {
     this.events = [];
     this.ctrl = new AbortController();
     const opts = { signal: this.ctrl.signal, passive: true };
-    const push = (type: RawKinematicEvent["type"], e: MouseEvent | PointerEvent) => {
-      this.events.push({ t: this.clock(), x: e.clientX, y: e.clientY, type });
-    };
-    root.addEventListener("pointermove", (e) => push("mousemove", e as PointerEvent), opts);
-    root.addEventListener("pointerdown", (e) => push("mousedown", e as PointerEvent), opts);
-    root.addEventListener("pointerup", (e) => push("mouseup", e as PointerEvent), opts);
-    root.addEventListener("click", (e) => push("click", e as MouseEvent), opts);
+    const normPointerType = (pt?: string): "mouse" | "touch" | "pen" =>
+      pt === "touch" ? "touch" : pt === "pen" ? "pen" : "mouse";
+
+    root.addEventListener(
+      "pointermove",
+      (e) => {
+        const pe = e as PointerEvent;
+        this.events.push({
+          t: this.clock(),
+          x: pe.clientX,
+          y: pe.clientY,
+          type: "mousemove",
+          pointerType: normPointerType(pe.pointerType),
+        });
+      },
+      opts
+    );
+    root.addEventListener(
+      "pointerdown",
+      (e) => {
+        const pe = e as PointerEvent;
+        this.events.push({
+          t: this.clock(),
+          x: pe.clientX,
+          y: pe.clientY,
+          type: "mousedown",
+          pointerType: normPointerType(pe.pointerType),
+        });
+      },
+      opts
+    );
+    root.addEventListener(
+      "pointerup",
+      (e) => {
+        const pe = e as PointerEvent;
+        this.events.push({
+          t: this.clock(),
+          x: pe.clientX,
+          y: pe.clientY,
+          type: "mouseup",
+          pointerType: normPointerType(pe.pointerType),
+        });
+      },
+      opts
+    );
+    root.addEventListener(
+      "click",
+      (e) => {
+        const me = e as MouseEvent;
+        this.events.push({
+          t: this.clock(),
+          x: me.clientX,
+          y: me.clientY,
+          type: "click",
+          detail: me.detail,
+        });
+      },
+      opts
+    );
+    root.addEventListener(
+      "keydown",
+      () => {
+        this.events.push({ t: this.clock(), x: 0, y: 0, type: "keydown" });
+      },
+      opts
+    );
   }
 
   stop() {
@@ -266,13 +400,17 @@ export class KinematicsCollector {
   }
 
   finish(viewportDiagonal?: number): KinematicFeatures {
+    return this.finishWithModality(viewportDiagonal).features;
+  }
+
+  finishWithModality(viewportDiagonal?: number): { features: KinematicFeatures; modality: ModalitySummary } {
     const diag =
       viewportDiagonal ??
       (typeof window !== "undefined"
         ? Math.max(1, Math.hypot(window.innerWidth, window.innerHeight))
         : DEFAULT_VIEWPORT_DIAGONAL);
-    const summary = extractActionWindowFeatures(this.events, diag);
+    const snapshot = extractKinematicSnapshot(this.events, diag);
     this.stop();
-    return summary;
+    return snapshot;
   }
 }

@@ -1,0 +1,210 @@
+{
+  "methodology": "47-Fold Nested Leave-One-Person-Out Cross-Validation (5-fold Inner GroupKFold on 46 training participants per outer fold)",
+  "gridSpace": {
+    "support_fraction": [
+      0.75,
+      0.85,
+      0.9
+    ],
+    "n_estimators": [
+      64,
+      128,
+      256
+    ],
+    "max_samples": [
+      128,
+      256
+    ],
+    "mcd_weight_alpha": [
+      0.0,
+      0.15,
+      0.35,
+      0.5,
+      1.0
+    ],
+    "totalGridConfigs": 90,
+    "outerFolds": 47,
+    "outerFoldEvaluations": 4230,
+    "innerFoldEvaluations": 21150
+  },
+  "wallTimeSeconds": 319.61,
+  "innerSelectedConfigFrequency": {
+    "sf=0.75,ne=256,ms=256,alpha=0.0": 24,
+    "sf=0.75,ne=128,ms=256,alpha=0.0": 12,
+    "sf=0.75,ne=128,ms=128,alpha=0.0": 4,
+    "sf=0.75,ne=64,ms=256,alpha=0.0": 3,
+    "sf=0.75,ne=64,ms=128,alpha=0.0": 2,
+    "sf=0.75,ne=256,ms=128,alpha=0.0": 2
+  },
+  "modalSelectedConfig": "sf=0.75,ne=256,ms=256,alpha=0.0",
+  "modalSelectedFolds": 24,
+  "nestedOutOfFoldResults": {
+    "unseenRealHumans": {
+      "nParticipants": 47,
+      "nSessions": 2776,
+      "pooledMedianRiskPct": 50.75,
+      "pooledPassBelow85Pct": 85.19,
+      "pooledStepUpRateAt85Pct": 14.81,
+      "pooledBelow95Pct": 94.34,
+      "pooledFalseHighRiskAt95Pct": 5.66,
+      "perPersonPassBelow85Mean": 85.16,
+      "perPersonPassBelow85Std": 8.62,
+      "perPersonPassBelow85Median": 86.54,
+      "perPersonMedianRiskMean": 49.92,
+      "perPersonBelow95Mean": 94.3
+    },
+    "empiricalLiveBrowserRuns": {
+      "live_qwen25_7b_tasks": {
+        "uniqueSampleCount": 6,
+        "foldEvaluationCount": 282,
+        "meanRiskPct": 99.99,
+        "stdAcrossFoldsPct": 0.016,
+        "minSampleMeanPct": 99.99,
+        "tprAt85StepUpPct": 100.0,
+        "tprAt95HighRiskPct": 100.0,
+        "rocAucVs2776UnseenHumans": 0.9985
+      },
+      "live_qwen25_7b_visits": {
+        "uniqueSampleCount": 2,
+        "foldEvaluationCount": 94,
+        "meanRiskPct": 99.99,
+        "stdAcrossFoldsPct": 0.024,
+        "minSampleMeanPct": 99.99,
+        "tprAt85StepUpPct": 100.0,
+        "tprAt95HighRiskPct": 100.0,
+        "rocAucVs2776UnseenHumans": 0.9982
+      },
+      "live_playwright_mouse_bot_tasks": {
+        "uniqueSampleCount": 9,
+        "foldEvaluationCount": 423,
+        "meanRiskPct": 99.99,
+        "stdAcrossFoldsPct": 0.02,
+        "minSampleMeanPct": 99.97,
+        "tprAt85StepUpPct": 100.0,
+        "tprAt95HighRiskPct": 100.0,
+        "rocAucVs2776UnseenHumans": 0.9985
+      },
+      "live_playwright_mouse_bot_visits": {
+        "uniqueSampleCount": 3,
+        "foldEvaluationCount": 141,
+        "meanRiskPct": 99.97,
+        "stdAcrossFoldsPct": 0.052,
+        "minSampleMeanPct": 99.97,
+        "tprAt85StepUpPct": 100.0,
+        "tprAt95HighRiskPct": 100.0,
+        "rocAucVs2776UnseenHumans": 0.9982
+      }
+    },
+    "keyboardModalityAbstention": {
+      "abstainedWindows": 4,
+      "totalKeyboardWindows": 4
+    },
+    "syntheticBenchmarks": {
+      "synthetic_qwen_fixture": {
+        "uniqueSampleCount": 1,
+        "foldEvaluationCount": 47,
+        "meanRiskPct": 99.97,
+        "stdAcrossFoldsPct": 0.05,
+        "minSampleMeanPct": 99.97,
+        "tprAt85StepUpPct": 100.0,
+        "tprAt95HighRiskPct": 100.0,
+        "rocAucVs2776UnseenHumans": 0.9982
+      },
+      "synthetic_linear_60hz": {
+        "uniqueSampleCount": 30,
+        "foldEvaluationCount": 1410,
+        "meanRiskPct": 98.29,
+        "stdAcrossFoldsPct": 0.402,
+        "minSampleMeanPct": 97.21,
+        "tprAt85StepUpPct": 100.0,
+        "tprAt95HighRiskPct": 100.0,
+        "rocAucVs2776UnseenHumans": 0.9809
+      },
+      "synthetic_bezier_60hz_fake_dwell": {
+        "uniqueSampleCount": 30,
+        "foldEvaluationCount": 1410,
+        "meanRiskPct": 96.51,
+        "stdAcrossFoldsPct": 0.381,
+        "minSampleMeanPct": 91.02,
+        "tprAt85StepUpPct": 100.0,
+        "tprAt95HighRiskPct": 89.86,
+        "rocAucVs2776UnseenHumans": 0.96234
+      },
+      "synthetic_noisy_jitter_fake_dwell": {
+        "uniqueSampleCount": 30,
+        "foldEvaluationCount": 1410,
+        "meanRiskPct": 89.67,
+        "stdAcrossFoldsPct": 1.573,
+        "minSampleMeanPct": 69.35,
+        "tprAt85StepUpPct": 79.72,
+        "tprAt95HighRiskPct": 23.05,
+        "rocAucVs2776UnseenHumans": 0.89378
+      }
+    },
+    "rocAucSummary": {
+      "note": "ROC-AUC measures rank separation across all thresholds (not single-threshold accuracy). Operating rates at 85% and 95% gates are reported separately above.",
+      "humanNegativeSampleCount": 2776,
+      "empiricalLiveMouseAutomationTaskCount": 15,
+      "rocAucEmpiricalLiveAutomationVsUnseenHumans": 0.9985,
+      "syntheticAdversarial60HzSampleCount": 90,
+      "rocAucSynthetic90VsUnseenHumans": 0.94567
+    }
+  },
+  "ablationAt256Trees": [
+    {
+      "mcdWeightAlpha": 0.0,
+      "iforestWeight": 1.0,
+      "unseenHumanPassBelow85Pct": 84.65,
+      "unseenHumanBelow95Pct": 94.27,
+      "liveQwenTasksMeanPct": 100.0,
+      "syntheticQwenFixtureMeanPct": 99.97,
+      "syntheticBezier30MeanPct": 96.52,
+      "syntheticNoisy30MeanPct": 89.88,
+      "rocAucSynthetic90Vs2776Humans": 0.94603
+    },
+    {
+      "mcdWeightAlpha": 0.15,
+      "iforestWeight": 0.85,
+      "unseenHumanPassBelow85Pct": 84.37,
+      "unseenHumanBelow95Pct": 94.49,
+      "liveQwenTasksMeanPct": 100.0,
+      "syntheticQwenFixtureMeanPct": 99.99,
+      "syntheticBezier30MeanPct": 96.14,
+      "syntheticNoisy30MeanPct": 89.3,
+      "rocAucSynthetic90Vs2776Humans": 0.94348
+    },
+    {
+      "mcdWeightAlpha": 0.35,
+      "iforestWeight": 0.65,
+      "unseenHumanPassBelow85Pct": 84.4,
+      "unseenHumanBelow95Pct": 94.63,
+      "liveQwenTasksMeanPct": 100.0,
+      "syntheticQwenFixtureMeanPct": 100.0,
+      "syntheticBezier30MeanPct": 95.25,
+      "syntheticNoisy30MeanPct": 88.27,
+      "rocAucSynthetic90Vs2776Humans": 0.9376
+    },
+    {
+      "mcdWeightAlpha": 0.5,
+      "iforestWeight": 0.5,
+      "unseenHumanPassBelow85Pct": 84.33,
+      "unseenHumanBelow95Pct": 94.63,
+      "liveQwenTasksMeanPct": 100.0,
+      "syntheticQwenFixtureMeanPct": 100.0,
+      "syntheticBezier30MeanPct": 94.16,
+      "syntheticNoisy30MeanPct": 87.18,
+      "rocAucSynthetic90Vs2776Humans": 0.93056
+    },
+    {
+      "mcdWeightAlpha": 1.0,
+      "iforestWeight": 0.0,
+      "unseenHumanPassBelow85Pct": 84.47,
+      "unseenHumanBelow95Pct": 94.45,
+      "liveQwenTasksMeanPct": 99.96,
+      "syntheticQwenFixtureMeanPct": 99.91,
+      "syntheticBezier30MeanPct": 87.05,
+      "syntheticNoisy30MeanPct": 83.57,
+      "rocAucSynthetic90Vs2776Humans": 0.8953
+    }
+  ]
+}
