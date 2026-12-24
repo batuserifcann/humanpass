@@ -14,6 +14,7 @@ import { hasKeys } from "@/lib/study/fields";
 import { inspectVisit, validBatch, type Visit } from "@/research/pilot-integrity";
 import { prepareDecisions, StudyError, transaction } from "./research-operations";
 import { checkOrigin, cookieHash, id, readBody, reply } from "./research-http";
+import { prepareMeasurements, enabled } from "./measurement-store";
 
 const lifetime = 30 * 60_000;
 export const secret = () => randomBytes(32).toString("base64url");
@@ -64,6 +65,7 @@ export function withStudy<T>(init: boolean, run: (db: DatabaseSync) => T) {
       if (db.prepare("SELECT source FROM study_source").get()?.source !== source)
         throw new StudyError(409, "SOURCE_MISMATCH");
       prepareDecisions(db);
+      prepareMeasurements(db);
     }
     return transaction(db, () => run(db));
   } finally {
@@ -87,7 +89,7 @@ function start(db: DatabaseSync, request: Request) {
     now,
     JSON.stringify({ session, observations: [], batches: [] })
   );
-  const response = reply(session, 201);
+  const response = reply(enabled() ? { ...session, measurements: true } : session, 201);
   response.headers.set("Set-Cookie", cookie(request, token));
   return response;
 }
@@ -182,6 +184,19 @@ function record(db: DatabaseSync, hash: string, task: boolean, body: Record<stri
         { ...observation, outcome, request: "event_batch", batchId: randomUUID() },
       ],
     };
+  }
+  if (enabled()) {
+    const stored = db
+      .prepare(
+        "SELECT COUNT(*) AS packets, COALESCE(SUM(length(CAST(payload AS BLOB))), 0) AS bytes FROM study_measurements_v2 WHERE study_session_id=?"
+      )
+      .get(studySessionId);
+    const batchBytes = next.batches.reduce((sum, b) => sum + Buffer.byteLength(JSON.stringify(b)), 0);
+    if (
+      next.observations.length + Number(stored?.packets ?? 0) > 512 ||
+      batchBytes + Number(stored?.bytes ?? 0) > 1024 * 1024
+    )
+      throw new StudyError(429, "VISIT_LIMIT");
   }
   db.prepare("UPDATE study_sessions SET visit_json=?, rejected=rejected+? WHERE session_hash=?").run(
     JSON.stringify(next),

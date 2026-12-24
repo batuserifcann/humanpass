@@ -13,6 +13,10 @@
 | Can Batu | P27. [On slayt](savunma.md), konuşmacı notları ve [üretim provası](demo-senaryosu.md) hazır. | Gerçek sunum süresini ölç, ikinci cihazda ortak demoyu ve çevrimdışı gösterimi kaydet. |
 | Can Batu | P28. [Paket doğrulaması](teslim-manifesti.md) ve deneme geçmişi mevcut. Adayın tam sürümü ve özeti ZIP'in yanında tutulur. | [Kontrol listesini](teslim-kontrol-listesi.md) aday başına uygula. Nihai sürüm, saklama kararı, kanal ve gerçek teslim zamanı açık. |
 
+## 23 Aralık · V2 ölçüm altyapısı
+
+[Ölçüm protokolü ve sonuçları](study-measurement-v2.md) yerel geliştirme dalına aittir. M01–M24 yerel kontrolleri geçti. 224 birim ve API testi, 26 ölçüm senaryosu ve üç maliyet ve ağ testi doğrulandı. 20 ziyaretin 60 görevi ile altı ayrı etkileşim senaryosu yeniden denetlendi. Eksik ziyaret içeren kontrol kopyasında 60 görev hedefi korunarak 57 karar raporlandı. V1 kararları korunuyor. V2 yalnız yerel provada ayrıca açılabiliyor. Mobil testler Chromium emülasyonunda yapıldı. Yeni risk politikası, model eğitimi veya yayın yapılmadı.
+
 ## 22 Aralık üretim provası
 
 P27 ön denemesinde `46a0173` uygulamasının üretim derlemesi ve henüz commit edilmemiş testler kullanıldı. Mobil iptal akışında 18 senaryodan biri SQLite kilidiyle durdu. Ekran toplamanın durduğunu gösterdiğinde sunucu iptal kaydını henüz tamamlamamış olabiliyordu. İlk sonuç 17/18 olarak saklandı. Bu bir tarayıcı testi hatasıydı. Ölçüm ziyaretlerinin paydasına dahil edilmedi.

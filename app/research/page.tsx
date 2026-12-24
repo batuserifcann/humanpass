@@ -4,14 +4,19 @@ import { useVisit } from "./visit";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Collector } from "@/lib/study/browser-collector";
+import { transmit } from "@/lib/study/measurement-transport";
 import { STUDY_TASKS, type StudyAssessment } from "@/lib/study/contracts";
 import type { ActionRequest } from "@/lib/study/operation";
 
 type Challenge = { left: number; right: number; nonce: string; expiresAtMs: number };
-async function api(path: string, body?: unknown, expected?: string) {
+async function api(path: string, body?: unknown, expected?: string, loss?: string) {
   const res = await fetch("/api/research/" + path, {
     method: body ? "POST" : "DELETE",
-    headers: { "Content-Type": "application/json", ...(expected ? { "X-Study-Visit": expected } : {}) },
+    headers: {
+      "Content-Type": "application/json",
+      ...(expected ? { "X-Study-Visit": expected } : {}),
+      ...(path === "assess" && loss ? { "x-measurement-loss": loss } : {}),
+    },
     body: JSON.stringify(body),
   });
   const data = await res.json();
@@ -39,10 +44,14 @@ export default function Research() {
   const [state, setState] = useState<StudyAssessment["state"]>();
   const root = useRef<HTMLElement>(null);
   const collector = useRef<Collector | null>(null);
+  const abort = useRef<AbortController | null>(null);
   const operation = useRef("");
   const action = useRef<ActionRequest | null>(null);
   const locked = useRef(false);
-  useEffect(() => () => collector.current?.stop(), []);
+  useEffect(() => () => {
+    collector.current?.stop();
+    abort.current?.abort();
+  }, []);
   useEffect(() => {
     root.current?.querySelector("h1")?.focus();
   }, [step]);
@@ -85,7 +94,7 @@ export default function Research() {
     const visit = await api("sessions", { consent: true, version: 1 });
     pinned.current = visit.studySessionId;
     setSession(visit.studySessionId);
-    collector.current = new Collector(visit.studySessionId);
+    collector.current = new Collector(visit.studySessionId, undefined, visit.measurements === true);
     await start(0);
   }
   async function commit(grant?: string) {
@@ -94,8 +103,15 @@ export default function Research() {
   }
   async function finish() {
     for (const batch of collector.current!.finish(operation.current)) await api("events", batch);
+    let loss: string | undefined;
+    if (collector.current!.lastMeasurement) {
+      abort.current = new AbortController();
+      const signal = abort.current.signal;
+      await transmit(collector.current!.lastMeasurement, signal, (reason) => { loss = reason; });
+      collector.current!.lastMeasurement = undefined;
+    }
     const payload = { operationId: operation.current, optionId: step === 2 ? ("a" as const) : undefined };
-    const { assessment } = await api("assess", payload);
+    const { assessment } = await api("assess", payload, undefined, loss);
     if (step < 2) return start(step + 1);
     setState(assessment.state);
     action.current = { ...payload, optionId: "a", assessmentId: assessment.assessmentId };
@@ -105,6 +121,7 @@ export default function Research() {
   }
   async function stop() {
     collector.current?.stop();
+    abort.current?.abort();
     setStep(5);
     if (step === 3 && question && remaining)
       await api("step-up/cancel", { ...action.current, nonce: question.nonce });
