@@ -22,6 +22,8 @@ Bağımlılık kilidi ve yerel laboratuvar betikleri pakete dahildir. Gerçek or
 
 Kaynak arşivinde GitHub Actions tanımı, laboratuvar Playwright yapılandırması, sunucu ve arayüz, [Python bağımlılıkları](../research/requirements.txt), [yerel otomasyon deneyi](study-methods.md), analiz testleri ve [kurulum senaryosu](demo-senaryosu.md) bulunur. Sanal ortam, data dizini ve koşu günlükleri dışarıda kalır. Temiz kurulumdaki otomatik kontrolün kapsamı [kontrol listesinde](teslim-kontrol-listesi.md) yer alır.
 
+V2 adayında iki V2 Playwright yapılandırması, gölge ve bağımsız deney komutları, [V2 kılavuzu](study-risk-v2.md) ve [kabul kaydı](study-risk-v2-acceptance.md) zorunlu kaynak dosyalarıdır. [Bitirme raporu](bitirme-raporu.md) literatür ve ajan vakasını içerir. AdSERP kaynakları ve kabul koşusu için yerelde oluşturulan yetkilendirme dosyası paket kapsamı dışındadır.
+
 Yeni teknik çalışma [araştırma durumu](arastirma-durumu.md) üzerinden izlenir. Aşağıdaki eski paket ölçümleri yalnız ilgili sürümlere aittir. Nihai commit ve ZIP özeti, yeni paketin yanında üretilen .zip.json ve .zip.sha256 dosyalarından okunur.
 
 [Savunma slaytları](savunma.md) düzenlenebilir metin olarak pakettedir. PDF, yerel test çıktıları ve aday teslim tutanağı ZIP'in dışında saklanır. ZIP'in özeti ancak üretimden sonra hesaplanabildiği için aday tutanağına tam commit, ZIP özeti, ölçüm sürümü, kanıt özeti ve testlerin çalıştığı ortamı ayrı yazın. Gerçek teslim zamanını yalnız gönderim gerçekleştiğinde kaydedin.

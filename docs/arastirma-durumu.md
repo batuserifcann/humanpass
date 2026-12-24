@@ -13,6 +13,12 @@
 | Can Batu | P27. [On slayt](savunma.md), konuşmacı notları ve [üretim provası](demo-senaryosu.md) hazır. | Gerçek sunum süresini ölç, ikinci cihazda ortak demoyu ve çevrimdışı gösterimi kaydet. |
 | Can Batu | P28. [Paket doğrulaması](teslim-manifesti.md) ve deneme geçmişi mevcut. Adayın tam sürümü ve özeti ZIP'in yanında tutulur. | [Kontrol listesini](teslim-kontrol-listesi.md) aday başına uygula. Nihai sürüm, saklama kararı, kanal ve gerçek teslim zamanı açık. |
 
+## V2 teslim adayı
+
+`can/v2-davranis-olcumu` dalındaki yerel risk V2 serisi teslim adayıdır. [Kabul kaydında](study-risk-v2-acceptance.md) 150 gölge kararı ve 96 bağımsız kararın yeniden okunması belgelenir. Web demosu V1 ile çalışır. Bağımsız V2 serisi ayrı bir yerel veritabanında ve komut satırında çalıştırılır. [Bitirme raporu](bitirme-raporu.md) Meltem’in literatür taramasından seçilen çalışmaları ve Enes’in daha önce raporlanan V1 ajan vakasını içerir. AdSERP ayrı araştırma dalındadır.
+
+Paketin sürüm ve bütünlük bilgisi paketin yanındaki manifestte kayıtlıdır. İkinci fiziksel makinede ortak prova, canlı sunum süresi, danışman kapsam yanıtı, kurum biçimi ve gerçek teslim kaydı ayrı kabullerdir.
+
 ## 23 Aralık · V2 ölçüm altyapısı
 
 [Ölçüm protokolü ve sonuçları](study-measurement-v2.md) yerel geliştirme dalına aittir. M01–M24 yerel kontrolleri geçti. 224 birim ve API testi, 26 ölçüm senaryosu ve üç maliyet ve ağ testi doğrulandı. 20 ziyaretin 60 görevi ile altı ayrı etkileşim senaryosu yeniden denetlendi. Eksik ziyaret içeren kontrol kopyasında 60 görev hedefi korunarak 57 karar raporlandı. V1 kararları korunuyor. V2 yalnız yerel provada ayrıca açılabiliyor. Mobil testler Chromium emülasyonunda yapıldı. Yeni risk politikası, model eğitimi veya yayın yapılmadı.
