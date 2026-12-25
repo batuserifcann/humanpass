@@ -14,16 +14,21 @@ const roots = [
   "tailwind.config.ts", "vitest.config.ts", "playwright.config.ts",
   "playwright.research.config.ts", "playwright.lab.config.ts", ".github/workflows/ci.yml", "app", "lib",
   "research", "scripts", "tests", "docs",
+  "playwright.measurement.config.ts", "playwright.risk-v2.config.ts",
 ];
 const archivedForms = new Set(["research/participant-template.csv", "docs/consent-template.md"]);
 const required = [
   "AGENTS.md", "README.md", "package.json", "package-lock.json", "playwright.lab.config.ts",
+  "playwright.measurement.config.ts", "playwright.risk-v2.config.ts",
   "docs/arastirma-durumu.md", "docs/study-data-policy.md",
   "docs/ekip-gelistirme-plani.md", "docs/study-methods.md", "docs/deney-sonuclari.md",
   "docs/bitirme-raporu.md", "docs/demo-senaryosu.md", "docs/teslim-manifesti.md",
   "docs/teslim-kontrol-listesi.md", "docs/savunma.md",
+  "docs/study-risk-v2.md", "docs/study-risk-v2-acceptance.md", "docs/ajan-vakasi.md",
   "research/README.md", "research/automation.ts", "research/requirements.txt",
   "scripts/benchmark.ts", "scripts/check-research.mjs", "scripts/package-research.mjs",
+  "scripts/run-risk-v2.ts", "scripts/report-risk-v2.ts",
+  "scripts/independent-risk-v2.ts", "scripts/audit-independent-risk-v2.ts",
   "tests/e2e/research-lab.spec.ts",
 ];
 const sensitiveBasename = /^(\.netrc|\.npmrc|\.pypirc|\.git-credentials|\.htpasswd|\.pgpass|id_(rsa|dsa|ecdsa|ed25519)(\.pub)?|\.DS_Store)$/i;

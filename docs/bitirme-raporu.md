@@ -8,6 +8,18 @@
 
 Enes’in ayrıca bildirdiği iki yerel ajan koşusunda sunucu altı görevi düşük riskli buldu ve iki oyu soru açmadan kaydetti. Bu gözlem, düşük risk kararının da otomasyonla uyumlu olduğunu gösteriyor.
 
+V2 yerel laboratuvarında 50 gölge ziyaretinin 150 kararı ve 33 bağımsız V2 ziyaretinde başlayan 96 karar, saklanan kayıtlardan yeniden üretildi. Bağımsız seride üç zorunlu doğrulama kesin başarısız oldu ve kalan üç görev açılmadı. Aşağıdaki V1, V2 ve ajan vakaları ayrı deney paydalarıyla raporlanır.
+
+## İlgili çalışmalar
+
+Bu bölüm Meltem’in *HumanPass literatür araştırması* başlıklı 23 Aralık 2026 tarihli anlatısal taramasından yararlanır. Tarama 81 kaynak bildiriyor ve erişilebilen metinleri, özetleri ve künyeleri ayrı sınıflandırıyor. Burada proje tasarımını doğrudan ilgilendiren çalışmaların künyeleri veriliyor.
+
+**Davranış sinyalleri.** Iliou ve arkadaşları web günlüklerini fare hareketleriyle birleştirdiğinde kendi deneylerindeki otomasyon ayrımının tek sinyalli yaklaşımlara göre iyileştiğini bildirdi. HumanPass V2 bu bulguyu hareketin yanında tuş ritmi, dokunma, kaydırma ve giriş yöntemi gibi farklı kanıtları ayrı değerlendirmek için tasarım gerekçesi olarak kullanır. Bir giriş yönteminin üretemediği ölçümün yokluğu tek başına risk bulgusu sayılmaz. [Iliou ve ark., 2021, *Detection of Advanced Web Bots by Combining Web Logs with Mouse Behavioural Biometrics*, Digital Threats: Research and Practice](https://doi.org/10.1145/3447815)
+
+**Ajanlar ve genellenebilirlik.** Wang, Shafiq ve Vekaria’nın FP-Agent ön baskısı, davranışa dayalı ayırt etme başarısının görev değişince düşebildiğini bildiriyor. Arp ve arkadaşları güvenlik deneylerinde örnekleme yanlılığı ve veri sızıntısının ölçümleri nasıl etkilediğini inceliyor. HumanPass aynı kapanmış kaydı yeniden hesaplayarak karar tutarlılığını sınar. Bir otomasyon ailesini veya görevi tümüyle dışarıda bırakan değerlendirme bu raporda gelecek çalışmadır. [Wang, Shafiq ve Vekaria, 2026, *FP-Agent: Fingerprinting AI Browsing Agents*, arXiv ön baskısı](https://arxiv.org/abs/2605.01247) · [Arp ve ark., 2022, *Dos and Don'ts of Machine Learning in Computer Security*, USENIX Security](https://www.usenix.org/conference/usenixsecurity22/presentation/arp)
+
+**Ek doğrulama ve erişilebilirlik.** W3C'nin WCAG 2.2 kimlik doğrulama ölçütü, bilişsel yük getiren testler için uygun alternatifleri ele alır. HumanPass’in örnek oy akışındaki aritmetik soru laboratuvar karşılaştırması olarak korunur. V2’de klavyeyle kullanılabilen alternatif bileşen ayrı Chromium testlerinde incelendi. Bu testler kullanıcı çalışması veya WCAG uygunluk değerlendirmesi kapsamına girmez. [W3C, *Understanding SC 3.3.8: Accessible Authentication (Minimum)*](https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum.html)
+
 ## Araştırma sorusu ve gözlem birimi
 
 Sabit bir risk politikası aynı görevleri yapan dört scripted otomasyon tarifinde nasıl karar veriyor? Karar kayıtları yeniden üretilebiliyor mu? Ek doğrulama çözüldüğünde örnek oy yalnız doğru işleme bağlanmış bir yetki ile mi yazılıyor?
@@ -107,6 +119,19 @@ Tarayıcıda 60 görevin süre medyanı 225 ms, sunucuda görev başına istek m
 
 Kararların 39'u kararsız, 21'i yüksek skor gerekçesi taşıdı. Her oy yüksek banttaydı. Katalog araması ve form adımlarının toplam 40 kararından yalnız biri yüksek banttaydı. Sabit görev sırası ile görevlerin farklı etkileşim süreleri birbirine karıştığı için bu ayrımı otomasyon tarifine bağlayamıyoruz.
 
+## V2 yerel deneyleri
+
+Web laboratuvarında V1 işlemi yönetir. V2, gölge deneyinde karar anında sabitlenen kayıtla bir öneri üretir. Ayrı komut satırı deneyinde doğrulama sorusunu ve işlem sonucunu V2 yönetir. Her iki seride ilk kayıt, yeniden hesaplanan karar ve gerçek işlem sonucu ayrı denetlenir.
+
+| Seri | Ziyaret | Planlanan görev | Başlayan karar | Yeniden hesaplanan eşleşme | Tamamlanan işlem |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Gölge V2 | 50 | 150 | 150 | 150/150 | 150 |
+| Bağımsız V2 | 33 | 99 | 96 | 96/96 | 93 |
+
+Gölge serisinde 40 masaüstü ve 10 mobil emülasyon ziyareti vardı. V2 54 ek doğrulama önerdi. Bunların 25'inde yeterli kanıt bulunmadığı için puan üretilmedi. V1, 34 aritmetik kontrolü ve 50 örnek oy kaydetti. V2 önerisi 60 görevde V1’in kontrol önerisinden, 50 görevde V1’in uyguladığı kontrolden ayrıldı.
+
+Bağımsız seride altı yöntem sunuldu. Katalog, form ve oyda birer kesin başarısızlık ilgili ziyareti durdurdu. Üç sonraki görev açılmadı. 68 tek kullanımlık yetki tüketildi ve 30 oy kaydedildi. Eşleşme oranları kararın aynı kayıttan yeniden üretilebildiğini ölçüyor. [R01–R40 kabul kaydı](study-risk-v2-acceptance.md) · [V2 çalıştırma kılavuzu](study-risk-v2.md)
+
 ## Yerel dil modeliyle iki ziyaret
 
 `8d27d3f` sürümünde dört scripted tarifi yeniden çalıştırdık. Yirmi ziyaretin 60 kararında da ek doğrulama gerekti. Görev süresi medyanı 223 ms idi. Enes aynı sürümde yerel Qwen2.5 7B modelinin eylem seçtiği iki ayrı ziyareti tohum 11 ile tamamladı. Bildirilen toplam süreler 14 290 ve 14 379 ms idi. Her ziyarette 10 model çağrısı, üç tamamlanmış görev ve bir oy vardı.
@@ -114,6 +139,8 @@ Kararların 39'u kararsız, 21'i yüksek skor gerekçesi taşıdı. Her oy yüks
 Enes’in özetindeki altı görev 1 713–2 839 ms sürdü. Her birinde iki istek vardı. Hata ve tekrar olmadığı için süre ve istek bileşenlerinin ikisi de sıfırdı. Bu girdiler bildirilen altı düşük risk kararıyla tutarlı. Oylar doğrudan kaydedildi. Ajanın aritmetik soruyu çözüp çözemeyeceğini bu iki ziyaretten öğrenemiyoruz.
 
 İlk sürümde iki koşu adım sınırında, bir ara deneme de geçersiz araç seçiminde durdu. [Vaka tablosu](ajan-vakasi.md) yedi denemeyi sürüm bazında ayırıyor. Geliştirme sunucusu ve donanım farklıydı. Adımlar arasında geçen sürede tarayıcı ve yerel ağ işlemleri de var. Bu nedenle farkı yalnız model gecikmesine bağlayamayız.
+
+Bu bölüm Enes’in `8d27d3f` üzerinde bildirdiği V1 ajan vakasını kapsar. Ajan koşuları teslim adayında bağımsız olarak yeniden çalıştırılmadı ve V2’nin paydalarına eklenmedi. AdSERP modelinin değerlendirmesi ayrı araştırma dalındadır.
 
 ## Sonuçların yorumlanması
 

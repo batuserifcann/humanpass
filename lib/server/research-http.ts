@@ -8,6 +8,7 @@ export const id = (value: unknown): value is string =>
   typeof value === "string" && /^[A-Za-z0-9_-]{1,128}$/.test(value);
 const token = (value: unknown): value is string => id(value) && value.length >= 32;
 const option = (value: unknown): value is VoteOption => VOTE_OPTIONS.some(item => item === value);
+const LOSS_REASONS = ["oversize", "timeout", "network", "visit_limit", "rejected"] as const;
 
 export function checkOrigin(request: Request) {
   const origin = request.headers.get("origin");
@@ -94,7 +95,9 @@ export async function researchRequest(request: Request, path: "assess" | "action
       db.exec("PRAGMA busy_timeout = 1000");
       if (input.path === "assess") {
         prepareDecisions(db);
-        return reply(assessOperation(db, input.sessionHash, input.data, loadPolicy(process.env.HUMANPASS_RISK_POLICY)));
+        const header = request.headers.get("x-measurement-loss");
+        const loss = LOSS_REASONS.find((r) => r === header) ?? "missing";
+        return reply(assessOperation(db, input.sessionHash, input.data, loadPolicy(process.env.HUMANPASS_RISK_POLICY), loss));
       }
       return reply(commitVote(db, input.sessionHash, input.data), 201);
     } finally {

@@ -153,6 +153,22 @@ Kaynak — docs/ajan-vakasi.md, Enes’in anonim koşu özeti. docs/deney-sonucl
 
 ---
 
+## V2 kararları yeniden üretilebildi
+
+| Yerel seri | Ziyaret | Karar eşleşmesi |
+| --- | ---: | ---: |
+| Gölge V2 | 50 | 150/150 |
+| Bağımsız V2 | 33 | 96/96 |
+
+Bağımsız seride altı doğrulama yöntemi sunuldu. Üç kesin başarısızlık ziyareti durdurdu ve üç görev açılmadı.
+
+<!--
+Gölge serisinde işlemi V1 yürüttü. V2, aynı kanıtla ayrı bir öneri hesapladı. V2, bağımsız seride komut satırında işlem kararı verdi. Eşleşme, kararın aynı kayıttan yeniden üretilebildiğini gösterir. Web provası V1 akışında.
+Kaynak — docs/study-risk-v2-acceptance.md. Literatür gerekçesi — docs/bitirme-raporu.md, İlgili çalışmalar.
+-->
+
+---
+
 ## Canlı prova sırasında neyi izleyeceğiz?
 
 1. İzin öncesinde araştırma isteği var mı?

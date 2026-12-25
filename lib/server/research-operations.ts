@@ -7,6 +7,7 @@ import {
   bindingHash, digest, OPERATION_TTL_MS, payloadHash,
   type ActionRequest, type AssessmentRequest, type OperationBinding,
 } from "@/lib/study/operation";
+import { freezeMeasurements } from "./measurement-store";
 
 export class StudyError extends Error {
   constructor(readonly status: number, code: string) { super(code); }
@@ -110,7 +111,7 @@ export function readDecision(row: StoredDecision, op: OperationBinding, now: num
 }
 
 export function assessOperation(db: DatabaseSync, sessionHash: string, request: AssessmentRequest,
-  policy: RiskPolicy | null) {
+  policy: RiskPolicy | null, loss = "missing") {
   return transaction(db, () => {
     const now = Date.now();
     const { operationId, optionId } = request;
@@ -136,6 +137,7 @@ export function assessOperation(db: DatabaseSync, sessionHash: string, request: 
        expires_at_ms, decision_json, decision_hash)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(studySessionId, operationId, assessmentId, taskId,
       binding.payloadHash, bindingHash(binding), expiresAtMs, json, digest(json));
+    freezeMeasurements(db, studySessionId, operationId, assessmentId, now, loss);
     return { assessment, expiresAtMs };
   });
 }

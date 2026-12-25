@@ -24,6 +24,8 @@ const REQUIRED = [
   "package.json",
   "package-lock.json",
   "playwright.lab.config.ts",
+  "playwright.measurement.config.ts",
+  "playwright.risk-v2.config.ts",
   "docs/ekip-gelistirme-plani.md",
   "docs/study-methods.md",
   "docs/deney-sonuclari.md",
@@ -34,12 +36,19 @@ const REQUIRED = [
   "docs/savunma.md",
   "docs/arastirma-durumu.md",
   "docs/study-data-policy.md",
+  "docs/study-risk-v2.md",
+  "docs/study-risk-v2-acceptance.md",
+  "docs/ajan-vakasi.md",
   "research/README.md",
   "research/automation.ts",
   "research/requirements.txt",
   "scripts/benchmark.ts",
   "scripts/check-research.mjs",
   "scripts/package-research.mjs",
+  "scripts/run-risk-v2.ts",
+  "scripts/report-risk-v2.ts",
+  "scripts/independent-risk-v2.ts",
+  "scripts/audit-independent-risk-v2.ts",
   "tests/e2e/research-lab.spec.ts",
 ];
 
@@ -194,6 +203,8 @@ describe("package-research", () => {
       ".github/workflows/ci.yml",
       ".gitignore",
       ".nvmrc",
+      "playwright.measurement.config.ts",
+      "playwright.risk-v2.config.ts",
       "SOURCE_REVISION",
     ]));
     expect(manifest.files).not.toContain(".env");

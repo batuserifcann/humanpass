@@ -29,7 +29,11 @@
     "study:snapshot": "ts-node -P scripts/tsconfig.research.json research/snapshot.ts",
     "study:withdraw": "ts-node -P scripts/tsconfig.research.json research/withdraw.ts",
     "test:ml": "PYTHONPATH=research python3 -m unittest discover -s research/tests -v",
-    "measure:collection": "ts-node -P scripts/tsconfig.research.json scripts/measure-collection.ts"
+    "measure:collection": "ts-node -P scripts/tsconfig.research.json scripts/measure-collection.ts",
+    "test:measurements": "ts-node -P scripts/tsconfig.research.json scripts/measurement-run.ts",
+    "report:measurements": "ts-node -P scripts/tsconfig.research.json scripts/report-measurements.ts",
+    "measure:behavior": "ts-node -P scripts/tsconfig.research.json scripts/measure-behavior.ts",
+    "measure:paired": "HUMANPASS_PAIRED=1 npm run test:measurements"
   },
   "dependencies": {
     "next": "^15.5.18",

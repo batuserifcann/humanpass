@@ -1,4 +1,6 @@
 import type { BrowserEvent, BrowserEventBatch } from "./contracts";
+import type { Measurement } from "./measurement-contract";
+import { MeasurementCollector } from "./measurement-collector";
 
 type Signal<T> = T extends BrowserEvent ? Omit<T, "seq" | "elapsedMs"> : never;
 type Sample = Signal<BrowserEvent>;
@@ -9,8 +11,14 @@ export class Collector {
   private zero = performance.now();
   private started = 0;
   private listeners?: AbortController;
+  private measurementCollector?: MeasurementCollector;
+  lastMeasurement?: Measurement;
   private last = { pointer: -Infinity, scroll: -Infinity };
-  constructor(private sessionId: string, private clock = () => performance.now()) {
+  constructor(
+    private sessionId: string,
+    private clock = () => performance.now(),
+    private readonly measure = false
+  ) {
     this.zero = clock();
   }
   private elapsed() {
@@ -23,12 +31,32 @@ export class Collector {
       if (elapsedMs - this.last[sample.type] < 100) return;
       this.last[sample.type] = elapsedMs;
     }
+    if (sample.type === "click") {
+      try {
+        this.measurementCollector?.activate();
+      } catch {
+        this.measurementCollector = undefined;
+      }
+    }
     this.events.push({ ...sample, seq: ++this.seq, elapsedMs });
   }
   start(root: HTMLElement) {
     if (this.listeners) return;
+    this.lastMeasurement = undefined;
+    this.measurementCollector = undefined;
     this.started = this.elapsed();
     this.listeners = new AbortController();
+    if (this.measure) {
+      try {
+        this.measurementCollector = new MeasurementCollector(
+          root,
+          () => this.elapsed() - this.started,
+          this.listeners.signal
+        );
+      } catch {
+        this.measurementCollector = undefined;
+      }
+    }
     const options = { signal: this.listeners.signal, passive: true };
     let key: number | undefined,
       y = window.scrollY;
@@ -70,13 +98,23 @@ export class Collector {
   stop() {
     this.listeners?.abort();
     this.listeners = undefined;
+    this.measurementCollector = undefined;
+    this.lastMeasurement = undefined;
     this.events = [];
   }
   finish(operationId: string): BrowserEventBatch[] {
     if (!this.listeners) throw new Error("Toplama kapalı.");
-    this.record({ type: "task_complete", durationMs: this.elapsed() - this.started });
+    const durationMs = this.elapsed() - this.started;
+    this.record({ type: "task_complete", durationMs });
+    let measurement: Measurement | undefined;
+    try {
+      measurement = this.measurementCollector?.finish(operationId, durationMs) ?? undefined;
+    } catch {
+      measurement = undefined;
+    }
     const events = this.events;
     this.stop();
+    this.lastMeasurement = measurement;
     const batches: BrowserEventBatch[] = [];
     let bytes = 0;
     for (let i = 0; i < events.length; i += 300) {
