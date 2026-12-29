@@ -22,6 +22,7 @@ export type CaptureTrace = (segment: TraceSegment) => void;
 export const maxSegmentSamples = 4000;
 export const maxSessionSamples = 16000;
 export const maxBodyBytes = 1_450_000;
+export const skippedSummary = "Skipped";
 export const trialLimits: Record<TraceTask, number> = { T2: 6, T3: 1, T4: 2, T6: 12 };
 export const timeLimits: Record<TraceTask, number> = { T2: 4500, T3: 15000, T4: 8000, T6: 8000 };
 

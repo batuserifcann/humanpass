@@ -5,14 +5,14 @@ import { Product, Cart } from './Catalog';
 import type { CaptureTrace } from './trace';
 
 export const titles = [
-  'Işığı Yakala',
-  'Hedef Avı',
-  'Halkayı Tamamla',
-  'Parçayı Yerleştir',
-  'Ayarı Tuttur',
-  'Yıldızı Takip Et',
-  'Ürünü Bul',
-  'Sepeti Düzenle',
+  'Reaction Test',
+  'Target Hunt',
+  'Trace the Circle',
+  'Place the Shapes',
+  'Set the Slider',
+  'Follow the Star',
+  'Find the Item',
+  'Update the Cart',
 ];
 
 const components = [Reaction, Target, Ring, Place, Slider, Follow, Product, Cart];

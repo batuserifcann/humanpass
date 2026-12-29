@@ -22,10 +22,10 @@ async function api(path: string, body?: unknown, expected?: string, loss?: strin
   const data = await res.json();
   if (res.status === 422) return data;
   if (!res.ok || (path === "actions" && res.status !== 201)) {
-    if (res.status === 410) throw new Error("Kararın süresi doldu. Yeni bir ziyaret başlatabilirsin.");
+    if (res.status === 410) throw new Error("The decision has expired. You can start a new visit.");
     if (res.status === 503)
-      throw new Error("Laboratuvar kullanılamıyor. Yerel sunucu ayarlarını kontrol et.");
-    throw new Error("İşlem onaylanmadı. Oturumu ve karar kaydını kontrol et.");
+      throw new Error("The lab is unavailable. Check the local server settings.");
+    throw new Error("The action was not accepted. Check the session and decision record.");
   }
   return data;
 }
@@ -76,7 +76,7 @@ export default function Research() {
       setMessage(
         error instanceof Error && !(error instanceof TypeError)
           ? error.message
-          : "Bağlantı kesildi. Sonuç doğrulanamadı. Karar kaydını kontrol et."
+          : "Connection lost. The result could not be verified. Check the decision record."
       );
     } finally {
       locked.current = false;
@@ -135,7 +135,7 @@ export default function Research() {
       <article ref={root} aria-busy={busy}>
         {step >= 0 && step <= 2 && (
           <ol>
-            {["Arama", "Form", "Örnek oy"].map((title, i) => (
+            {["Search", "Form", "Sample vote"].map((title, i) => (
               <li key={title} aria-current={step === i ? "step" : undefined}>
                 0{i + 1} · {title}
               </li>
@@ -146,40 +146,40 @@ export default function Research() {
           <>
             <div className="split">
               <div>
-                <span className="label">Yerel prova · 3 görev</span>
-                <h1>Bir ziyaret, üç kısa görev</h1>
+                <span className="label">Local rehearsal · 3 tasks</span>
+                <h1>One visit, three short tasks</h1>
                 <p>
-                  Bir ürün bul, kurmaca bir formu doldur ve örnek bir oy ver. Yalnızca ekrandaki örnek
-                  değerleri kullan.
+                  Find a product, fill in a sample form, and cast a sample vote. Use only the example
+                  values shown on screen.
                 </p>
               </div>
               <aside>
-                <strong>Hangi veriler kaydedilir?</strong>
+                <strong>What data is recorded?</strong>
                 <p>
-                  Hareket ve kaydırma özetleri, odak, tıklama sırası, tuş aralıkları, görev süreleri ve sunucu
-                  istek zamanları.
+                  Movement and scroll summaries, focus, click order, key intervals, task durations, and
+                  server request times.
                 </p>
               </aside>
             </div>
             <p>
-              Metin, tuş değeri, IP adresi ve kamera görüntüsü kaydedilmez. Kayıtlar bu bilgisayarda tutulur.
-              İstediğin an durabilir veya bu ziyaretin verilerini silebilirsin.
+              Text, key values, IP address, and camera images are not recorded. Records stay on this
+              computer. You can stop at any time or delete the data from this visit.
             </p>
             <label>
               <input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} />
-              En az 18 yaşındayım. Bu yerel provada belirtilen verilerin toplanmasına gönüllü olarak izin
-              veriyorum.
+              I am at least 18 years old. I voluntarily consent to the collection of the data described
+              for this local rehearsal.
             </label>
             <button disabled={!checked || busy} onClick={() => run(begin)}>
-              İzin ver ve başla
+              Consent and start
             </button>
           </>
         )}
         {step === 0 && (
           <>
-            <h1 tabIndex={-1}>Ürünü bul</h1>
+            <h1 tabIndex={-1}>Find the product</h1>
             <p>
-              Katalogda <strong>M42</strong> kodunu ara ve eşleşen defteri seç.
+              Search the catalog for code <strong>M42</strong> and select the matching notebook.
             </p>
             <form
               onSubmit={(e) => {
@@ -189,7 +189,7 @@ export default function Research() {
               }}
             >
               <label>
-                Ürün kodu
+                Product code
                 <input
                   autoComplete="off"
                   required
@@ -198,7 +198,7 @@ export default function Research() {
                   onChange={() => setFound(false)}
                 />
               </label>
-              <button disabled={busy}>Ara</button>
+              <button disabled={busy}>Search</button>
             </form>
             {found && (
               <button
@@ -209,16 +209,17 @@ export default function Research() {
                   run(finish);
                 }}
               >
-                M42 · Çizgili defter
+                M42 · Ruled notebook
               </button>
             )}
           </>
         )}
         {step === 1 && (
           <>
-            <h1 tabIndex={-1}>Formu doldur</h1>
+            <h1 tabIndex={-1}>Fill in the form</h1>
             <p>
-              Örnek renk olarak <strong>Mavi</strong> yaz ve adet olarak <strong>2</strong> seç.
+              Enter <strong>Blue</strong> as the sample color and choose <strong>2</strong> as the
+              quantity.
             </p>
             <form
               onSubmit={(e) => {
@@ -228,25 +229,25 @@ export default function Research() {
               }}
             >
               <label>
-                Renk
-                <input autoComplete="off" required pattern="Mavi" maxLength={4} />
+                Color
+                <input autoComplete="off" required pattern="Blue" maxLength={4} />
               </label>
               <label>
-                Adet
+                Quantity
                 <select required defaultValue="">
-                  <option value="">Seç</option>
+                  <option value="">Select</option>
                   <option value="2">2</option>
                 </select>
               </label>
-              <button disabled={busy}>Formu gönder</button>
+              <button disabled={busy}>Submit form</button>
             </form>
           </>
         )}
         {step === 2 && (
           <>
-            <h1 tabIndex={-1}>Örnek oy ver</h1>
+            <h1 tabIndex={-1}>Cast a sample vote</h1>
             <p>
-              Deneme anketinde <strong>A · Kütüphane</strong> seçeneğini işaretle.
+              In the trial poll, mark option <strong>A · Library</strong>.
             </p>
             <form
               onSubmit={(e) => {
@@ -265,7 +266,7 @@ export default function Research() {
                     setVote(true);
                   }}
                 />
-                A · Kütüphane
+                A · Library
               </label>
               <label>
                 <input
@@ -276,21 +277,21 @@ export default function Research() {
                     setVote(false);
                   }}
                 />
-                B · Atölye
+                B · Workshop
               </label>
-              <button disabled={busy || !vote}>Oyu gönder</button>
+              <button disabled={busy || !vote}>Submit vote</button>
             </form>
           </>
         )}
         {step === 3 && question && (
           <>
-            <span className="label">Kütüphane oyu · {remaining} sn</span>
-            <h1 tabIndex={-1}>Oyu doğrula</h1>
+            <span className="label">Library vote · {remaining} s</span>
+            <h1 tabIndex={-1}>Verify the vote</h1>
             <p>
               {state === "insufficient_evidence"
-                ? "Karar için yeterli kanıt yok."
-                : "Bu işlem için ek kontrol gerekiyor."}{" "}
-              Yanıt yalnızca bu oy için geçerli.
+                ? "There is not enough evidence for a decision."
+                : "This action requires an extra check."}{" "}
+              The answer applies only to this vote.
             </p>
             {remaining ? (
               <form
@@ -305,13 +306,13 @@ export default function Research() {
                     });
                     if (result.error) {
                       if (!result.remaining) setStep(5);
-                      setMessage("Yanıt eşleşmedi. Kalan deneme sayısı " + result.remaining);
+                      setMessage("The answer did not match. Attempts remaining: " + result.remaining);
                     } else await commit(result.grant);
                   });
                 }}
               >
                 <label>
-                  {question.left} + {question.right} kaç eder?
+                  What is {question.left} + {question.right}?
                   <input
                     name="answer"
                     inputMode="numeric"
@@ -321,35 +322,35 @@ export default function Research() {
                     maxLength={3}
                   />
                 </label>
-                <button disabled={busy}>Doğrula ve kaydet</button>
+                <button disabled={busy}>Verify and save</button>
               </form>
             ) : (
-              <p>Süre doldu. Oy gönderilmedi.</p>
+              <p>Time ran out. The vote was not submitted.</p>
             )}
           </>
         )}
         {done && (
           <>
-            <h1 tabIndex={-1}>{step === 4 ? "Örnek oy kaydedildi" : "Toplama durdu"}</h1>
-            {step === 4 && <p>Üç görevi tamamladın. Bu yerel işlem gerçek bir oylamayı etkilemez.</p>}
+            <h1 tabIndex={-1}>{step === 4 ? "Sample vote recorded" : "Collection stopped"}</h1>
+            {step === 4 && <p>You completed the three tasks. This local action does not affect a real vote.</p>}
             {session && (
               <p className="break-all">
-                Ziyaret kodu <code>{session}</code>
+                Visit code <code>{session}</code>
               </p>
             )}
           </>
         )}
-        {step === 6 && <h1 tabIndex={-1}>Ziyaret verileri silindi</h1>}
-        <p role="status">{busy ? "İşleniyor…" : ""}</p>
+        {step === 6 && <h1 tabIndex={-1}>Visit data deleted</h1>}
+        <p role="status">{busy ? "Processing…" : ""}</p>
         {message && <p role="alert">{message}</p>}
       </article>
       <footer>
         {session && !done && (
           <button className="plain" disabled={busy} onClick={() => run(stop)}>
-            {step === 3 ? "İptal et" : "Durdur"}
+            {step === 3 ? "Cancel" : "Stop"}
           </button>
         )}
-        {done && session && <Link href="/research/review">Kararları incele</Link>}
+        {done && session && <Link href="/research/review">Review decisions</Link>}
         {session && (
           <button
             className="plain"
@@ -364,12 +365,12 @@ export default function Research() {
               })
             }
           >
-            İzni geri çek ve sil
+            Withdraw consent and delete
           </button>
         )}
         {(done || step === 6) && (
           <button className="plain" onClick={() => location.reload()}>
-            Yeni ziyaret
+            New visit
           </button>
         )}
       </footer>

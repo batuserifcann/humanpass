@@ -24,7 +24,7 @@ export function Slider({ complete }: Props) {
     if (target === 30) setTarget(75);
     if (newCount >= 2) {
       const mean = newCum / newCount;
-      complete(`Hata: ${mean.toFixed(3)}`);
+      complete(`Error ${mean.toFixed(3)}`);
     }
   };
 
@@ -32,8 +32,8 @@ export function Slider({ complete }: Props) {
     <div>
       <p className={styles.instruction}>
         {done
-          ? 'Tamamlandı'
-          : `Hedef: ${target}`}
+          ? 'Completed'
+          : `Target ${target}`}
       </p>
       <div className={styles.track}>
         <input
@@ -42,17 +42,17 @@ export function Slider({ complete }: Props) {
           max={100}
           value={value}
           onChange={(e) => setValue(Number(e.target.value))}
-          aria-label="Ayar"
+          aria-label="Setting"
           disabled={done}
           style={{ width: '100%', display: 'block' }}
         />
       </div>
       <button className={styles.button} onClick={confirm} disabled={done}>
-        Doğrula
+        Confirm
       </button>
       <div className={styles.feedback}>
         {count > 0 && (
-          <span>Hata ortalaması: {(cumulativeError / count).toFixed(3)}</span>
+          <span>Average error {(cumulativeError / count).toFixed(3)}</span>
         )}
       </div>
     </div>
@@ -168,20 +168,20 @@ export function Follow({ complete, capture }: Props) {
     finishTrace(true);
   };
 
-  const handleDevam = () => {
+  const handleContinue = () => {
     if (observedMsRef.current < 6000 || countRef.current === 0) {
-      complete('Yetersiz izleme verisi');
+      complete('Not enough tracking data');
     } else {
       const mean = cumErrorRef.current / countRef.current;
       const norm = Math.min(1, mean / 80);
-      complete(`Ortalama takip sapması: %${Math.round(norm * 100)}`);
+      complete(`Average tracking error ${Math.round(norm * 100)}%`);
     }
   };
 
   return (
     <div>
       <p className={styles.instruction}>
-        {phase === 'idle' ? 'Takibi başlat' : 'Yıldızı takip edin'}
+        {phase === 'idle' ? 'Start tracking' : 'Follow the star with your pointer.'}
       </p>
       <div
         ref={trackRef}
@@ -215,15 +215,15 @@ export function Follow({ complete, capture }: Props) {
           className={styles.button}
           onClick={() => setPhase('running')}
         >
-          Takibi başlat
+          Start tracking
         </button>
       )}
       {phase === 'done' && (
         <button
           className={styles.button}
-          onClick={handleDevam}
+          onClick={handleContinue}
         >
-          Devam
+          Continue
         </button>
       )}
     </div>

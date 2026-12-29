@@ -69,7 +69,7 @@ export function Reaction({ complete }: ReactionProps) {
         ? (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2
         : sorted[Math.floor(sorted.length / 2)];
       complete(
-        `Medyan tepki: ${Math.round(median)}ms, Erken basış: ${earlyClicks}`
+        `Median reaction time ${Math.round(median)} ms, early presses ${earlyClicks}`
       );
     }
   };
@@ -87,10 +87,10 @@ export function Reaction({ complete }: ReactionProps) {
   };
 
   const buttonLabel =
-    phase === 'idle' ? 'Hazır' :
-    phase === 'waiting' ? 'Bekle' :
-    phase === 'ready' ? 'Şimdi bas' :
-    reactionTime === -1 ? 'Tekrar dene' : 'Devam';
+    phase === 'idle' ? 'Ready' :
+    phase === 'waiting' ? 'Wait' :
+    phase === 'ready' ? 'Press now' :
+    reactionTime === -1 ? 'Try again' : 'Continue';
 
   const isReady = phase === 'ready';
 
@@ -98,15 +98,15 @@ export function Reaction({ complete }: ReactionProps) {
     phase === 'result' && reactionTime > 0
       ? `${Math.round(reactionTime)}ms`
       : phase === 'result' && reactionTime === -1
-      ? 'Çok erken! Tekrar deneyin.'
+      ? 'Too early. Try again.'
       : null;
 
   return (
     <div className={classes.reaction}>
       <div className={classes.instruction}>
         {times.length < 3
-          ? `Tur ${times.length + 1} / 3. “Şimdi bas” yazısını görünce düğmeye bas.`
-          : 'Tamamlandı'}
+          ? `Round ${times.length + 1} / 3. Press the button when it says “Press now.”`
+          : 'Completed'}
       </div>
       <button
         type="button"
@@ -212,7 +212,7 @@ export function Target({ complete, capture }: TargetProps) {
     const next = current + 1;
     if (next >= total) {
       setDone(true);
-      complete(`Hedefler: ${newHits}, Kaçırılan: ${misses}`);
+      complete(`Hits ${newHits}, Misses ${misses}`);
     } else {
       setCurrent(next);
     }
@@ -230,7 +230,7 @@ export function Target({ complete, capture }: TargetProps) {
   return (
     <div className={classes.stage}>
       <div className={classes.instruction}>
-        {done ? 'Bitti!' : `Hedef ${current + 1} / ${total} — Noktaya tıklayın`}
+        {done ? 'Done' : `Target ${current + 1} / ${total} · Click the dot.`}
       </div>
       <div ref={frameRef} className={classes.board} onClick={handleBoardClick}
         onPointerMove={capture ? move : undefined} onPointerLeave={capture ? clearTrace : undefined}
@@ -238,7 +238,7 @@ export function Target({ complete, capture }: TargetProps) {
         {!done && (
           <button
             type="button"
-            aria-label={`Hedef ${current + 1}`}
+            aria-label={`Target ${current + 1}`}
             className={classes.target}
             onPointerDown={capture ? down : undefined}
             onPointerUp={capture ? up : undefined}
@@ -256,7 +256,7 @@ export function Target({ complete, capture }: TargetProps) {
         )}
       </div>
       <div className={classes.feedback}>
-        İsabet: {hits} | Kaçırılan: {misses}
+        Hits {hits} | Misses {misses}
       </div>
     </div>
   );

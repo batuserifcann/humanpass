@@ -6,26 +6,26 @@ import type { RiskAssessment } from "@/lib/risk/types";
 import type { StudyTaskId } from "@/lib/study/contracts";
 
 const states = {
-  low_risk: "Düşük risk",
-  needs_verification: "Ek doğrulama",
-  insufficient_evidence: "Yetersiz kanıt",
+  low_risk: "Low risk",
+  needs_verification: "Needs verification",
+  insufficient_evidence: "Insufficient evidence",
 };
-const tasks = { catalog_search: "Katalog", synthetic_form: "Form", sample_vote: "Örnek oy" };
+const tasks = { catalog_search: "Catalog", synthetic_form: "Form", sample_vote: "Sample vote" };
 const reasons = {
-  low_score: "Düşük skor",
-  elevated_score: "Yüksek skor",
-  ambiguous_score: "Kararsızlık aralığı",
-  missing_browser_evidence: "Tarayıcı verisi eksik",
-  missing_server_evidence: "Sunucu verisi eksik",
-  too_few_signals: "Sinyal sayısı az",
-  invalid_evidence: "Kanıt geçersiz",
-  model_unavailable: "Değerlendirici yok",
+  low_score: "Low score",
+  elevated_score: "Elevated score",
+  ambiguous_score: "Ambiguous range",
+  missing_browser_evidence: "Missing browser evidence",
+  missing_server_evidence: "Missing server evidence",
+  too_few_signals: "Too few signals",
+  invalid_evidence: "Invalid evidence",
+  model_unavailable: "No evaluator",
 };
 type Entry = { assessment: RiskAssessment; taskId: StudyTaskId; committedAtMs: number | null };
 const signals = (list: RiskAssessment["usedSignals"]) =>
   list
-    .map((s) => (s === "task_complete" ? "Görev süresi" : s === "server_requests" ? "Sunucu istekleri" : s))
-    .join(", ") || "Yok";
+    .map((s) => (s === "task_complete" ? "Task duration" : s === "server_requests" ? "Server requests" : s))
+    .join(", ") || "None";
 
 export default function Review() {
   const visit = useVisit();
@@ -54,13 +54,13 @@ export default function Review() {
   }, [filter, visit]);
   return (
     <article>
-      <span className="label">Geçerli ziyaret</span>
-      <h1>Karar kaydı</h1>
-      <p>Skor otomasyon riskini özetler. Kimliği kanıtlamaz. Ek doğrulama ilk kararı değiştirmez.</p>
+      <span className="label">Current visit</span>
+      <h1>Decision record</h1>
+      <p>The score summarizes automation risk. It does not prove identity. Extra verification does not change the initial decision.</p>
       <label>
-        Karar filtresi
+        Decision filter
         <select value={filter} onChange={(e) => setFilter(e.target.value)}>
-          <option value="">Tüm kararlar</option>
+          <option value="">All decisions</option>
           {Object.entries(states).map(([value, title]) => (
             <option key={value} value={value}>
               {title}
@@ -69,38 +69,38 @@ export default function Review() {
         </select>
       </label>
       {error ? (
-        <p role="alert">Kayıt açılamadı. Yerel inceleme iznini ve oturum süresini kontrol et.</p>
+        <p role="alert">The record could not be opened. Check the local review permission and session expiry.</p>
       ) : !rows ? (
-        <p role="status">Yükleniyor…</p>
+        <p role="status">Loading…</p>
       ) : !rows.length ? (
-        <p>Bu filtreyle kayıt yok.</p>
+        <p>No records with this filter.</p>
       ) : (
         rows.map(({ assessment: a, taskId, committedAtMs }) => (
           <details key={a.assessmentId}>
             <summary>
-              {tasks[taskId]} · {states[a.state]} · {new Date(a.assessedAtMs).toLocaleTimeString("tr-TR")}
+              {tasks[taskId]} · {states[a.state]} · {new Date(a.assessedAtMs).toLocaleTimeString("en-US")}
             </summary>
             <dl>
-              <dt>İşlem</dt>
+              <dt>Operation</dt>
               <dd>{a.operationId}</dd>
-              <dt>Karar</dt>
+              <dt>Decision</dt>
               <dd>{a.assessmentId}</dd>
-              <dt>Gerekçe</dt>
+              <dt>Reasons</dt>
               <dd>{a.reasonCodes.map((code) => reasons[code]).join(", ")}</dd>
-              <dt>Risk skoru</dt>
-              <dd>{a.automationScore?.toFixed(3) ?? "Hesaplanamadı"}</dd>
-              <dt>Kullanılan</dt>
+              <dt>Risk score</dt>
+              <dd>{a.automationScore?.toFixed(3) ?? "Not calculated"}</dd>
+              <dt>Used</dt>
               <dd>{signals(a.usedSignals)}</dd>
-              <dt>Eksik</dt>
+              <dt>Missing</dt>
               <dd>{signals(a.missingSignals)}</dd>
-              <dt>Özellik / model / politika</dt>
+              <dt>Features / model / policy</dt>
               <dd>
-                {[a.featureVersion, a.modelVersion, a.policyVersion].map((v) => v ?? "Yok").join(" / ")}
+                {[a.featureVersion, a.modelVersion, a.policyVersion].map((v) => v ?? "None").join(" / ")}
               </dd>
               {taskId === "sample_vote" && (
                 <>
-                  <dt>Oy</dt>
-                  <dd>{committedAtMs ? "Kaydedildi" : "Kayıt yok"}</dd>
+                  <dt>Vote</dt>
+                  <dd>{committedAtMs ? "Recorded" : "Not recorded"}</dd>
                 </>
               )}
             </dl>
@@ -109,7 +109,7 @@ export default function Review() {
       )}
       <footer className="mt-6">
         <button className="plain" onClick={() => history.back()}>
-          Geri dön
+          Go back
         </button>
         {rows && (
           <button
@@ -128,7 +128,7 @@ export default function Review() {
               }
             }}
           >
-            İzni geri çek ve sil
+            Withdraw consent and delete
           </button>
         )}
       </footer>

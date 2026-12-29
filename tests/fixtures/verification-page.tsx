@@ -7,15 +7,15 @@ type Question = ComponentProps<typeof Verification>["question"];
 
 const orderQuestion: Question = {
   kind: "order",
-  prompt: "Sırala",
-  options: ["Kutu", "Masa", "Ayna"],
+  prompt: "Order",
+  options: ["Box", "Table", "Mirror"],
   count: 3,
 };
 
 const accessibleQuestion: Question = {
   kind: "accessible",
-  prompt: "Seç",
-  options: ["Kutu", "Masa", "Ayna"],
+  prompt: "Select",
+  options: ["Box", "Table", "Mirror"],
   count: 1,
 };
 
@@ -31,7 +31,7 @@ export default function CheckV2Page() {
       return;
     }
     setRemaining((current) => current - 1);
-    setError("Tekrar dene");
+    setError("Try again");
   }
 
   function handleAlternative(): void {
@@ -47,7 +47,7 @@ export default function CheckV2Page() {
     return (
       <main>
         <p role="status">
-          {outcome === "success" ? "Doğrulama başarılı" : "İptal edildi"}
+          {outcome === "success" ? "Verification succeeded" : "Cancelled"}
         </p>
       </main>
     );

@@ -35,16 +35,16 @@ export function tools(page: Page) {
   const button = (name: string) => lab.getByRole("button", { name, exact: true });
   return {
     consent: lab.getByRole("checkbox"),
-    begin: button("İzin ver ve başla"),
-    code_M42: lab.getByLabel("Ürün kodu"),
-    search: button("Ara"),
-    select_M42: button("M42 · Çizgili defter"),
-    color_Mavi: lab.getByLabel("Renk"),
-    quantity_2: lab.getByLabel("Adet"),
-    submit: button("Formu gönder"),
-    library_A: lab.getByRole("radio", { name: /Kütüphane/ }),
-    vote: button("Oyu gönder"),
-    answer: lab.getByLabel(/kaç eder/),
+    begin: button("Consent and start"),
+    code_M42: lab.getByLabel("Product code"),
+    search: button("Search"),
+    select_M42: button("M42 · Ruled notebook"),
+    color_Mavi: lab.getByLabel("Color"),
+    quantity_2: lab.getByLabel("Quantity"),
+    submit: button("Submit form"),
+    library_A: lab.getByRole("radio", { name: /Library/ }),
+    vote: button("Submit vote"),
+    answer: lab.getByLabel(/What is/),
   };
 }
 export async function act(page: Page, choice: Choice, family: string) {
@@ -55,7 +55,8 @@ export async function act(page: Page, choice: Choice, family: string) {
   const keyboard = family === "keyboard";
   if (key === "quantity_2") await el.selectOption("2");
   else if (key === "code_M42" || key === "color_Mavi" || key === "answer") {
-    const value = key === "answer" ? String(choice.value) : key.split("_")[1];
+    // Internal action IDs stay stable; only the on-screen example value is localized.
+    const value = key === "answer" ? String(choice.value) : key === "color_Mavi" ? "Blue" : key.split("_")[1];
     if (keyboard) await el.pressSequentially(value);
     else await el.fill(value);
     if (key === "answer") await el.press("Enter");

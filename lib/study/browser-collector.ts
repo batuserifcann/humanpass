@@ -103,7 +103,7 @@ export class Collector {
     this.events = [];
   }
   finish(operationId: string): BrowserEventBatch[] {
-    if (!this.listeners) throw new Error("Toplama kapalı.");
+    if (!this.listeners) throw new Error("Data collection is not running.");
     const durationMs = this.elapsed() - this.started;
     this.record({ type: "task_complete", durationMs });
     let measurement: Measurement | undefined;
@@ -126,7 +126,7 @@ export class Collector {
         events: [events[i], ...events.slice(i + 1, i + 300)],
       };
       bytes += new TextEncoder().encode(JSON.stringify(batch)).length;
-      if (bytes > 1024 * 1024) throw new Error("Veri sınırı aşıldı.");
+      if (bytes > 1024 * 1024) throw new Error("Data limit exceeded.");
       batches.push(batch);
     }
     return batches;

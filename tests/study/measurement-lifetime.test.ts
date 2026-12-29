@@ -136,7 +136,7 @@ describe("Collector lifetime", () => {
     expect(rootSpy).not.toHaveBeenCalled();
     expect(winSpy).not.toHaveBeenCalled();
     expect(docSpy).not.toHaveBeenCalled();
-    expect(() => c.finish("op-before-start")).toThrow("Toplama kapalı.");
+    expect(() => c.finish("op-before-start")).toThrow("Data collection is not running.");
 
     c.start(env.root as unknown as HTMLElement);
     const rootTypes = rootSpy.mock.calls.map(([type]) => type);
@@ -221,7 +221,7 @@ describe("Collector lifetime", () => {
 
     c.stop();
     expect(c.lastMeasurement).toBeUndefined();
-    expect(() => c.finish("op-stopped")).toThrow("Toplama kapalı.");
+    expect(() => c.finish("op-stopped")).toThrow("Data collection is not running.");
 
     env.at(1050);
     fire(env.root, "keydown", { key: "c", repeat: false });

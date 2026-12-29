@@ -28,10 +28,10 @@ async function beginRehearsal(page: Page, origin: string): Promise<Locator> {
   await rehearsal.click();
   await expect(rehearsal).toBeChecked();
   await page
-    .getByRole("button", { name: /başla|başlat|begin|start/i })
+    .getByRole("button", { name: /consent|begin|start/i })
     .first()
     .click();
-  const input = page.getByLabel(/Ürün kodu/i).first();
+  const input = page.getByLabel(/Product code/i).first();
   await expect(input).toBeVisible();
   return input;
 }
@@ -111,8 +111,8 @@ test.describe("hybrid measurement", () => {
     await input.tap();
     await expect(input).toBeFocused();
     await input.pressSequentially("M42", { delay: 60 });
-    await page.getByRole("button", { name: /^Ara$/i }).first().click();
-    const result = page.getByText(/Çizgili/).last();
+    await page.getByRole("button", { name: /^Search$/i }).first().click();
+    const result = page.getByText(/Ruled/).last();
     await result.waitFor({ state: "attached" });
 
     const body = await finishMeasurement(page, origin, () => result.tap());
@@ -129,7 +129,7 @@ test.describe("hybrid measurement", () => {
     expect(summary.quality.keyboard).toBe("measured");
     expect(body.marks.filter((mark) => mark.kind === "key").length).toBeGreaterThanOrEqual(3);
     expect(body.marks.filter((mark) => mark.kind === "activate")).toHaveLength(2);
-    await expect(page.getByRole("heading", { name: "Formu doldur", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Fill in the form", exact: true })).toBeVisible();
   });
 
   test("records multi-speed continuous mouse turns on a heading without touch", async ({ page, baseURL }) => {
@@ -164,8 +164,8 @@ test.describe("hybrid measurement", () => {
     const body = await finishMeasurement(page, origin, async () => {
       await input.click();
       await input.pressSequentially("M42", { delay: 60 });
-      await page.getByRole("button", { name: /^Ara$/i }).first().click();
-      const result = page.getByText(/Çizgili/).last();
+      await page.getByRole("button", { name: /^Search$/i }).first().click();
+      const result = page.getByText(/Ruled/).last();
       await result.waitFor({ state: "attached" });
       await result.click();
     });
@@ -177,6 +177,6 @@ test.describe("hybrid measurement", () => {
     expect(summary.speed ?? 0).toBeGreaterThan(0);
     expect(body.marks.some((mark) => mark.method === "touch")).toBe(false);
     expect(summary.contact.touchMs).toHaveLength(0);
-    await expect(page.getByRole("heading", { name: "Formu doldur", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Fill in the form", exact: true })).toBeVisible();
   });
 });

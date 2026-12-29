@@ -15,6 +15,8 @@ export type Challenge = {
   answer: string[];
 };
 
+const PRODUCT_TEXT = { kalem: "pen", kitap: "book", defter: "notebook" } as const;
+
 type Next = (upperExclusive: number) => number;
 
 export function chooseKind(ctx: ChallengeContext): ChallengeKind {
@@ -50,19 +52,20 @@ export function makeChallenge(ctx: ChallengeContext, kind: ChallengeKind, draw: 
 
   if (kind === "context") {
     if (ctx.product === null) return null;
-    const others = ["kalem", "kitap", "defter", "silgi"].filter((item) => item !== ctx.product);
-    const prompt = `Bağlam ipucu: aradığınız ürün ${ctx.product}. Lütfen bu ürünü seçin.`;
-    return single(kind, prompt, ctx.product, shuffled(others, next).slice(0, 2), next);
+    const product = PRODUCT_TEXT[ctx.product];
+    const others = ["pen", "book", "notebook", "eraser"].filter((item) => item !== product);
+    const prompt = `Context clue: the product you searched for is ${product}. Please select it.`;
+    return single(kind, prompt, product, shuffled(others, next).slice(0, 2), next);
   }
   if (kind === "order") {
-    const pool = shuffled(["Ayna", "Defter", "Kutu", "Masa", "Silgi"], next).slice(0, 3);
-    const ordered = [...pool].sort((a, b) => a.localeCompare(b, "tr"));
-    const prompt = "Seçenekleri alfabetik sırayla A'dan Z'ye doğru seçin.";
+    const pool = shuffled(["Mirror", "Notebook", "Box", "Table", "Eraser"], next).slice(0, 3);
+    const ordered = [...pool].sort((a, b) => a.localeCompare(b, "en"));
+    const prompt = "Select the options in alphabetical order from A to Z.";
     return { question: { kind, prompt, options: shuffled(pool, next), count: 3 }, answer: ordered };
   }
   if (kind === "logic") {
     const low = next(20) + 2;
-    const prompt = `${low} ile ${low + 2} arasındaki tam sayı hangisidir?`;
+    const prompt = `Which whole number lies between ${low} and ${low + 2}?`;
     return single(kind, prompt, String(low + 1), [String(low - 1), String(low + 3)], next);
   }
   if (kind === "math") {
@@ -71,16 +74,16 @@ export function makeChallenge(ctx: ChallengeContext, kind: ChallengeKind, draw: 
     const sum = a + b;
     const offsets = shuffled(["-1", "1", "2", "3"], next).slice(0, 2).map(Number);
     const rest = offsets.map((off) => String(sum + off));
-    return single(kind, `${a} ile ${b} sayılarının toplamı kaçtır?`, String(sum), rest, next);
+    return single(kind, `What is the sum of ${a} and ${b}?`, String(sum), rest, next);
   }
   if (kind === "interaction") {
-    const pool = shuffled(["Mavi buton", "Yeşil buton", "Sarı buton", "Mor buton"], next);
+    const pool = shuffled(["Blue button", "Green button", "Yellow button", "Purple button"], next);
     const [target = ""] = pool;
-    return single(kind, `Hedef düğme: ${target}. Adı yazan düğmeyi seçin.`, target, pool.slice(1, 3), next);
+    return single(kind, `Target button: ${target}. Select the button with this name.`, target, pool.slice(1, 3), next);
   }
-  const pool = shuffled(["mavi", "yeşil", "sarı", "kırmızı", "mor"], next);
+  const pool = shuffled(["blue", "green", "yellow", "red", "purple"], next);
   const [target = ""] = pool;
-  return single(kind, `Eşdeğer metni birebir seçin: "${target}"`, target, pool.slice(1, 3), next);
+  return single(kind, `Select the exact matching text: "${target}"`, target, pool.slice(1, 3), next);
 }
 
 export function matchesAnswer(expected: readonly string[], received: unknown): boolean {

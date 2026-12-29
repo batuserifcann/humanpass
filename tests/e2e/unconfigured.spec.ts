@@ -14,8 +14,8 @@ test("root opens the local study without contacting other services or starting a
   });
   await page.goto("/");
   await expect(page).toHaveURL(/\/research$/);
-  await expect(page.getByRole("heading", { name: "Bir ziyaret, üç kısa görev" })).toBeVisible();
-  const start = page.getByRole("button", { name: "İzin ver ve başla" });
+  await expect(page.getByRole("heading", { name: "One visit, three short tasks" })).toBeVisible();
+  const start = page.getByRole("button", { name: "Consent and start" });
   await expect(start).toBeDisabled();
   await page.getByRole("checkbox").check();
   await expect(start).toBeEnabled();

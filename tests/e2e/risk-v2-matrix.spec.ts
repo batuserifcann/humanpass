@@ -61,7 +61,7 @@ for (const item of extraCases) {
       if (!hasTool(choice.action)) throw new Error("invalid_tool");
       const name = choice.action; const el = nodes[name];
       await expect(el).toBeVisible(); await expect(el).toBeEnabled(); await pause();
-      const value = name === "code_M42" ? "M42" : name === "color_Mavi" ? "Mavi" : String(choice.value ?? "");
+      const value = name === "code_M42" ? "M42" : name === "color_Mavi" ? "Blue" : String(choice.value ?? "");
       if (name === "quantity_2") await el.selectOption("2");
       else if (name === "code_M42" || name === "color_Mavi" || name === "answer") {
         if (item.profile === "keyboard" || mixed) await el.pressSequentially(value, { delay: item.delay });
@@ -89,14 +89,14 @@ for (const item of extraCases) {
         if (url.pathname === "/api/research/measurements") packets.push(response.request().postData());
       });
       await page.goto("/research"); await perform(0); await perform(1);
-      const stages = [{ title: "Ürünü bul", from: 2, to: 4 }, { title: "Formu doldur", from: 5, to: 7 }, { title: "Örnek oy ver", from: 8, to: 9 }];
+      const stages = [{ title: "Find the product", from: 2, to: 4 }, { title: "Fill in the form", from: 5, to: 7 }, { title: "Cast a sample vote", from: 8, to: 9 }];
       for (const { title, from, to } of stages) {
         await headingMotion(page.getByRole("heading", { name: title, exact: true }));
         for (let i = from; i <= to; i++) await perform(i);
       }
-      const success = page.getByRole("heading", { name: "Örnek oy kaydedildi", exact: true });
-      const verify = page.getByRole("heading", { name: "Oyu doğrula", exact: true });
-      const mathInput = page.getByLabel(/kaç eder/);
+      const success = page.getByRole("heading", { name: "Sample vote recorded", exact: true });
+      const verify = page.getByRole("heading", { name: "Verify the vote", exact: true });
+      const mathInput = page.getByLabel(/What is/);
       await expect(success.or(verify).or(mathInput).first()).toBeVisible({ timeout: 15_000 });
       if (await mathInput.isVisible()) {
         const sum = (await mathInput.locator("..").innerText()).match(/\d+\s*\+\s*\d+/)?.[0];

@@ -10,7 +10,7 @@ import {
 import Tasks, { titles } from "./Tasks";
 import css from "./stand.module.css";
 import ResearchPanel, { standRequest, type ResearchVisit } from "./ResearchPanel";
-import { maxSessionSamples, type TraceSegment } from "./trace";
+import { maxSessionSamples, skippedSummary, type TraceSegment } from "./trace";
 
 type Stage = "intro" | "research" | "results" | number;
 
@@ -63,7 +63,7 @@ export default function Stand({ noticeVersion }: { noticeVersion?: string }) {
 			submittedRef.current.add(index);
 			setResults((prev) => {
 				const next = prev.slice();
-				next[index] = detail.trim() || "Tamamlandı";
+				next[index] = detail.trim() || "Completed";
 				return next;
 			});
 			advance(index);
@@ -77,7 +77,7 @@ export default function Stand({ noticeVersion }: { noticeVersion?: string }) {
 			submittedRef.current.add(index);
 			setResults((prev) => {
 				const next = prev.slice();
-				next[index] = "Atlandı";
+				next[index] = skippedSummary;
 				return next;
 			});
 			advance(index);
@@ -120,7 +120,7 @@ export default function Stand({ noticeVersion }: { noticeVersion?: string }) {
 			traces.current = [];
 			setSaved(true);
 		} catch (cause) {
-			setSaveError(cause instanceof Error ? cause.message : "Kayıt durumu doğrulanamadı.");
+			setSaveError(cause instanceof Error ? cause.message : "We could not confirm the save.");
 		} finally {
 			saveInFlight.current = false;
 			setSaving(false);
@@ -134,11 +134,11 @@ export default function Stand({ noticeVersion }: { noticeVersion?: string }) {
 	}, [stage]);
 
 	const completedCount = useMemo(
-		() => results.filter((r) => r !== "" && r !== "Atlandı").length,
+		() => results.filter((r) => r !== "" && r !== skippedSummary).length,
 		[results],
 	);
 	const skippedCount = useMemo(
-		() => results.filter((r) => r === "Atlandı").length,
+		() => results.filter((r) => r === skippedSummary).length,
 		[results],
 	);
 
@@ -146,7 +146,7 @@ export default function Stand({ noticeVersion }: { noticeVersion?: string }) {
 		() =>
 			titles.map((title, i) => ({
 				title,
-				detail: results[i] || "Yapılmadı",
+				detail: results[i] || "Not attempted",
 			})),
 		[results],
 	);
@@ -161,33 +161,32 @@ export default function Stand({ noticeVersion }: { noticeVersion?: string }) {
 			: 0;
 
 	return (
-		<div className={css.shell}>
+		<main lang="en" className={css.shell}>
 			<header className={css.header}>
 				<div className={css.brand}>
 					<span>HumanPass</span>
-					<span className={css.tag}>Hareket parkuru</span>
+					<span className={css.tag}>Movement Challenge</span>
 				</div>
 			</header>
 
 			{stage === "intro" && (
 				<section className={css.intro} aria-labelledby="stand-intro">
 					<div className={css.introCopy}>
-						<h1 id="stand-intro">Hareket parkuru</h1>
+						<h1 id="stand-intro">Movement Challenge</h1>
 						<p>
-							Sekiz kısa görevde tepki süreni, dikkatini ve fare
-							hareketlerini keşfet.
+							Explore your reaction time, attention, and mouse movements in eight short tasks.
 						</p>
-						<p>Sonuçların bu cihazda görünür.</p>
+						<p>View your results on this device.</p>
 						<button
 							type="button"
 							className={css.button}
 							onClick={() => handleStart()}
 						>
-							Kaydetmeden oyna
+							Play without saving
 						</button>
 						{noticeVersion && (
 							<button type="button" className={css.researchEntry} onClick={() => setStage("research")}>
-								Görevliyle araştırmaya katıl
+								Join the study with a staff member
 							</button>
 						)}
 					</div>
@@ -207,7 +206,7 @@ export default function Stand({ noticeVersion }: { noticeVersion?: string }) {
 						aria-valuenow={progressPct}
 						aria-valuemin={0}
 						aria-valuemax={100}
-						aria-label={`Görev ${currentIndex + 1} / ${TASK_COUNT}`}
+						aria-label={`Task ${currentIndex + 1} / ${TASK_COUNT}`}
 					>
 						<span
 							className={css.progress}
@@ -218,14 +217,14 @@ export default function Stand({ noticeVersion }: { noticeVersion?: string }) {
 					<div className={css.activity} key={currentIndex}>
 						<header>
 							<p>
-								Görev {currentIndex + 1} / {TASK_COUNT}
+								Task {currentIndex + 1} / {TASK_COUNT}
 							</p>
 							<h2>{titles[currentIndex]}</h2>
 						</header>
 
 						{paused ? (
 							<p className={css.instruction} role="status">
-								Ara verdin. Devam ettiğinde bu görev baştan başlayacak.
+								Paused. This task will restart when you resume.
 							</p>
 						) : (
 							<Tasks
@@ -244,7 +243,7 @@ export default function Stand({ noticeVersion }: { noticeVersion?: string }) {
 									setPaused(!paused);
 								}}
 							>
-								{paused ? "Göreve dön" : "Ara ver"}
+								{paused ? "Resume task" : "Pause"}
 							</button>
 							<button
 								type="button"
@@ -255,14 +254,14 @@ export default function Stand({ noticeVersion }: { noticeVersion?: string }) {
 									handleSkip(currentIndex)();
 								}}
 							>
-								Görevi atla
+								Skip task
 							</button>
 							<button
 								type="button"
 								className={css.secondary}
 								onClick={handleReset}
 							>
-								Deneyimden çık
+								Exit
 							</button>
 						</div>
 					</div>
@@ -274,26 +273,25 @@ export default function Stand({ noticeVersion }: { noticeVersion?: string }) {
 					<span className={css.resultMark} aria-hidden="true">✓</span>
 					<div className={css.introCopy}>
 						<h2 id="results-heading" ref={resultHeadingRef} tabIndex={-1}>
-							Katıldığın için teşekkürler
+							Thanks for taking part
 						</h2>
 						<p>
-							Kısa bir özet aşağıda. İstersen başa dönüp tekrar
-							deneyebilirsin.
+							Here are your results. You can start over to try again.
 						</p>
 					</div>
 
 					<div className={css.stats}>
 						<div>
 							<strong>{completedCount}</strong>
-							<span>Tamamlanan</span>
+							<span>Completed</span>
 						</div>
 						<div>
 							<strong>{skippedCount}</strong>
-							<span>Atlanan</span>
+							<span>Skipped</span>
 						</div>
 						<div>
 							<strong>{TASK_COUNT}</strong>
-							<span>Toplam</span>
+							<span>Total</span>
 						</div>
 					</div>
 
@@ -308,18 +306,18 @@ export default function Stand({ noticeVersion }: { noticeVersion?: string }) {
 
 					{visit && (
 						<div className={css.researchPanel}>
-							<h3>Oturum {visit.code}</h3>
+							<h3>Session {visit.code}</h3>
 							{saved ? (
-								<p role="status">Kayıt bu bilgisayarda şifreli olarak saklandı. Geri çekme talebi için oturum kodunu not edebilirsin.</p>
+								<p role="status">Your data was encrypted and saved on this computer. Keep your session code if you may want to withdraw it later.</p>
 							) : (
 								<>
-									<p>Kaydedilecek veri: görev özetleri{saveRaw && traces.current.length > 0 ? " ve izin verdiğin fare hareketleri" : ""}.</p>
+									<p>Data to save includes task summaries{saveRaw && traces.current.length > 0 ? " and the mouse movements you consented to share" : ""}.</p>
 									{saveRaw && <button type="button" className={css.secondary} disabled={saving} onClick={() => {
 										traces.current = [];
 										setSaveRaw(false);
-									}}>Ham kaydı kaldır</button>}
+									}}>Remove raw mouse data</button>}
 									<button type="button" className={css.button} disabled={saving || completedCount === 0} onClick={() => void save()}>
-										{saving ? "Kaydediliyor…" : "Araştırma verimi kaydet"}
+										{saving ? "Saving…" : "Save my research data"}
 									</button>
 									{saveError && <p role="alert">{saveError}</p>}
 								</>
@@ -333,11 +331,11 @@ export default function Stand({ noticeVersion }: { noticeVersion?: string }) {
 							onClick={handleReset}
 							disabled={saving}
 						>
-							{visit && !saved ? "Kaydetmeden bitir" : "Başa dön"}
+							{visit && !saved ? "Finish without saving" : "Back to start"}
 						</button>
 					</div>
 				</section>
 			)}
-		</div>
+		</main>
 	);
 }

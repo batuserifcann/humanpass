@@ -12,6 +12,6 @@ export function VisitProvider({ children }: { children: ReactNode }) {
 
 export function useVisit() {
   const visit = useContext(Visit);
-  if (!visit) throw new Error("Ziyaret bağlamı yok.");
+  if (!visit) throw new Error("Missing visit context.");
   return visit;
 }

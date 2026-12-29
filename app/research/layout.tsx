@@ -18,9 +18,9 @@ export default function ResearchLayout({ children }: { children: ReactNode }) {
     >
       <header>
         <span>
-          <i /> HumanPass &nbsp; / &nbsp; Araştırma
+          <i /> HumanPass &nbsp; / &nbsp; Research
         </span>
-        <span>Protokol 01</span>
+        <span>Protocol 01</span>
       </header>
       <VisitProvider>{children}</VisitProvider>
     </main>

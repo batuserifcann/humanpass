@@ -6,18 +6,18 @@ import css from "./stand.module.css";
 type Props = { complete: (detail: string) => void };
 
 const products = [
-	"Kırmızı vazo",
-	"Mavi çizgili kupa",
-	"Yeşil yastık",
-	"Sarı lamba",
-	"Beyaz saat",
-	"Siyah çerçeve",
-	"Turuncu tabak",
-	"Mor kitaplık",
-	"Pembe havlu",
-	"Kahve fincan",
-	"Gri örtü",
-	"Altın tepsi",
+	"Red vase",
+	"Blue striped mug",
+	"Green cushion",
+	"Yellow lamp",
+	"White clock",
+	"Black frame",
+	"Orange plate",
+	"Purple bookshelf",
+	"Pink towel",
+	"Coffee cup",
+	"Gray blanket",
+	"Gold tray",
 ];
 
 export function Product({ complete }: Props) {
@@ -25,9 +25,9 @@ export function Product({ complete }: Props) {
 	const startRef = useRef<number>(Date.now());
 
 	const handleSelect = (name: string) => {
-		if (name === "Mavi çizgili kupa") {
+		if (name === "Blue striped mug") {
 			const elapsed = ((Date.now() - startRef.current) / 1000).toFixed(2);
-			complete(`${errors} hata, süre: ${elapsed}s`);
+			complete(`Time ${elapsed} s, incorrect picks ${errors}`);
 		} else {
 			setErrors((e) => e + 1);
 		}
@@ -36,7 +36,7 @@ export function Product({ complete }: Props) {
 	return (
 		<div>
 			<p className={css.instruction}>
-				Listeden &ldquo;Mavi çizgili kupa&rdquo; ürününü bulun
+				Find the &ldquo;Blue striped mug&rdquo; in the list.
 			</p>
 			<div className={css.list}>
 				{products.map((p) => (
@@ -53,7 +53,7 @@ export function Product({ complete }: Props) {
 				))}
 			</div>
 			{errors > 0 && (
-				<p className={css.feedback}>Hatalı seçim: {errors}</p>
+				<p className={css.feedback}>Incorrect picks {errors}</p>
 			)}
 		</div>
 	);
@@ -69,14 +69,14 @@ export function Cart({ complete }: Props) {
 	const check = () => {
 		if (defter === 2 && !hasKalem) {
 			setDone(true);
-			complete(`${errors} başarısız kontrol ile tamamlandı`);
+			complete(`Completed with ${errors} incorrect checks`);
 		} else {
 			const hints: string[] = [];
 			if (defter !== 2) {
-				hints.push(`Defter adedi ${defter}; hedef tam 2.`);
+				hints.push(`You have ${defter} notebooks. Set the quantity to 2.`);
 			}
 			if (hasKalem) {
-				hints.push("Kalem hala sepette; çıkarmanız gerekiyor.");
+				hints.push("Remove the pen from the cart.");
 			}
 			setFeedback(hints.join(" "));
 			setErrors((e) => e + 1);
@@ -86,9 +86,9 @@ export function Cart({ complete }: Props) {
 	if (done) {
 		return (
 			<div className={css.cart}>
-				<p className={css.instruction}>Sonuç</p>
+				<p className={css.instruction}>Result</p>
 				<div className={css.feedback}>
-					Defter: 2, Kalem: yok. Başarısız kontrol: {errors}.
+					2 notebooks, no pen. Incorrect checks {errors}.
 				</div>
 			</div>
 		);
@@ -97,11 +97,11 @@ export function Cart({ complete }: Props) {
 	return (
 		<div className={css.cart}>
 			<p className={css.instruction}>
-				Sepet: Defter ×{defter}
-				{hasKalem ? ", Kalem" : ""}
+				Cart · Notebooks ×{defter}
+				{hasKalem ? ", Pen" : ""}
 			</p>
 			<p style={{ marginBottom: "1rem", opacity: 0.8 }}>
-				Hedef: 2 defter, kalem olmadan.
+				Keep exactly 2 notebooks and remove the pen.
 			</p>
 			<div className={css.grid}>
 				<button
@@ -109,14 +109,14 @@ export function Cart({ complete }: Props) {
 					className={css.button}
 					onClick={() => setDefter((c) => c + 1)}
 				>
-					Defter adedini artır
+					Add one notebook
 				</button>
 				<button
 					type="button"
 					className={css.button}
 					onClick={() => setDefter((c) => Math.max(0, c - 1))}
 				>
-					Defter adedini azalt
+					Remove one notebook
 				</button>
 				<button
 					type="button"
@@ -124,10 +124,10 @@ export function Cart({ complete }: Props) {
 					onClick={() => setHasKalem(false)}
 					disabled={!hasKalem}
 				>
-					Kalemi çıkar
+					Remove the pen
 				</button>
 				<button type="button" className={css.button} onClick={check}>
-					Sonucu kontrol et
+					Check cart
 				</button>
 			</div>
 			{feedback && (
@@ -136,7 +136,7 @@ export function Cart({ complete }: Props) {
 					{errors > 0 && (
 						<>
 							<br />
-							Başarısız kontrol: {errors}
+							Incorrect checks {errors}
 						</>
 					)}
 				</p>

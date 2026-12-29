@@ -33,8 +33,8 @@ async function startCatalog(page: Page) {
   const checkbox = page.getByRole("checkbox");
   await checkbox.click();
   await expect(checkbox).toBeChecked();
-  await page.getByRole("button", { name: "İzin ver ve başla" }).click();
-  const heading = page.getByRole("heading", { name: "Ürünü bul" });
+  await page.getByRole("button", { name: "Consent and start" }).click();
+  const heading = page.getByRole("heading", { name: "Find the product" });
   await expect(heading).toBeVisible();
   return heading;
 }
@@ -90,14 +90,14 @@ test("records catalog drag, keys and mouse activations in a direct V2 measuremen
   await page.mouse.up();
   await page.waitForTimeout(120);
 
-  const input = page.getByLabel("Ürün kodu");
+  const input = page.getByLabel("Product code");
   await input.click();
   await expect(input).toBeFocused();
   await input.pressSequentially("M42", { delay: 50 });
   await expect(input).toHaveValue("M42");
 
-  await page.getByRole("button", { name: "Ara", exact: true }).click();
-  const result = page.getByRole("button", { name: "M42 · Çizgili defter" });
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  const result = page.getByRole("button", { name: "M42 · Ruled notebook" });
   await expect(result).toBeVisible();
   await page.waitForTimeout(120);
 
@@ -156,7 +156,7 @@ test("records catalog drag, keys and mouse activations in a direct V2 measuremen
   expect(kinds.lastIndexOf("blur")).toBeLessThan(kinds.lastIndexOf("focus"));
   expect(body.marks.some((m) => m.method === "mouse")).toBe(true);
   expect(body.marks.some((m) => m.method === "keyboard")).toBe(true);
-  await expect(page.getByRole("heading", { name: "Formu doldur", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Fill in the form", exact: true })).toBeVisible();
   expect(external).toEqual([]);
 });
 
@@ -201,10 +201,10 @@ test("records scroll after temporary viewport reduction and nothing after stop",
   await page.waitForTimeout(150);
 
   await page.setViewportSize(viewport);
-  const input = page.getByLabel("Ürün kodu");
+  const input = page.getByLabel("Product code");
   await input.fill("M42");
-  await page.getByRole("button", { name: "Ara", exact: true }).click();
-  const result = page.getByRole("button", { name: "M42 · Çizgili defter" });
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  const result = page.getByRole("button", { name: "M42 · Ruled notebook" });
   await expect(result).toBeVisible();
 
   const [request, response] = await Promise.all([
@@ -223,12 +223,12 @@ test("records scroll after temporary viewport reduction and nothing after stop",
     Math.abs(body.buckets.reduce((sum, b) => sum + b.scroll, 0))
   );
 
-  await expect(page.getByRole("heading", { name: "Formu doldur", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Fill in the form", exact: true })).toBeVisible();
   const countAtStop = measurementCount;
   expect(countAtStop).toBe(1);
   stopped = true;
-  await page.getByRole("button", { name: "Durdur", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Toplama durdu" })).toBeVisible();
+  await page.getByRole("button", { name: "Stop", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Collection stopped" })).toBeVisible();
 
   await page.mouse.move(80, 80, { steps: 10 });
   await page.mouse.wheel(0, 240);
