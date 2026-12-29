@@ -33,23 +33,23 @@ async function begin(page: Page) {
   await page.goto("/");
   await expect(page).toHaveURL(/\/research\/?$/);
   expect(requests).toEqual([]);
-  const submit = page.getByRole("button", { name: "İzin ver ve başla" });
+  const submit = page.getByRole("button", { name: "Consent and start" });
   await expect(submit).toBeDisabled();
   await page.getByRole("checkbox").check();
   await expect(submit).toBeEnabled();
   expect(requests).toEqual([]);
   await submit.click();
-  await expect(page.getByLabel("Ürün kodu")).toBeVisible();
+  await expect(page.getByLabel("Product code")).toBeVisible();
 }
 async function tasks(page: Page) {
   await begin(page);
-  await page.getByLabel("Ürün kodu").pressSequentially("M42");
+  await page.getByLabel("Product code").pressSequentially("M42");
   await page.keyboard.press("Enter");
-  await page.getByRole("button", { name: /Çizgili/ }).press("Enter");
-  await page.getByLabel("Renk").fill("Mavi");
-  await page.getByLabel("Adet").selectOption("2");
-  await page.getByText("Formu gönder").click();
-  await page.getByRole("radio", { name: /Kütüphane/ }).check();
+  await page.getByRole("button", { name: /Ruled/ }).press("Enter");
+  await page.getByLabel("Color").fill("Blue");
+  await page.getByLabel("Quantity").selectOption("2");
+  await page.getByText("Submit form").click();
+  await page.getByRole("radio", { name: /Library/ }).check();
 }
 
 for (const mode of ["slow", "fast", "missing", "cancel"]) {
@@ -77,26 +77,26 @@ for (const mode of ["slow", "fast", "missing", "cancel"]) {
         await route.continue({ postData: JSON.stringify(batch) });
       });
     if (mode === "slow") await page.waitForTimeout(1050);
-    await page.getByText("Oyu gönder").click();
+    await page.getByText("Submit vote").click();
     if (mode !== "slow") {
-      await expect(page.getByRole("heading", { name: "Oyu doğrula" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Verify the vote" })).toBeVisible();
       if (mode === "cancel") {
         const cancel = page.waitForResponse(
           (r) =>
             r.request().method() === "POST" &&
             new URL(r.url()).pathname === "/api/research/step-up/cancel"
         );
-        await page.getByText("İptal et").click();
-        await expect(page.getByText("Toplama durdu")).toBeVisible();
+        await page.getByText("Cancel").click();
+        await expect(page.getByText("Collection stopped")).toBeVisible();
         const response = await cancel;
         expect(response.status()).toBe(200);
         expect(await response.json()).toEqual({ cancelled: true });
       } else {
-        const field = page.getByLabel(/kaç eder/);
+        const field = page.getByLabel(/What is/);
         const numbers = (await field.locator("..").innerText()).match(/\d+/g)!.map(Number);
         await field.fill("0");
         await field.press("Enter");
-        await expect(page.getByRole("main").getByRole("alert")).toContainText("Kalan deneme");
+        await expect(page.getByRole("main").getByRole("alert")).toContainText("Attempts remaining");
         // A wrong answer must not send or commit a vote yet.
         expect(posts).toEqual([]);
         expect(actions).toEqual([]);
@@ -104,7 +104,7 @@ for (const mode of ["slow", "fast", "missing", "cancel"]) {
         await field.press("Enter");
       }
     }
-    if (mode !== "cancel") await expect(page.getByText("Örnek oy kaydedildi")).toBeVisible();
+    if (mode !== "cancel") await expect(page.getByText("Sample vote recorded")).toBeVisible();
     if (mode === "cancel") {
       expect(posts).toEqual([]);
       expect(actions).toEqual([]);
@@ -133,14 +133,14 @@ for (const mode of ["slow", "fast", "missing", "cancel"]) {
       expect(votes).toHaveLength(1);
     }
     const raw = String(db.prepare("SELECT visit_json FROM study_sessions").get()!.visit_json);
-    expect(raw).not.toMatch(/M42|Mavi|hp_study/);
+    expect(raw).not.toMatch(/M42|Blue|hp_study/);
     expect(JSON.parse(raw).observations).toHaveLength(6);
-    await page.getByText("Kararları incele").click();
-    await page.getByLabel("Karar filtresi").selectOption(decision.state);
-    await page.locator("summary").filter({ hasText: "Örnek oy" }).click();
+    await page.getByText("Review decisions").click();
+    await page.getByLabel("Decision filter").selectOption(decision.state);
+    await page.locator("summary").filter({ hasText: "Sample vote" }).click();
     await expect(page.getByText(decision.assessmentId)).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    await page.getByText("İzni geri çek ve sil").click();
+    await page.getByText("Withdraw consent and delete").click();
     await expect(page.getByRole("checkbox")).toBeVisible();
     expect(db.prepare("SELECT * FROM study_sessions").all()).toHaveLength(0);
     db.close();
@@ -149,15 +149,15 @@ for (const mode of ["slow", "fast", "missing", "cancel"]) {
 }
 test("stop and withdraw before completing the first task", async ({ page }) => {
   await begin(page);
-  await page.getByText("Durdur").click();
-  await page.getByText("İzni geri çek ve sil").click();
-  await expect(page.getByText("Ziyaret verileri silindi")).toBeVisible();
+  await page.getByText("Stop").click();
+  await page.getByText("Withdraw consent and delete").click();
+  await expect(page.getByText("Visit data deleted")).toBeVisible();
 });
 
 test("P17 · expired decision cannot be committed", async ({ page }, info) => {
   await tasks(page);
-  await page.getByText("Oyu gönder").click();
-  const field = page.getByLabel(/kaç eder/);
+  await page.getByText("Submit vote").click();
+  const field = page.getByLabel(/What is/);
   await expect(field).toBeVisible();
   const db = new DatabaseSync(info.config.metadata.file);
   try {
@@ -165,7 +165,7 @@ test("P17 · expired decision cannot be committed", async ({ page }, info) => {
     const numbers = (await field.locator("..").innerText()).match(/\d+/g)!.map(Number);
     await field.fill(String(numbers[0] + numbers[1]));
     await field.press("Enter");
-    await expect(page.getByText(/Kararın süresi doldu/)).toBeVisible();
+    await expect(page.getByText(/The decision has expired/)).toBeVisible();
     expect(db.prepare("SELECT * FROM study_vote_commits_v1").all()).toHaveLength(0);
   } finally {
     db.close();
@@ -183,29 +183,29 @@ test("P18 · keyboard navigation with delayed requests and an interrupted commit
   await key("Space");
   await key("Tab");
   await key("Enter");
-  await expect(page.getByRole("heading", { name: "Ürünü bul" })).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Find the product" })).toBeFocused();
   await key("Tab");
   await page.keyboard.type("M42");
   await key("Enter");
   await key("Tab");
   await key("Tab");
   await key("Enter");
-  await expect(page.getByRole("heading", { name: "Formu doldur" })).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Fill in the form" })).toBeFocused();
   await key("Tab");
-  await page.keyboard.type("Mavi");
+  await page.keyboard.type("Blue");
   await key("Tab");
   await key("2");
-  await expect(page.getByLabel("Adet")).toHaveValue("2");
+  await expect(page.getByLabel("Quantity")).toHaveValue("2");
   await key("Tab");
   await key("Enter");
-  await expect(page.getByRole("heading", { name: "Örnek oy ver" })).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Cast a sample vote" })).toBeFocused();
   await key("Tab");
   await key("Space");
   await key("Tab");
   await page.route("http://127.0.0.1:3116/api/research/actions", (r) => r.abort());
   await page.waitForTimeout(1050);
   await key("Enter");
-  await expect(page.getByText(/Sonuç doğrulanamadı/)).toBeVisible();
+  await expect(page.getByText(/result could not be verified/)).toBeVisible();
   const db = new DatabaseSync(info.config.metadata.file, { readOnly: true });
   try {
     expect(db.prepare("SELECT * FROM study_vote_commits_v1").all()).toHaveLength(0);
@@ -219,20 +219,20 @@ test("P18 · keyboard navigation with delayed requests and an interrupted commit
 
 test("P22 · an older decision panel cannot delete a newer tab's visit", async ({ page, context }, info) => {
   await begin(page);
-  await page.getByText("Durdur").click();
-  await page.getByText("Kararları incele").click();
-  await expect(page.getByText("Bu filtreyle kayıt yok.")).toBeVisible();
+  await page.getByText("Stop").click();
+  await page.getByText("Review decisions").click();
+  await expect(page.getByText("No records with this filter.")).toBeVisible();
   const other = await context.newPage();
   await begin(other);
   const result = page.waitForResponse((r) => r.request().method() === "DELETE");
-  await page.getByText("İzni geri çek ve sil").click();
+  await page.getByText("Withdraw consent and delete").click();
   expect((await result).status()).toBe(403);
   await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
   const db = new DatabaseSync(info.config.metadata.file, { readOnly: true });
   try {
     expect(db.prepare("SELECT count(*) AS n FROM study_sessions").get()?.n).toBe(2);
-    await other.getByText("İzni geri çek ve sil").click();
-    await expect(other.getByText("Ziyaret verileri silindi")).toBeVisible();
+    await other.getByText("Withdraw consent and delete").click();
+    await expect(other.getByText("Visit data deleted")).toBeVisible();
     expect(db.prepare("SELECT count(*) AS n FROM study_sessions").get()?.n).toBe(1);
   } finally {
     db.close();
@@ -244,12 +244,12 @@ test("P22 · a replaced session cannot open another visit from the previous task
   context,
 }) => {
   await begin(page);
-  await page.getByText("Durdur").click();
+  await page.getByText("Stop").click();
   const other = await context.newPage();
   await begin(other);
   const result = page.waitForResponse((r) => r.url().includes("/api/research/decisions?"));
-  await page.getByText("Kararları incele").click();
+  await page.getByText("Review decisions").click();
   expect((await result).status()).toBe(403);
   await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
-  await expect(page.getByText("İzni geri çek ve sil")).toHaveCount(0);
+  await expect(page.getByText("Withdraw consent and delete")).toHaveCount(0);
 });

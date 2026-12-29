@@ -13,7 +13,7 @@ test("risk v2 privacy withdrawal cascades captured snapshots", async ({ page, ba
   const file: unknown = testInfo.config.metadata.file;
   if (typeof file !== "string") throw new Error("missing metadata.file");
   const nodes = tools(page);
-  const success = page.getByRole("heading", { name: "Örnek oy kaydedildi", exact: true });
+  const success = page.getByRole("heading", { name: "Sample vote recorded", exact: true });
   const origin = baseURL ? new URL(baseURL).origin : undefined;
   let accepted = 0;
   page.on("response", (response) => {
@@ -67,8 +67,8 @@ test("risk v2 privacy withdrawal cascades captured snapshots", async ({ page, ba
     expect(tables).toContain("study_shadow_v2");
     expect(tables.some((name) => name.includes("measurement"))).toBe(true);
     for (const name of tables) expect(count(`SELECT COUNT(*) AS n FROM "${name}"`)).toBeGreaterThan(0);
-    await page.getByRole("button", { name: "İzni geri çek ve sil", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "Ziyaret verileri silindi", exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Withdraw consent and delete", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Visit data deleted", exact: true })).toBeVisible();
     for (const name of tables) await expect.poll(() => count(`SELECT COUNT(*) AS n FROM "${name}"`)).toBe(0);
     expect(snapshotVisit(db, id, "privacy", false)).toEqual([]);
   } finally {

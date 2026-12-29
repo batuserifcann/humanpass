@@ -171,10 +171,10 @@ export function Ring({ complete, capture }: RingProps) {
 
     if (metrics.count >= 20 && coverageCount >= 9 && avgError < 30) {
       complete(
-        `Yol tamamlandı: ${metrics.count} nokta, ${coverageCount}/12 sektör, ortalama radyal hata ${avgError.toFixed(1)}px`,
+        `Trace complete ${metrics.count} points, ${coverageCount}/12 sectors, average radial error ${avgError.toFixed(1)}px`,
       );
     } else {
-      setFeedback("Yeterli değil, tekrar dene");
+      setFeedback("Follow more of the guide circle and try again.");
     }
 
     // Immediate reset
@@ -199,7 +199,7 @@ export function Ring({ complete, capture }: RingProps) {
 
   return (
     <div>
-      <p className={css.instruction}>Daireyi takip et</p>
+      <p className={css.instruction}>Start at the dot and trace the circle.</p>
       <div className={css.board}>
         <canvas
           ref={canvasRef}
@@ -211,7 +211,7 @@ export function Ring({ complete, capture }: RingProps) {
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerCancel}
           onLostPointerCapture={handlePointerCancel}
-          aria-label="Daire çizim alanı"
+          aria-label="Circle tracing area"
         />
       </div>
       {feedback && <div className={css.feedback}>{feedback}</div>}
@@ -219,13 +219,13 @@ export function Ring({ complete, capture }: RingProps) {
   );
 }
 
-type Shape = "Daire" | "Kare";
+type Shape = "Circle" | "Square";
 
 export function Place({ complete, capture }: PlaceProps) {
-  const [chosen, setChosen] = useState<"Daire" | "Kare" | null>(null);
-  const [placed, setPlaced] = useState<{ Daire: boolean; Kare: boolean }>({
-    Daire: false,
-    Kare: false,
+  const [chosen, setChosen] = useState<"Circle" | "Square" | null>(null);
+  const [placed, setPlaced] = useState<{ Circle: boolean; Square: boolean }>({
+    Circle: false,
+    Square: false,
   });
   const [wrong, setWrong] = useState(0);
   const field = useRef<HTMLDivElement>(null);
@@ -245,7 +245,7 @@ export function Place({ complete, capture }: PlaceProps) {
   }, [capture]);
 
   const handleChoose = useCallback(
-    (shape: "Daire" | "Kare") => {
+    (shape: "Circle" | "Square") => {
       if (placed[shape]) return;
       setChosen(shape);
     },
@@ -253,7 +253,7 @@ export function Place({ complete, capture }: PlaceProps) {
   );
 
   const handlePlace = useCallback(
-    (slot: "Daire" | "Kare") => {
+    (slot: "Circle" | "Square") => {
       if (!chosen || placed[chosen]) return;
 
       if (chosen === slot) {
@@ -261,8 +261,8 @@ export function Place({ complete, capture }: PlaceProps) {
         setChosen(null);
 
         const newPlaced = { ...placed, [slot]: true };
-        if (newPlaced.Daire && newPlaced.Kare) {
-          complete(`Her iki şekil yerleştirildi, ${wrong} yanlış deneme`);
+        if (newPlaced.Circle && newPlaced.Square) {
+          complete(`Both shapes placed, ${wrong} incorrect attempts`);
         }
       } else {
         setWrong((w) => w + 1);
@@ -273,7 +273,7 @@ export function Place({ complete, capture }: PlaceProps) {
   );
 
   const handleDragStart = useCallback(
-    (e: React.DragEvent, shape: "Daire" | "Kare") => {
+    (e: React.DragEvent, shape: "Circle" | "Square") => {
       e.dataTransfer.setData("text/plain", shape);
       setChosen(shape);
     },
@@ -285,18 +285,18 @@ export function Place({ complete, capture }: PlaceProps) {
   }, []);
 
   const handleDrop = useCallback(
-    (e: React.DragEvent, slot: "Daire" | "Kare") => {
+    (e: React.DragEvent, slot: "Circle" | "Square") => {
       e.preventDefault();
-      const shape = e.dataTransfer.getData("text/plain") as "Daire" | "Kare";
-      if (shape !== "Daire" && shape !== "Kare") return;
+      const shape = e.dataTransfer.getData("text/plain") as "Circle" | "Square";
+      if (shape !== "Circle" && shape !== "Square") return;
       if (placed[shape]) return;
 
       if (shape === slot) {
         const newPlaced = { ...placed, [slot]: true };
         setPlaced(newPlaced);
         setChosen(null);
-        if (newPlaced.Daire && newPlaced.Kare) {
-          complete(`Her iki şekil yerleştirildi, ${wrong} yanlış deneme`);
+        if (newPlaced.Circle && newPlaced.Square) {
+          complete(`Both shapes placed, ${wrong} incorrect attempts`);
         }
       } else {
         setWrong((w) => w + 1);
@@ -315,7 +315,7 @@ export function Place({ complete, capture }: PlaceProps) {
     const point = tracePoint(event, frame, start, "down");
     if (!point) return;
     event.currentTarget.setPointerCapture(event.pointerId);
-    const segment = traceSegment("T4", shape === "Daire" ? 1 : 2, frame, geometry(frame, slot.getBoundingClientRect()));
+    const segment = traceSegment("T4", shape === "Circle" ? 1 : 2, frame, geometry(frame, slot.getBoundingClientRect()));
     appendSample(segment, point);
     drag.current = { shape, pointerId: event.pointerId, initialX: event.clientX, initialY: event.clientY, moved: false,
       trace: attempted.current.has(shape) ? undefined : { start, segment, width: frame.width, height: frame.height } };
@@ -362,7 +362,7 @@ export function Place({ complete, capture }: PlaceProps) {
     const next = { ...placed, [active.shape]: true };
     setPlaced(next);
     setChosen(null);
-    if (next.Daire && next.Kare) complete(`Her iki şekil yerleştirildi, ${wrong} yanlış deneme`);
+    if (next.Circle && next.Square) complete(`Both shapes placed, ${wrong} incorrect attempts`);
   }
 
   function dragHandlers(shape: Shape) {
@@ -377,7 +377,7 @@ export function Place({ complete, capture }: PlaceProps) {
 
   return (
     <div ref={field}>
-      <p className={css.instruction}>Şekilleri yuvalarına yerleştir</p>
+      <p className={css.instruction}>Drag each shape to its matching slot, or select the shape and then its slot.</p>
 
       <div className={css.grid}>
         <div>
@@ -385,20 +385,20 @@ export function Place({ complete, capture }: PlaceProps) {
             className={css.choice}
             role="button"
             tabIndex={0}
-            draggable={!capture && !placed.Daire}
-            {...dragHandlers("Daire")}
-            onClick={() => handleChoose("Daire")}
+            draggable={!capture && !placed.Circle}
+            {...dragHandlers("Circle")}
+            onClick={() => handleChoose("Circle")}
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
-                handleChoose("Daire");
+                handleChoose("Circle");
               }
             }}
-            onDragStart={(e) => handleDragStart(e, "Daire")}
-            aria-pressed={chosen === "Daire"}
-            aria-disabled={placed.Daire}
+            onDragStart={(e) => handleDragStart(e, "Circle")}
+            aria-pressed={chosen === "Circle"}
+            aria-disabled={placed.Circle}
           >
-            {placed.Daire ? "✓ Daire yerleştirildi" : "Daire"}
+            {placed.Circle ? "✓ Circle placed" : "Circle"}
           </div>
         </div>
         <div>
@@ -406,65 +406,65 @@ export function Place({ complete, capture }: PlaceProps) {
             className={css.choice}
             role="button"
             tabIndex={0}
-            draggable={!capture && !placed.Kare}
-            {...dragHandlers("Kare")}
-            onClick={() => handleChoose("Kare")}
+            draggable={!capture && !placed.Square}
+            {...dragHandlers("Square")}
+            onClick={() => handleChoose("Square")}
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
-                handleChoose("Kare");
+                handleChoose("Square");
               }
             }}
-            onDragStart={(e) => handleDragStart(e, "Kare")}
-            aria-pressed={chosen === "Kare"}
-            aria-disabled={placed.Kare}
+            onDragStart={(e) => handleDragStart(e, "Square")}
+            aria-pressed={chosen === "Square"}
+            aria-disabled={placed.Square}
           >
-            {placed.Kare ? "✓ Kare yerleştirildi" : "Kare"}
+            {placed.Square ? "✓ Square placed" : "Square"}
           </div>
         </div>
       </div>
 
       <div className={css.grid}>
         <div
-          ref={(node) => { slots.current.Daire = node ?? undefined; }}
+          ref={(node) => { slots.current.Circle = node ?? undefined; }}
           className={css.board}
           onDragOver={handleDragOver}
-          onDrop={(e) => handleDrop(e, "Daire")}
-          onClick={() => chosen && handlePlace("Daire")}
+          onDrop={(e) => handleDrop(e, "Circle")}
+          onClick={() => chosen && handlePlace("Circle")}
           onKeyDown={(e) => {
             if (e.key === "Enter" || e.key === " ") {
               e.preventDefault();
-              if (chosen) handlePlace("Daire");
+              if (chosen) handlePlace("Circle");
             }
           }}
           role="button"
           tabIndex={0}
-          aria-label="Daire yuvası"
+          aria-label="Circle slot"
         >
-          <p className={css.instruction}>Daire yuvası</p>
+          <p className={css.instruction}>Circle slot</p>
         </div>
         <div
-          ref={(node) => { slots.current.Kare = node ?? undefined; }}
+          ref={(node) => { slots.current.Square = node ?? undefined; }}
           className={css.board}
           onDragOver={handleDragOver}
-          onDrop={(e) => handleDrop(e, "Kare")}
-          onClick={() => chosen && handlePlace("Kare")}
+          onDrop={(e) => handleDrop(e, "Square")}
+          onClick={() => chosen && handlePlace("Square")}
           onKeyDown={(e) => {
             if (e.key === "Enter" || e.key === " ") {
               e.preventDefault();
-              if (chosen) handlePlace("Kare");
+              if (chosen) handlePlace("Square");
             }
           }}
           role="button"
           tabIndex={0}
-          aria-label="Kare yuvası"
+          aria-label="Square slot"
         >
-          <p className={css.instruction}>Kare yuvası</p>
+          <p className={css.instruction}>Square slot</p>
         </div>
       </div>
 
       {wrong > 0 && (
-        <div className={css.feedback}>{wrong} yanlış yerleştirme</div>
+        <div className={css.feedback}>{wrong} incorrect placements</div>
       )}
       {dragPosition && <span className={css.dragGhost} aria-hidden="true"
         style={{ left: dragPosition.x, top: dragPosition.y }}>{dragPosition.shape}</span>}
@@ -474,11 +474,11 @@ export function Place({ complete, capture }: PlaceProps) {
         className={css.secondary}
         onClick={() => {
           setChosen(null);
-          setPlaced({ Daire: false, Kare: false });
+          setPlaced({ Circle: false, Square: false });
           setWrong(0);
         }}
       >
-        Sıfırla
+        Reset
       </button>
     </div>
   );

@@ -188,8 +188,8 @@ async function startCatalog(page: Page): Promise<void> {
   const checkbox = page.getByRole("checkbox");
   await checkbox.click();
   await expect(checkbox).toBeChecked();
-  await page.getByRole("button", { name: "İzin ver ve başla" }).click();
-  await expect(page.getByRole("heading", { name: "Ürünü bul" })).toBeVisible();
+  await page.getByRole("button", { name: "Consent and start" }).click();
+  await expect(page.getByRole("heading", { name: "Find the product" })).toBeVisible();
 }
 
 function measureSyntheticPointerMoves(page: Page): Promise<number> {
@@ -212,7 +212,7 @@ function measureSyntheticPointerMoves(page: Page): Promise<number> {
 }
 
 async function catalogTask(page: Page): Promise<{ elapsedMs: number; inputProcessingMs: number }> {
-  const box = await page.getByRole("heading", { name: "Ürünü bul" }).boundingBox();
+  const box = await page.getByRole("heading", { name: "Find the product" }).boundingBox();
   if (!box) throw new Error("Catalog heading is not visible");
   const x = box.x + box.width / 2;
   const y = box.y + box.height / 2;
@@ -220,19 +220,19 @@ async function catalogTask(page: Page): Promise<{ elapsedMs: number; inputProces
   const startedAt = performance.now();
   await page.mouse.move(Math.max(8, x - 100), y, { steps: 8 });
   await page.mouse.move(x, y, { steps: 8 });
-  const input = page.getByLabel("Ürün kodu");
+  const input = page.getByLabel("Product code");
   await input.click();
   await expect(input).toBeFocused();
   await input.pressSequentially("M42", { delay: 25 });
   await expect(input).toHaveValue("M42");
-  await page.getByRole("button", { name: "Ara", exact: true }).click();
-  const result = page.getByRole("button", { name: "M42 · Çizgili defter" });
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  const result = page.getByRole("button", { name: "M42 · Ruled notebook" });
   await expect(result).toBeVisible();
 
   const inputProcessingMs = await measureSyntheticPointerMoves(page);
   await result.click();
   await page
-    .getByRole("heading", { name: "Formu doldur", exact: true })
+    .getByRole("heading", { name: "Fill in the form", exact: true })
     .waitFor({ state: "visible", timeout: 15_000 });
   return { elapsedMs: performance.now() - startedAt, inputProcessingMs };
 }
@@ -386,7 +386,7 @@ async function runV2Fault(browser: Browser, mode: "timeout" | "drop"): Promise<v
       expect(tracker.statuses[kind]).toHaveLength(1);
       expect(tracker.statuses[kind].every((status) => status >= 200 && status < 300)).toBe(true);
     }
-    await expect(page.getByRole("heading", { name: "Formu doldur", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Fill in the form", exact: true })).toBeVisible();
     expect(external).toEqual([]);
   } finally {
     await context.close();

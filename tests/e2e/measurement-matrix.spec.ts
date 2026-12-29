@@ -12,7 +12,7 @@ test.describe("measurement matrix", () => {
     test(`${family}-${seed}`, async ({ page, baseURL }, testInfo) => {
       test.setTimeout(90_000);
       const nodes = tools(page);
-      const success = page.getByRole("heading", { name: "Örnek oy kaydedildi", exact: true });
+      const success = page.getByRole("heading", { name: "Sample vote recorded", exact: true });
       const origin = baseURL ? new URL(baseURL).origin : undefined;
       const steps: { action: string }[] = [];
       let studySessionId: string | null = null;

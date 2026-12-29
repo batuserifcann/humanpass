@@ -7,7 +7,8 @@ const TASKS: ChallengeContext["taskId"][] = ["catalog_search", "synthetic_form",
 const BANDS: ChallengeContext["band"][] = ["low", "medium", "high", null];
 const METHODS: ChallengeContext["method"][] = ["keyboard", "touch", "mouse", "pen", "unknown"];
 const PRODUCTS: ChallengeContext["product"][] = ["kalem", "kitap", "defter", null];
-const VOTE_OPTIONS = ["evet", "hayır", "hayir", "yes", "no", "oy ver", "a", "b", "c"];
+const PRODUCT_TEXT = { kalem: "pen", kitap: "book", defter: "notebook" } as const;
+const VOTE_OPTIONS = ["yes", "no", "vote", "a", "b", "c"];
 
 function prng(seed: number): (n: number) => number {
   let state = seed >>> 0;
@@ -25,19 +26,19 @@ function ctxOf(overrides: Partial<ChallengeContext> = {}): ChallengeContext {
 }
 
 function oracle(kind: ChallengeKind, prompt: string, options: string[], product: ChallengeContext["product"]): string[] {
-  if (kind === "order") return [...options].sort((a, b) => a.localeCompare(b, "tr"));
+  if (kind === "order") return [...options].sort((a, b) => a.localeCompare(b, "en"));
   if (kind === "logic") {
-    const m = /(\d+) ile (\d+)/.exec(prompt);
+    const m = /between (\d+) and (\d+)/.exec(prompt);
     const lo = Number(m?.[1]);
     const hi = Number(m?.[2]);
     return options.filter((o) => /^\d+$/.test(o) && Number(o) > lo && Number(o) < hi);
   }
   if (kind === "math") {
-    const m = /(\d+) ile (\d+)/.exec(prompt);
+    const m = /sum of (\d+) and (\d+)/.exec(prompt);
     const sum = Number(m?.[1]) + Number(m?.[2]);
     return options.filter((o) => Number(o) === sum);
   }
-  if (kind === "context") return options.filter((o) => o === product);
+  if (kind === "context") return options.filter((o) => product !== null && o === PRODUCT_TEXT[product]);
   return options.filter((o) => prompt.includes(o));
 }
 
@@ -118,9 +119,9 @@ describe("makeChallenge generation", () => {
             if (kind !== "order") expect(expected).toHaveLength(1);
             if (kind === "context") {
               expect(product).not.toBeNull();
-              expect(question.prompt.includes(String(product))).toBe(true);
+              expect(product !== null && question.prompt.includes(PRODUCT_TEXT[product])).toBe(true);
             }
-            for (const opt of question.options) expect(VOTE_OPTIONS).not.toContain(opt.toLocaleLowerCase("tr"));
+            for (const opt of question.options) expect(VOTE_OPTIONS).not.toContain(opt.toLocaleLowerCase("en"));
             expect(matchesAnswer(answer, answer)).toBe(true);
           }
         }
@@ -132,7 +133,7 @@ describe("makeChallenge generation", () => {
     for (let seed = 1; seed <= 50; seed += 1) {
       const math = makeChallenge(ctxOf(), "math", prng(seed));
       if (math === null) throw new Error("math bekleniyor");
-      const m = /(\d+) ile (\d+)/.exec(math.question.prompt);
+      const m = /sum of (\d+) and (\d+)/.exec(math.question.prompt);
       const a = Number(m?.[1]);
       const b = Number(m?.[2]);
       expect(Number.isInteger(a) && a >= 1 && a <= 9).toBe(true);
@@ -142,7 +143,7 @@ describe("makeChallenge generation", () => {
 
       const order = makeChallenge(ctxOf(), "order", prng(seed));
       if (order === null) throw new Error("order bekleniyor");
-      expect([...order.question.options].sort((x, y) => x.localeCompare(y, "tr"))).toEqual(order.answer);
+      expect([...order.question.options].sort((x, y) => x.localeCompare(y, "en"))).toEqual(order.answer);
 
       const logic = makeChallenge(ctxOf(), "logic", prng(seed));
       if (logic === null) throw new Error("logic bekleniyor");
@@ -186,7 +187,7 @@ describe("makeChallenge generation", () => {
 describe("matchesAnswer", () => {
   it("accepts exact ordered unique non-empty strings only", () => {
     expect(matchesAnswer(["a", "b"], ["a", "b"])).toBe(true);
-    expect(matchesAnswer(["kalem"], ["kalem"])).toBe(true);
+    expect(matchesAnswer(["pen"], ["pen"])).toBe(true);
     expect(matchesAnswer(["A", "B"], ["b", "a"])).toBe(false);
     expect(matchesAnswer(["A", "B"], ["A", "A"])).toBe(false);
     expect(matchesAnswer(["A", "A"], ["A", "A"])).toBe(false);

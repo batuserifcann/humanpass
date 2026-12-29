@@ -13,7 +13,7 @@ export async function standRequest(payload: object) {
     body: JSON.stringify(payload),
   });
   const data = await response.json();
-  if (!response.ok) throw new Error(data.error || "Kayıt işlemi tamamlanamadı.");
+  if (!response.ok) throw new Error(data.error || "The request could not be completed.");
   return data;
 }
 
@@ -39,7 +39,7 @@ export default function ResearchPanel({ noticeVersion, start, close }: {
       const { code, token } = await standRequest({ action: "authorize", pin, written, summary, raw });
       setPermit({ code, token, raw });
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Oturum açılamadı.");
+      setError(cause instanceof Error ? cause.message : "The session could not be started.");
     } finally {
       setPin("");
       setPending(false);
@@ -49,16 +49,16 @@ export default function ResearchPanel({ noticeVersion, start, close }: {
   if (permit) {
     return (
       <div className={css.researchPanel}>
-        <h2>Oturum kodu</h2>
+        <h2>Session code</h2>
         <p><strong>{permit.code}</strong></p>
-        <p>Görevli bu kodu imzalı onam belgesine yazar. Form ayrı dosyada saklanır.</p>
-        <p>{permit.raw ? "Görev özetleri ve isteğe bağlı ham fare kaydı." : "Yalnız görev özetleri."}</p>
+        <p>Write this code on the signed consent form. Store the form separately.</p>
+        <p>{permit.raw ? "Task summaries and optional raw mouse data." : "Task summaries only."}</p>
         <div className={css.researchButtons}>
-          <button type="button" className={css.button} onClick={() => start(permit)}>Kodu forma yazdım, başlat</button>
+          <button type="button" className={css.button} onClick={() => start(permit)}>Code written on form. Start session</button>
           <button type="button" className={css.secondary} onClick={() => {
             void standRequest({ action: "cancel", token: permit.token }).catch(() => undefined);
             close();
-          }}>Vazgeç</button>
+          }}>Cancel</button>
         </div>
       </div>
     );
@@ -66,19 +66,19 @@ export default function ResearchPanel({ noticeVersion, start, close }: {
 
   return (
     <form className={css.researchPanel} onSubmit={authorize} autoComplete="off">
-      <h2>Görevli onayı</h2>
-      <p>Önce katılımcıya basılı aydınlatma metnini verin, ardından imzalı onam ve açık rıza tercihlerini kontrol edin. Metin sürümü {noticeVersion}.</p>
-      <label><input type="checkbox" checked={written} onChange={(event) => setWritten(event.target.checked)} /> İmzalı gönüllü onamı aldım ve 18 yaş beyanını kontrol ettim.</label>
-      <label><input type="checkbox" checked={summary} onChange={(event) => setSummary(event.target.checked)} /> Görev özetleri için yazılı açık rıza verildi.</label>
-      <label><input type="checkbox" checked={raw} onChange={(event) => setRaw(event.target.checked)} /> Ham fare kaydı için ayrıca yazılı açık rıza verildi.</label>
-      <label>Görevli kodu
+      <h2>Staff authorization</h2>
+      <p>Give the participant the printed privacy notice, then check the signed participation form and consent choices. Notice version {noticeVersion}.</p>
+      <label><input type="checkbox" checked={written} onChange={(event) => setWritten(event.target.checked)} /> I received the signed participation form and checked that the participant declared they are 18 or older.</label>
+      <label><input type="checkbox" checked={summary} onChange={(event) => setSummary(event.target.checked)} /> The participant gave separate written consent for task summaries.</label>
+      <label><input type="checkbox" checked={raw} onChange={(event) => setRaw(event.target.checked)} /> The participant also gave separate written consent for raw mouse data.</label>
+      <label>Staff code
         <input type="password" inputMode="numeric" pattern="[0-9]{8}" autoComplete="off" value={pin}
           onChange={(event) => setPin(event.target.value)} maxLength={8} required />
       </label>
       {error && <p role="alert">{error}</p>}
       <div className={css.researchButtons}>
-        <button type="submit" disabled={!written || !summary || pending} className={css.button}>Oturum kodu oluştur</button>
-        <button type="button" disabled={pending} className={css.secondary} onClick={close}>Vazgeç</button>
+        <button type="submit" disabled={!written || !summary || pending} className={css.button}>Generate session code</button>
+        <button type="button" disabled={pending} className={css.secondary} onClick={close}>Cancel</button>
       </div>
     </form>
   );

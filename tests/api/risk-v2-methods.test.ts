@@ -62,12 +62,12 @@ const rowOf = (db: DatabaseSync, id: string) =>
   db.prepare("SELECT * FROM study_challenges_v2 WHERE assessment_id = ?").get(id);
 
 function solve(q: Question): string[] {
-  if (q.prompt.includes("alfabetik")) return [...q.options].sort((a, b) => a.localeCompare(b, "tr"));
+  if (q.prompt.includes("alphabetical")) return [...q.options].sort((a, b) => a.localeCompare(b, "en"));
   const [a = 0, b = 0] = (q.prompt.match(/\d+/g) ?? []).map(Number);
   let answer: string | undefined;
-  if (q.prompt.includes("toplamı")) {
+  if (q.prompt.includes("sum")) {
     answer = String(a + b);
-  } else if (q.prompt.includes("arasındaki tam sayı")) {
+  } else if (q.prompt.includes("between")) {
     answer = q.options.find((o) => Number(o) > a && Number(o) < b);
   } else {
     answer = q.options.find((o) => q.prompt.includes(o));
@@ -77,7 +77,7 @@ function solve(q: Question): string[] {
 }
 
 function wrongOf(q: Question): string[] {
-  if (q.prompt.includes("alfabetik")) return [...q.options].sort((a, b) => b.localeCompare(a, "tr"));
+  if (q.prompt.includes("alphabetical")) return [...q.options].sort((a, b) => b.localeCompare(a, "en"));
   const right = new Set(solve(q));
   const pick = q.options.find((o) => !right.has(o));
   if (!pick) throw new Error(`no wrong option for prompt: ${q.prompt}`);

@@ -80,7 +80,7 @@ async function run() {
       }
     });
     await page.goto(origin + "/research");
-    await page.getByText("Yerel prova · 3 görev").waitFor();
+    await page.getByText("Local rehearsal · 3 tasks").waitFor();
     const marker = page.locator("main.study");
     if (
       (await marker.getAttribute("data-phase")) !== record.source ||
@@ -93,7 +93,7 @@ async function run() {
       () => document.querySelector("main article") !== null && document.readyState === "complete"
     );
     const nodes = tools(page);
-    const done = page.getByRole("heading", { name: "Örnek oy kaydedildi" });
+    const done = page.getByRole("heading", { name: "Sample vote recorded" });
     const agentSession = createAgentSession();
     for (let i = 0; i < 30; i++) {
       signal.throwIfAborted();

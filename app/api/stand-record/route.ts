@@ -1,7 +1,7 @@
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { saveRecord } from "@/lib/stand/vault.mjs";
 import {
-  maxBodyBytes, maxSegmentSamples, maxSessionSamples, timeLimits, traceTasks,
+  maxBodyBytes, maxSegmentSamples, maxSessionSamples, skippedSummary, timeLimits, traceTasks,
   trialLimits, type TraceTask,
 } from "@/app/stand/trace";
 
@@ -36,6 +36,10 @@ function between(value: unknown, minimum: number, maximum: number): value is num
   return typeof value === "number" && Number.isFinite(value) && value >= minimum && value <= maximum;
 }
 
+function hasResult(summary: string) {
+  return Boolean(summary.trim()) && summary !== skippedSummary && summary !== "Atlandı";
+}
+
 function validSegments(value: unknown, summaries: string[]): boolean {
   if (!Array.isArray(value) || value.length > 21) return false;
   const seen = new Set<string>();
@@ -46,7 +50,7 @@ function validSegments(value: unknown, summaries: string[]): boolean {
     if (!traceTasks.includes(part.task as TraceTask)) return false;
     const task = part.task as TraceTask;
     const summary = summaries[Number(task.slice(1)) - 1];
-    if (!summary || summary === "Atlandı") return false;
+    if (!hasResult(summary)) return false;
     if (!between(part.trial, 1, trialLimits[task]) || !Number.isInteger(part.trial)) return false;
     const key = task + "-" + part.trial;
     if (seen.has(key)) return false;
@@ -103,15 +107,15 @@ export async function POST(request: Request) {
   const { HP_STAND_DIRECTORY: directory, HP_STAND_KEY: key, HP_STAND_PIN: pin, HP_STAND_ORIGIN: origin,
     HP_STAND_RETENTION_DAYS: retention, HP_STAND_NOTICE_VERSION: notice } = process.env;
   if (!directory || !key || !/^[a-f0-9]{64}$/.test(key) || !pin || !origin || !notice || !retention) {
-    return reply({ error: "Stand kayıt modu kapalı." }, 404);
+    return reply({ error: "Stand recording is disabled." }, 404);
   }
   if (request.headers.get("origin") !== origin
     || request.headers.get("host") !== new URL(origin).host
     || request.headers.get("content-type")?.split(";")[0] !== "application/json") {
-    return reply({ error: "Stand bilgisayarındaki sekmeyi kullanın." }, 403);
+    return reply({ error: "Use the stand tab on this computer." }, 403);
   }
   const body = object(await boundedBody(request));
-  if (!body) return reply({ error: "Kayıt isteği okunamadı." }, 400);
+  if (!body) return reply({ error: "The request could not be read." }, 400);
   const now = Date.now();
   for (const [token, permit] of permits) {
     if (permit.issuedAt + permitLifetime <= now) permits.delete(token);
@@ -119,9 +123,9 @@ export async function POST(request: Request) {
   if (body.action === "authorize") {
     if (!onlyKeys(body, ["action", "pin", "written", "summary", "raw"])
       || body.written !== true || body.summary !== true || typeof body.raw !== "boolean") {
-      return reply({ error: "Yazılı onam ve özet rızası teyit edilmeli." }, 400);
+      return reply({ error: "Confirm the signed participation form and consent for task summaries." }, 400);
     }
-    if (lockedUntil > now) return reply({ error: "Çok fazla yanlış görevli kodu. 30 saniye sonra yeniden deneyin." }, 429);
+    if (lockedUntil > now) return reply({ error: "Too many incorrect staff codes. Try again in 30 seconds." }, 429);
     const matches = typeof body.pin === "string" && /^[0-9]{8}$/.test(body.pin)
       && timingSafeEqual(Buffer.from(body.pin), Buffer.from(pin));
     if (!matches) {
@@ -130,10 +134,10 @@ export async function POST(request: Request) {
         lockedUntil = now + 30_000;
         failedAttempts = 0;
       }
-      return reply({ error: "Görevli kodu geçersiz." }, 401);
+      return reply({ error: "Invalid staff code." }, 401);
     }
     failedAttempts = 0;
-    if (permits.size >= 200) return reply({ error: "Geçici oturum sınırına ulaşıldı." }, 429);
+    if (permits.size >= 200) return reply({ error: "Too many active sessions. Try again later." }, 429);
     const token = randomBytes(32).toString("hex");
     const code = "HP-" + randomBytes(12).toString("hex").toUpperCase();
     permits.set(token, { code, raw: body.raw, issuedAt: now, saved: false });
@@ -141,28 +145,28 @@ export async function POST(request: Request) {
   }
 
   if (typeof body.token !== "string" || !/^[a-f0-9]{64}$/.test(body.token)) {
-    return reply({ error: "Oturum doğrulanamadı." }, 403);
+    return reply({ error: "The session could not be verified." }, 403);
   }
   const permit = permits.get(body.token);
-  if (!permit) return reply({ error: "Oturum süresi doldu. Görevliye danışın." }, 403);
+  if (!permit) return reply({ error: "The session expired. Ask a staff member for help." }, 403);
   if (body.action === "cancel" && onlyKeys(body, ["action", "token"])) {
-    if (permit.saved) return reply({ error: "Kayıt tamamlandı." }, 409);
+    if (permit.saved) return reply({ error: "The session has already been saved." }, 409);
     permits.delete(body.token);
     return reply({ canceled: true });
   }
   if (body.action !== "save" || !onlyKeys(body, ["action", "token", "summaries", "raw", "segments"])) {
-    return reply({ error: "Kayıt isteği geçersiz." }, 400);
+    return reply({ error: "Invalid save request." }, 400);
   }
   if (permit.saved) return reply({ code: permit.code, saved: true });
   const { summaries, segments, raw } = body;
   if (typeof raw !== "boolean" || (raw && !permit.raw) || !Array.isArray(summaries) || summaries.length !== 8
     || !summaries.every((summary) => typeof summary === "string" && summary.length <= 220)
-    || !summaries.some((summary) => summary && summary !== "Atlandı")
+    || !summaries.some(hasResult)
     || !validSegments(segments, summaries) || (!raw && (segments as unknown[]).length !== 0)) {
-    return reply({ error: "Kayıt içeriği oturum ve izin kapsamıyla uyuşmuyor." }, 400);
+    return reply({ error: "The submitted data does not match the session and consent choices." }, 400);
   }
   const days = Number(retention);
-  if (!Number.isInteger(days) || days < 1 || days > 90) return reply({ error: "Saklama ayarı geçersiz." }, 503);
+  if (!Number.isInteger(days) || days < 1 || days > 90) return reply({ error: "Invalid retention setting." }, 503);
   try {
     saveRecord(directory, Buffer.from(key, "hex"), permit.code, {
       schema: 1,
@@ -176,6 +180,6 @@ export async function POST(request: Request) {
     permit.saved = true;
     return reply({ code: permit.code, saved: true });
   } catch {
-    return reply({ error: "Şifreli kayıt yazılamadı. Görevliye danışın ve yeniden deneyin." }, 503);
+    return reply({ error: "The encrypted file could not be saved. Ask a staff member for help and try again." }, 503);
   }
 }

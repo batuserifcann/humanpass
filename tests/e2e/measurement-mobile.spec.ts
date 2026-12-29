@@ -15,10 +15,10 @@ async function beginRehearsal(page: Page): Promise<Locator> {
   await rehearsal.tap();
   await expect(rehearsal).toBeChecked();
   await page
-    .getByRole("button", { name: /başla|başlat|begin|start/i })
+    .getByRole("button", { name: /consent|begin|start/i })
     .first()
     .tap();
-  const input = page.getByLabel(/Ürün kodu/i).first();
+  const input = page.getByLabel(/Product code/i).first();
   await expect(input).toBeVisible();
   return input;
 }
@@ -26,9 +26,9 @@ async function beginRehearsal(page: Page): Promise<Locator> {
 async function search(page: Page, input: Locator): Promise<void> {
   await input.tap();
   await input.fill("M42");
-  await page.getByRole("button", { name: /^Ara$/i }).first().tap();
+  await page.getByRole("button", { name: /^Search$/i }).first().tap();
   await page
-    .getByText(/Çizgili/)
+    .getByText(/Ruled/)
     .last()
     .waitFor({ state: "attached" });
 }
@@ -37,7 +37,7 @@ async function finishTask(page: Page): Promise<Measurement> {
   const requestPromise = page.waitForRequest((r) => isMeasurementRequest(r.method(), r.url()));
   const responsePromise = page.waitForResponse((r) => isMeasurementRequest(r.request().method(), r.url()));
   await page
-    .getByText(/Çizgili/)
+    .getByText(/Ruled/)
     .last()
     .tap();
   const [request, response] = await Promise.all([requestPromise, responsePromise]);
@@ -94,7 +94,7 @@ test.describe("mobile measurement", () => {
     const input = await beginRehearsal(page);
     await search(page, input);
     expectTouchMeasurement(await finishTask(page));
-    await expect(page.getByRole("heading", { name: "Formu doldur", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Fill in the form", exact: true })).toBeVisible();
   });
 
   test("performs genuine CDP touch scroll at reduced height before finishing", async ({ page, context }) => {
@@ -134,6 +134,6 @@ test.describe("mobile measurement", () => {
     expect(body.marks.some((m) => m.kind === "cancel" && m.method === "touch")).toBe(true);
     expect(body.buckets.reduce((sum, b) => sum + b.scrolls, 0)).toBeGreaterThan(0);
     expect(body.buckets.reduce((sum, b) => sum + b.travel, 0)).toBeGreaterThan(0);
-    await expect(page.getByRole("heading", { name: "Formu doldur", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Fill in the form", exact: true })).toBeVisible();
   });
 });

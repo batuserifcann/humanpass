@@ -67,8 +67,8 @@ function VerificationForm({
 
   const orderText =
     selected.length > 0
-      ? `Seçim sırası: ${selected.map((item, index) => `${index + 1}. ${item}`).join(", ")}`
-      : "Henüz seçim yapılmadı";
+      ? `Selection order: ${selected.map((item, index) => `${index + 1}. ${item}`).join(", ")}`
+      : "No selection made yet";
 
   return (
     <form onSubmit={handleSubmit} aria-busy={busy}>
@@ -91,14 +91,14 @@ function VerificationForm({
         </div>
         {question.count > 1 && (
           <button type="button" disabled={busy} onClick={() => setSelected([])}>
-            Sıfırla
+            Reset
           </button>
         )}
       </fieldset>
       <p aria-live="polite" aria-atomic="true">
-        {orderText}. Kalan deneme: {remaining}
+        {orderText}. Attempts remaining: {remaining}
       </p>
-      {busy && <p role="status">Doğrulanıyor…</p>}
+      {busy && <p role="status">Verifying…</p>}
       {error !== null && (
         <div ref={errorRef} role="alert" tabIndex={-1}>
           {error}
@@ -106,15 +106,15 @@ function VerificationForm({
       )}
       <div>
         <button type="submit" disabled={busy || selected.length !== question.count}>
-          Doğrula
+          Verify
         </button>
         {question.kind !== "accessible" && (
           <button type="button" disabled={busy} onClick={onAlternative}>
-            Erişilebilir seçenek
+            Accessible option
           </button>
         )}
         <button type="button" disabled={busy} onClick={onCancel}>
-          İptal
+          Cancel
         </button>
       </div>
     </form>
