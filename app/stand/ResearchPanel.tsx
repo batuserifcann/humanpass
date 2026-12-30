@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import ParticipantDocuments from "./ParticipantDocuments";
 import css from "./stand.module.css";
 
 export type ResearchVisit = { token: string; code: string; raw: boolean };
@@ -67,14 +68,16 @@ export default function ResearchPanel({ noticeVersion, start, close }: {
   return (
     <form className={css.researchPanel} onSubmit={authorize} autoComplete="off">
       <h2>Staff authorization</h2>
-      <p>Give the participant the printed privacy notice, then check the signed participation form and consent choices. Notice version {noticeVersion}.</p>
+      <ParticipantDocuments noticeVersion={noticeVersion} />
+      <p>Staff must check the signed participation form and written consent choices before continuing.</p>
       <label><input type="checkbox" checked={written} onChange={(event) => setWritten(event.target.checked)} /> I received the signed participation form and checked that the participant declared they are 18 or older.</label>
       <label><input type="checkbox" checked={summary} onChange={(event) => setSummary(event.target.checked)} /> The participant gave separate written consent for task summaries.</label>
       <label><input type="checkbox" checked={raw} onChange={(event) => setRaw(event.target.checked)} /> The participant also gave separate written consent for raw mouse data.</label>
       <label>Staff code
         <input type="password" inputMode="numeric" pattern="[0-9]{8}" autoComplete="off" value={pin}
-          onChange={(event) => setPin(event.target.value)} maxLength={8} required />
+          onChange={(event) => setPin(event.target.value)} maxLength={8} required aria-describedby="staff-code-help" />
       </label>
+      <p id="staff-code-help" className={css.staffCodeHelp}>Enter the eight-digit “Görevli kodu” shown in Terminal when you start the stand. The participant’s session code appears after authorization.</p>
       {error && <p role="alert">{error}</p>}
       <div className={css.researchButtons}>
         <button type="submit" disabled={!written || !summary || pending} className={css.button}>Generate session code</button>

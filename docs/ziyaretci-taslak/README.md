@@ -30,7 +30,7 @@ HP_STAND_RETENTION_DAYS=30 HP_STAND_NOTICE_VERSION=1.2 bash scripts/stand-record
 
 Elle başlatmada terminal arşiv parolası ister. Aynı arşivi açmak için aynı parola gerekir. Başlatıcı kullanıldığında parolayı Anahtar Zinciri sağlar. Terminalde çıkan sekiz haneli görevli kodu yalnız o sunucu çalışırken geçerlidir. Katılımcının görevi için kayıt ekranını açın. [Araştırma kayıt ekranı](http://127.0.0.1:3121/stand)
 
-1. Basılı aydınlatmayı verin. İmzalı gönüllü onam ve özet rızasını alın. Ham fare kaydı için ayrıca verilen tercihi kontrol edin.
+1. Katılımcı, görevli ekranında aydınlatmayı, gönüllü onamı ve açık rıza seçeneklerini tıklayıp İngilizce okuyabilir. Tam aydınlatmayı erişilebilir tutun. İmzalı gönüllü onam ve yazılı özet rızasını alın. Ham fare kaydı için ayrıca verilen tercihi kontrol edin.
 2. “Görevliyle araştırmaya katıl” ekranında formu teyit edip görevli kodunu girin. Ekrandaki `HP-…` oturum kodunu imzalı kâğıda yazın. Kâğıt formları kilitli dosyaya kaldırın.
 3. Katılımcı görevleri tamamladığında son ekranda özetleri ve seçildiyse ham fare kaydını saklayabilir. Ham kaydı son anda kaldırabilir veya kaydetmeden çıkabilir. Şifreli kayıt teyidini gördükten sonra oturum kodunu katılımcıya verin.
 

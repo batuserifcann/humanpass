@@ -182,6 +182,36 @@
   color: #a12b20;
 }
 
+.participantDocuments, .documentBody {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.participantDocuments details {
+  border: 1px solid #bdc9bd;
+  border-radius: 0.35rem;
+}
+
+.participantDocuments summary {
+  padding: 0.65rem 0.85rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.participantDocuments summary:focus-visible {
+  outline: 2px solid #234c3f;
+  outline-offset: 2px;
+}
+
+.documentBody {
+  padding: 0 0.85rem 0.85rem;
+}
+
+.staffCodeHelp {
+  color: #40584e;
+  font-size: 0.875rem;
+}
+
 .researchButtons {
   display: flex;
   flex-wrap: wrap;
